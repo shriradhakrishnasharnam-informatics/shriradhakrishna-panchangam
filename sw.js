@@ -12,7 +12,7 @@
  */
 'use strict';
 
-const CACHE_VERSION = 'shriradhakrishna-panchangam-v3.0.0';
+const CACHE_VERSION = 'shriradhakrishna-panchangam-v3.1.0';
 const FONT_CACHE = 'shriradhakrishna-panchangam-fonts-v1';
 const DATA_CACHE = 'shriradhakrishna-panchangam-live-v1';
 
@@ -21,6 +21,11 @@ const APP_SHELL = [
   './index.html',
   './manifest.json',
   './favicon.svg',
+  './assets/icons/icon-512.png',
+  './assets/icons/icon-192.png',
+  './assets/icons/apple-touch-icon.png',
+  './assets/icons/shriradhakrishna-panchangam-logo.svg',
+  './assets/icons/shriradhakrishna-panchangam-icon.svg',
   './assets/icons/panchangam-icon.svg',
   './assets/icons/panchangam-192.png',
   './assets/icons/panchangam-512.png',
