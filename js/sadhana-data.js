@@ -188,7 +188,7 @@
   const UPGRADES_I18N = {
     hi: {
       // Main nav & general
-      tabSadhana: 'श्री साधना',
+      tabSadhana: 'श्रीराधाकृष्ण साधना',
       timeFormat12: '12 घंटे',
       timeFormat24: '24 घंटे',
       startsAt: 'आरम्भ',
@@ -316,7 +316,7 @@
       alertHighWind: 'तेज़ हवा / झोंके चेतावनी!',
       alertBreezy: 'मध्यम से तेज़ हवाएँ',
       // Shri Sadhana
-      sadhanaTitle: 'श्री साधना',
+      sadhanaTitle: 'श्रीराधाकृष्ण साधना',
       sadhanaSubtitle: 'जप, लिखित नाम, सङ्कल्प, स्तोत्र एवं ध्यान',
       sSubMala: '१०८ माला व जप',
       sSubSankalpa: 'सङ्कल्प व विश्लेषण',
@@ -420,7 +420,7 @@
       sSarvamStatus: 'श्रीराधाकृष्ण सर्वम् सिंक: postMessage सुन रहा है (थीम व भाषा स्वतः समन्वयित)।'
     },
     en: {
-      tabSadhana: 'Shri Sadhana',
+      tabSadhana: 'Shriradhakrishna Sadhana',
       timeFormat12: '12-hour',
       timeFormat24: '24-hour',
       startsAt: 'Starts',
@@ -547,8 +547,8 @@
       alertRainLikely: 'High Rain Probability',
       alertHighWind: 'High-Wind / Storm Alert!',
       alertBreezy: 'Gusty Winds',
-      // Shri Sadhana
-      sadhanaTitle: 'Shri Sadhana',
+      // Shriradhakrishna Sadhana
+      sadhanaTitle: 'Shriradhakrishna Sadhana',
       sadhanaSubtitle: 'Mala, Likhit Jaap, Sankalpa, Stotra & Dhyana',
       sSubMala: '108 Mala & Jaap',
       sSubSankalpa: 'Sankalpa & Analytics',
@@ -652,7 +652,7 @@
       sSarvamStatus: 'Shriradhakrishna Sarvam Sync: listening for parent postMessage (theme & language).'
     },
     sa: {
-      tabSadhana: 'श्रीसाधना',
+      tabSadhana: 'श्रीराधाकृष्णसाधना',
       timeFormat12: '१२-होरा',
       timeFormat24: '२४-होरा',
       startsAt: 'आरम्भः',
@@ -780,7 +780,7 @@
       alertHighWind: 'तीव्रवायुचेतावनी!',
       alertBreezy: 'मध्यमवायुवेगः',
       // Shri Sadhana
-      sadhanaTitle: 'श्रीसाधना',
+      sadhanaTitle: 'श्रीराधाकृष्णसाधना',
       sadhanaSubtitle: 'जपः, लिखितनाम, सङ्कल्पः, स्तोत्रं, ध्यानं च',
       sSubMala: '१०८ माला जपश्च',
       sSubSankalpa: 'सङ्कल्पः विश्लेषणं च',

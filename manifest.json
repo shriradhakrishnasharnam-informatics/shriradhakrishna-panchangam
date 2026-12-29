@@ -2,11 +2,11 @@
   "id": "./",
   "name": "Shriradhakrishna Panchangam | श्रीराधाकृष्ण पञ्चाङ्गम्",
   "short_name": "श्रीराधाकृष्ण पञ्चाङ्गम्",
-  "description": "100% offline-first, ad-free Hindu Panchangam, Muhurta, Ekadashi & Classical Sanskrit Sankalpa PWA in Hindi, English & Sanskrit. A Shriradhakrishnasharnam Informatics Initiative.",
+  "description": "100% offline-first, ad-free Hindu Panchangam, Muhurta, Complete Vrat & Tyohar Calendar, Stotra Sangrah & Classical Sanskrit Sankalpa PWA in Hindi, English & Sanskrit. An Initiative of Shriradhakrishnasharnam Informatics.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait-primary",
+  "orientation": "any",
   "background_color": "#FFF8EE",
   "theme_color": "#B73212",
   "lang": "hi",
@@ -19,9 +19,21 @@
       "purpose": "any"
     },
     {
-      "src": "./favicon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "./assets/icons/panchangam-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/panchangam-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/panchangam-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "maskable"
     }
   ],
@@ -30,19 +42,19 @@
       "name": "Daily Panchangam",
       "short_name": "Panchang",
       "url": "./#dashboard",
-      "icons": [{ "src": "./favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+      "icons": [{ "src": "./assets/icons/panchangam-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "Muhurta & Vrat Radar",
       "short_name": "Vrat Radar",
       "url": "./#muhurta",
-      "icons": [{ "src": "./favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+      "icons": [{ "src": "./assets/icons/panchangam-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "Sanskrit Sankalpa",
       "short_name": "Sankalpa",
       "url": "./#sankalpa",
-      "icons": [{ "src": "./favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+      "icons": [{ "src": "./assets/icons/panchangam-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]
 }

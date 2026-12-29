@@ -1180,6 +1180,66 @@
     };
   }
 
+  // Approximate apparent lunar ecliptic latitude (degrees, Meeus Ch. 47 leading terms)
+  function getLunarLatitude(jd) {
+    const T = (jd - J2000) / 36525.0;
+    const D = norm360(297.8501921 + 445267.1114034 * T);
+    const Mp = norm360(134.9633964 + 477198.8675055 * T);
+    const F = norm360(93.2720950 + 483202.0175233 * T);
+    return (
+      5.128122 * sinD(F) +
+      0.280602 * sinD(Mp + F) +
+      0.277693 * sinD(Mp - F) +
+      0.173237 * sinD(2 * D - F) +
+      0.055413 * sinD(2 * D - Mp + F) +
+      0.046271 * sinD(2 * D - Mp - F) +
+      0.032573 * sinD(2 * D + F) +
+      0.017198 * sinD(2 * Mp + F)
+    );
+  }
+
+  // Apparent altitude (deg) of Moon center relative to horizon (including refraction & parallax ~ -0.125 deg)
+  function getMoonAltitudeDeg(jd, lat, lon) {
+    const T = (jd - J2000) / 36525.0;
+    const lam = getLunarLongitude(jd);
+    const bet = getLunarLatitude(jd);
+    const eps = 23.439291 - 0.0130042 * T;
+    const sinDec = sinD(bet) * cosD(eps) + cosD(bet) * sinD(eps) * sinD(lam);
+    const dec = Math.asin(Math.max(-1, Math.min(1, sinDec))) * RAD2DEG;
+    const ra = Math.atan2(sinD(lam) * cosD(eps) - tanD(bet) * sinD(eps), cosD(lam)) * RAD2DEG;
+    const gmst = norm360(280.46061837 + 360.98564736629 * (jd - J2000) + 0.000387933 * T * T);
+    const lst = norm360(gmst + lon);
+    const ha = norm180(lst - ra);
+    const sinAlt = sinD(lat) * sinD(dec) + cosD(lat) * cosD(dec) * cosD(ha);
+    return Math.asin(Math.max(-1, Math.min(1, sinAlt))) * RAD2DEG - 0.125;
+  }
+
+  // Computes local Moonrise UTC ms on given local civil date (returns null if no rise on that day)
+  function getMoonriseMs(year, month, day, lat, lon, tzHours) {
+    const localMidnightUtcMs = Date.UTC(year, month, day, 0, 0, 0) - tzHours * 3600000;
+    const baseJD = msToJD(localMidnightUtcMs);
+    const stepH = 0.5;
+    let prevJD = baseJD;
+    let prevAlt = getMoonAltitudeDeg(prevJD, lat, lon);
+    for (let h = stepH; h <= 24.0; h += stepH) {
+      const curJD = baseJD + h / 24.0;
+      const curAlt = getMoonAltitudeDeg(curJD, lat, lon);
+      if (prevAlt < 0 && curAlt >= 0) {
+        let a = prevJD;
+        let b = curJD;
+        for (let i = 0; i < 16; i++) {
+          const mid = 0.5 * (a + b);
+          if (getMoonAltitudeDeg(mid, lat, lon) < 0) a = mid;
+          else b = mid;
+        }
+        return jdToMs(0.5 * (a + b));
+      }
+      prevJD = curJD;
+      prevAlt = curAlt;
+    }
+    return null;
+  }
+
   // Format degree to D° M' S"
   function formatDMS(deg) {
     const d = Math.floor(deg);
@@ -1200,6 +1260,7 @@
     getSiderealSun,
     getSiderealMoon,
     getSunTimes,
+    getMoonriseMs,
     computePanchang,
     evaluateKshaurKarma,
     getNextAuspiciousKshaurDays,

@@ -34,11 +34,16 @@
     malaPrefs: loadMalaPrefs(),
     wakeLock: null,
     audioCtx: null,
-    // Stotra state
+    // Stotra state (reading-first dropdown UX)
     stotraQuery: '',
+    stotraDeityFilter: 'all',
+    stotraDropdownOpen: false,
+    stotraManageOpen: false,
     selectedStotraId: '',
-    stotraFontSize: 20,
-    stotraLineHeight: 1.9,
+    stotraFontSize: 22,
+    stotraLineHeight: 2.0,
+    stotraScrollSpeed: 1.0,
+    stotraFocusMode: false,
     scrollTimer: null,
     scrollSpeed: 1,
     // Dhyana & Pranayama state
@@ -319,6 +324,7 @@
       });
     });
 
+    if (sadhana.subTab !== 'stotra') exitFocusMode();
     if (sadhana.subTab === 'mala') renderMalaPane();
     else if (sadhana.subTab === 'sankalpa') renderSankalpaPane();
     else if (sadhana.subTab === 'stotra') renderStotraPane();
@@ -673,77 +679,273 @@
     document.getElementById('printSadhanaBtn').onclick = () => window.print();
   }
 
-  // ============ SUB-TAB 3: STOTRA SANGRAH ============
+  // ============ SUB-TAB 3: STOTRA SANGRAH (READING-FIRST DROPDOWN UX) ============
   function stopAutoScroll() {
     if (sadhana.scrollTimer) { clearInterval(sadhana.scrollTimer); sadhana.scrollTimer = null; }
+  }
+
+  function exitFocusMode() {
+    sadhana.stotraFocusMode = false;
+    document.body.classList.remove('stotra-focus-reading');
+  }
+
+  function getDeityChips(lang) {
+    return [
+      { id: 'all',           label: lang === 'en' ? 'All' : (lang === 'sa' ? 'सर्वे' : 'सभी') },
+      { id: 'श्रीराधाकृष्ण', label: 'श्रीराधाकृष्ण' },
+      { id: 'श्री गणेश',      label: lang === 'en' ? 'Ganesha' : 'श्री गणेश' },
+      { id: 'माँ दुर्गा',      label: lang === 'en' ? 'Durga' : 'माँ दुर्गा' },
+      { id: 'भगवान शिव',      label: lang === 'en' ? 'Shiva' : 'भगवान शिव' },
+      { id: 'श्री हनुमान',     label: lang === 'en' ? 'Hanuman' : 'श्री हनुमान' },
+      { id: 'वेद',            label: lang === 'en' ? 'Vedic' : 'वैदिक' },
+      { id: 'custom',         label: lang === 'en' ? 'Custom' : 'कस्टम' }
+    ];
+  }
+
+  function matchesDeityFilter(s, f) {
+    if (!f || f === 'all') return true;
+    if (f === 'custom') return !s.builtIn;
+    if (f === 'वेद') return `${s.deity || ''} ${s.category || ''} ${s.title || ''}`.includes('वेद') || `${s.title || ''}`.includes('वैदिक');
+    return `${s.deity || ''} ${s.title || ''}`.includes(f);
+  }
+
+  function closeStotraDropdownModal() {
+    sadhana.stotraDropdownOpen = false;
+    const modal = document.getElementById('stotraPickerModal');
+    if (modal) modal.hidden = true;
+  }
+
+  function openStotraDropdownModal() {
+    sadhana.stotraDropdownOpen = true;
+    const lang = ctx().getState().lang;
+    let modal = document.getElementById('stotraPickerModal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'stotraPickerModal';
+      modal.className = 'modal-backdrop stotra-picker-backdrop';
+      modal.setAttribute('role', 'dialog');
+      modal.setAttribute('aria-modal', 'true');
+      document.body.appendChild(modal);
+    }
+
+    const renderPickerList = () => {
+      const q = (sadhana.stotraQuery || '').trim().toLowerCase();
+      const filtered = sadhana.stotras.filter((s) => {
+        if (!matchesDeityFilter(s, sadhana.stotraDeityFilter)) return false;
+        if (q && !`${s.title} ${s.deity || ''} ${s.text}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const listHost = document.getElementById('stotraPickerList');
+      if (!listHost) return;
+      if (!filtered.length) {
+        listHost.innerHTML = `<div class="empty-state">${esc(UT('stNoResults'))}</div>`;
+        return;
+      }
+      listHost.innerHTML = filtered.map((s) => {
+        const isAct = s.id === sadhana.selectedStotraId;
+        return `
+          <button type="button" class="stotra-picker-row ${isAct ? 'is-active' : ''}" data-modal-pick="${esc(s.id)}">
+            <div>
+              <strong>${esc(s.title)}</strong>
+              <small>${esc(s.deity || (s.builtIn ? '' : (lang === 'en' ? 'Custom' : 'कस्टम')))}</small>
+            </div>
+            ${isAct ? '<span class="stotra-check" aria-label="Selected">✓</span>' : ''}
+          </button>
+        `;
+      }).join('');
+      listHost.querySelectorAll('[data-modal-pick]').forEach((btn) => {
+        btn.onclick = () => {
+          sadhana.selectedStotraId = btn.dataset.modalPick;
+          closeStotraDropdownModal();
+          renderStotraPane();
+          const reader = document.getElementById('stotraReaderCard');
+          if (reader) reader.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          else window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+      });
+    };
+
+    const chips = getDeityChips(lang);
+    const searchPH = lang === 'en' ? 'Search stotra or deity…' : (lang === 'sa' ? 'स्तोत्रं देवं वा अन्विष्यताम्…' : 'स्तोत्र या देवता खोजें…');
+    const titleTxt = lang === 'en' ? 'Select Stotra' : (lang === 'sa' ? 'स्तोत्रचयनम्' : 'स्तोत्र चुनें');
+
+    modal.innerHTML = `
+      <div class="modal-dialog stotra-picker-sheet">
+        <div class="modal-header">
+          <h3>📜 ${esc(titleTxt)} (${locNum(sadhana.stotras.length)})</h3>
+          <button type="button" class="btn btn-sm" id="closeStotraPickerBtn" aria-label="Close">✕</button>
+        </div>
+        <input type="search" id="stotraModalSearch" class="text-input" value="${esc(sadhana.stotraQuery)}" placeholder="${esc(searchPH)}" autocomplete="off">
+        <div class="filter-chips stotra-deity-chips" role="group" aria-label="Deity filter">
+          ${chips.map((c) => `
+            <button type="button" class="chip-btn" data-deity-chip="${esc(c.id)}" aria-pressed="${sadhana.stotraDeityFilter === c.id}">${esc(c.label)}</button>
+          `).join('')}
+        </div>
+        <div class="stotra-picker-list" id="stotraPickerList"></div>
+      </div>
+    `;
+    modal.hidden = false;
+    renderPickerList();
+
+    const searchInp = document.getElementById('stotraModalSearch');
+    if (searchInp) {
+      searchInp.oninput = (e) => { sadhana.stotraQuery = e.target.value; renderPickerList(); };
+      setTimeout(() => searchInp.focus(), 60);
+    }
+    modal.querySelectorAll('[data-deity-chip]').forEach((chip) => {
+      chip.onclick = () => {
+        sadhana.stotraDeityFilter = chip.dataset.deityChip;
+        modal.querySelectorAll('[data-deity-chip]').forEach((b) => {
+          b.setAttribute('aria-pressed', b.dataset.deityChip === sadhana.stotraDeityFilter ? 'true' : 'false');
+        });
+        renderPickerList();
+      };
+    });
+    document.getElementById('closeStotraPickerBtn').onclick = closeStotraDropdownModal;
+    modal.onclick = (e) => { if (e.target === modal) closeStotraDropdownModal(); };
+
+    const onEsc = (e) => {
+      if (e.key === 'Escape' && !modal.hidden) {
+        closeStotraDropdownModal();
+        window.removeEventListener('keydown', onEsc);
+      }
+    };
+    window.addEventListener('keydown', onEsc);
   }
 
   function renderStotraPane() {
     stopAutoScroll();
     const host = document.getElementById('sadhanaPaneHost');
     if (!host) return;
-    const q = sadhana.stotraQuery.trim().toLowerCase();
-    const list = sadhana.stotras.filter((s) => !q || `${s.title} ${s.deity || ''} ${s.text}`.toLowerCase().includes(q));
-    const active = list.find((s) => s.id === sadhana.selectedStotraId) || list[0] || null;
-    if (active) sadhana.selectedStotraId = active.id;
+    const lang = ctx().getState().lang;
+    const list = sadhana.stotras;
+    let activeIdx = list.findIndex((s) => s.id === sadhana.selectedStotraId);
+    if (activeIdx < 0 && list.length > 0) {
+      activeIdx = 0;
+      sadhana.selectedStotraId = list[0].id;
+    }
+    const active = list[activeIdx] || null;
+
+    const focusLabel = sadhana.stotraFocusMode
+      ? (lang === 'en' ? 'Exit Fullscreen' : (lang === 'sa' ? 'सामान्यपठनम्' : 'सामान्य दृश्य'))
+      : (lang === 'en' ? 'Full-Page Read' : (lang === 'sa' ? 'पूर्णपृष्ठपठनम्' : 'पूर्ण-पृष्ठ पठन'));
+    const manageLabel = lang === 'en' ? 'Manage' : (lang === 'sa' ? 'प्रबन्धनम्' : 'प्रबन्धन');
+    const speedLabel = lang === 'en' ? 'Speed' : (lang === 'sa' ? 'गतिः' : 'गति');
+    const pickLabel = lang === 'en' ? 'Select Stotra' : (lang === 'sa' ? 'स्तोत्रं चिनोतु' : 'स्तोत्र चुनें');
 
     host.innerHTML = `
-      <div class="stotra-toolbar card-panel">
-        <input type="search" id="stotraSearch" class="text-input" value="${esc(sadhana.stotraQuery)}" placeholder="${esc(UT('stSearchPlaceholder'))}" style="flex:1;min-width:190px">
-        <button type="button" class="btn btn-primary btn-sm" id="addCustomStotraBtn">${esc(UT('stAddCustomBtn'))}</button>
-        <button type="button" class="btn btn-sm" id="importStotraBtn">⬆ ${esc(UT('stImportJsonBtn'))}</button>
-        <input type="file" id="importStotraFile" accept="application/json,.json" hidden>
-        <button type="button" class="btn btn-sm" id="exportStotraBtn">⬇ ${esc(UT('stExportJsonBtn'))}</button>
-      </div>
-
-      <div class="stotra-layout">
-        <div class="stotra-list">
-          ${list.length === 0 ? `<div class="empty-state">${esc(UT('stNoResults'))}</div>` : list.map((s) => `
-            <button type="button" class="stotra-item" data-pick-stotra="${esc(s.id)}" aria-pressed="${active && s.id === active.id}">
-              <strong>${esc(s.title)}</strong>
-              <small>${esc(s.deity || '')}</small>
-            </button>
-          `).join('')}
-        </div>
-
-        <div class="card-panel stotra-reader-wrap">
-          ${active ? `
-            <div class="guide-head">
-              <div>
-                <h3>${esc(active.title)}</h3>
-                <span class="section-sub">${esc(active.deity || '')}</span>
-              </div>
-              ${!active.builtIn ? `<button type="button" class="btn btn-sm btn-danger" id="delStotraBtn">✕</button>` : ''}
-            </div>
-            <div class="reader-controls">
-              <label>${esc(UT('stFontSize'))}: <input type="range" id="stFontRange" min="15" max="34" value="${sadhana.stotraFontSize}"></label>
-              <label>${esc(UT('stLineHeight'))}: <input type="range" id="stLineRange" min="1.4" max="2.6" step="0.1" value="${sadhana.stotraLineHeight}"></label>
-              <button type="button" class="btn btn-sm" id="stScrollBtn">▶ ${esc(UT('stAutoScroll'))}: ${esc(UT('stScrollPlay'))}</button>
-            </div>
-            <div class="stotra-reader-box" id="stotraReaderBox" style="font-size:${sadhana.stotraFontSize}px;line-height:${sadhana.stotraLineHeight}">${esc(active.text)}</div>
-          ` : `<div class="empty-state">${esc(UT('stNoResults'))}</div>`}
+      <div class="stotra-select-bar card-panel">
+        <button type="button" class="btn btn-sm stotra-step-btn" id="stotraPrevBtn" aria-label="Previous stotra" ${list.length < 2 ? 'disabled' : ''}>‹</button>
+        <button type="button" class="stotra-dropdown-trigger" id="stotraDropdownBtn" aria-haspopup="dialog" aria-expanded="false">
+          <div class="stotra-trigger-meta">
+            <strong>${active ? esc(active.title) : esc(pickLabel)}</strong>
+            ${active && active.deity ? `<span class="stotra-deity-pill">${esc(active.deity)}</span>` : ''}
+          </div>
+          <span class="stotra-caret" aria-hidden="true">▾</span>
+        </button>
+        <button type="button" class="btn btn-sm stotra-step-btn" id="stotraNextBtn" aria-label="Next stotra" ${list.length < 2 ? 'disabled' : ''}>›</button>
+        <div class="stotra-manage-wrap">
+          <button type="button" class="btn btn-sm stotra-manage-btn" id="stotraManageBtn" aria-haspopup="menu" aria-expanded="false">⚙ <span class="hide-compact">${esc(manageLabel)}</span></button>
+          <div class="stotra-manage-menu" id="stotraManageMenu" role="menu" hidden>
+            <button type="button" class="stotra-menu-item" id="addCustomStotraBtn">＋ ${esc(UT('stAddCustomBtn'))}</button>
+            <button type="button" class="stotra-menu-item" id="importStotraBtn">⬆ ${esc(UT('stImportJsonBtn'))}</button>
+            <button type="button" class="stotra-menu-item" id="exportStotraBtn">⬇ ${esc(UT('stExportJsonBtn'))}</button>
+          </div>
+          <input type="file" id="importStotraFile" accept="application/json,.json" hidden>
         </div>
       </div>
+
+      <article class="card-panel stotra-reader-card" id="stotraReaderCard">
+        ${active ? `
+          <div class="guide-head stotra-reader-head">
+            <div>
+              <h2>${esc(active.title)}</h2>
+              <span class="section-sub">${esc(active.deity || '')}</span>
+            </div>
+            <div class="stotra-head-actions">
+              <button type="button" class="btn btn-sm btn-primary" id="stFocusModeBtn">${sadhana.stotraFocusMode ? '⤡' : '⤢'} ${esc(focusLabel)}</button>
+              ${!active.builtIn ? `<button type="button" class="btn btn-sm btn-danger" id="delStotraBtn" aria-label="Delete custom stotra">✕</button>` : ''}
+            </div>
+          </div>
+
+          <div class="reader-controls stotra-reader-controls">
+            <label>${esc(UT('stFontSize'))}: <input type="range" id="stFontRange" min="16" max="36" value="${sadhana.stotraFontSize}"></label>
+            <label>${esc(UT('stLineHeight'))}: <input type="range" id="stLineRange" min="1.6" max="2.5" step="0.1" value="${sadhana.stotraLineHeight}"></label>
+            <button type="button" class="btn btn-sm" id="stScrollBtn">▶ ${esc(UT('stAutoScroll'))}: ${esc(UT('stScrollPlay'))}</button>
+            <label>${esc(speedLabel)}: <input type="range" id="stSpeedRange" min="0.5" max="3" step="0.5" value="${sadhana.stotraScrollSpeed}"></label>
+          </div>
+
+          <div class="stotra-reader-canvas" id="stotraReaderBox" style="font-size:${sadhana.stotraFontSize}px;line-height:${sadhana.stotraLineHeight}">${esc(active.text)}</div>
+        ` : `<div class="empty-state">${esc(UT('stNoResults'))}</div>`}
+      </article>
     `;
 
-    document.getElementById('stotraSearch').oninput = (e) => { sadhana.stotraQuery = e.target.value; renderStotraPane(); };
-    host.querySelectorAll('[data-pick-stotra]').forEach((btn) => {
-      btn.onclick = () => { sadhana.selectedStotraId = btn.dataset.pickStotra; renderStotraPane(); };
-    });
+    // Sync fullscreen reading class
+    document.body.classList.toggle('stotra-focus-reading', Boolean(sadhana.stotraFocusMode));
+
+    const ddBtn = document.getElementById('stotraDropdownBtn');
+    if (ddBtn) ddBtn.onclick = openStotraDropdownModal;
+
+    const prevBtn = document.getElementById('stotraPrevBtn');
+    if (prevBtn && list.length > 1) {
+      prevBtn.onclick = () => {
+        sadhana.selectedStotraId = list[(activeIdx - 1 + list.length) % list.length].id;
+        renderStotraPane();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+    }
+    const nextBtn = document.getElementById('stotraNextBtn');
+    if (nextBtn && list.length > 1) {
+      nextBtn.onclick = () => {
+        sadhana.selectedStotraId = list[(activeIdx + 1) % list.length].id;
+        renderStotraPane();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+    }
+
+    const manageBtn = document.getElementById('stotraManageBtn');
+    const manageMenu = document.getElementById('stotraManageMenu');
+    if (manageBtn && manageMenu) {
+      manageBtn.onclick = (e) => {
+        e.stopPropagation();
+        const nextOpen = manageMenu.hidden;
+        manageMenu.hidden = !nextOpen;
+        manageBtn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+      };
+      document.addEventListener('click', () => {
+        if (manageMenu) manageMenu.hidden = true;
+      }, { once: true });
+    }
+
+    const focusBtn = document.getElementById('stFocusModeBtn');
+    if (focusBtn) {
+      focusBtn.onclick = () => {
+        sadhana.stotraFocusMode = !sadhana.stotraFocusMode;
+        document.body.classList.toggle('stotra-focus-reading', sadhana.stotraFocusMode);
+        renderStotraPane();
+        if (sadhana.stotraFocusMode) window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+    }
+
     const fr = document.getElementById('stFontRange');
     const lr = document.getElementById('stLineRange');
+    const sr = document.getElementById('stSpeedRange');
     const box = document.getElementById('stotraReaderBox');
     if (fr && box) fr.oninput = (e) => { sadhana.stotraFontSize = Number(e.target.value); box.style.fontSize = sadhana.stotraFontSize + 'px'; };
     if (lr && box) lr.oninput = (e) => { sadhana.stotraLineHeight = Number(e.target.value); box.style.lineHeight = sadhana.stotraLineHeight; };
+    if (sr) sr.oninput = (e) => { sadhana.stotraScrollSpeed = Number(e.target.value); };
 
     const sBtn = document.getElementById('stScrollBtn');
-    if (sBtn && box) {
+    if (sBtn) {
       sBtn.onclick = () => {
         if (sadhana.scrollTimer) {
           stopAutoScroll();
           sBtn.textContent = `▶ ${UT('stAutoScroll')}: ${UT('stScrollPlay')}`;
         } else {
-          sadhana.scrollTimer = setInterval(() => { box.scrollTop += 1; }, 45);
+          // Smooth page-level auto-scroll (zero nested scroll trap!)
+          sadhana.scrollTimer = setInterval(() => {
+            window.scrollBy(0, sadhana.stotraScrollSpeed);
+          }, 42);
           sBtn.textContent = `❚❚ ${UT('stAutoScroll')}: ${UT('stScrollPause')}`;
         }
       };
@@ -759,8 +961,8 @@
       };
     }
 
-    document.getElementById('addCustomStotraBtn').onclick = openCustomStotraModal;
-    document.getElementById('importStotraBtn').onclick = () => document.getElementById('importStotraFile').click();
+    document.getElementById('addCustomStotraBtn').onclick = () => { if (manageMenu) manageMenu.hidden = true; openCustomStotraModal(); };
+    document.getElementById('importStotraBtn').onclick = () => { if (manageMenu) manageMenu.hidden = true; document.getElementById('importStotraFile').click(); };
     document.getElementById('importStotraFile').onchange = async (e) => {
       const f = e.target.files && e.target.files[0];
       e.target.value = '';
@@ -777,11 +979,12 @@
       }
     };
     document.getElementById('exportStotraBtn').onclick = () => {
+      if (manageMenu) manageMenu.hidden = true;
       const blob = new Blob([JSON.stringify(sadhana.stotras, null, 2)], { type: 'application/json;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'shri-stotras-collection.json';
+      a.download = 'shriradhakrishna-stotras-collection.json';
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1500);
     };

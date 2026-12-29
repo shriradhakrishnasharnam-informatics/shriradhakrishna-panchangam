@@ -604,76 +604,331 @@
 [data-theme="dark"] .heat-cell.lvl-3 { background: #c27c1b; }
 [data-theme="dark"] .heat-cell.lvl-4 { background: #f4b643; }
 
-/* ============ STOTRA READER ============ */
-.stotra-toolbar {
+/* ============ STOTRA READER (READING-FIRST DROPDOWN UX) ============ */
+.stotra-select-bar {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin-bottom: 14px;
+  padding: 8px 10px;
+  min-height: 56px;
+  margin-bottom: 12px;
+  position: relative;
+  z-index: 20;
 }
 
-.stotra-layout {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 14px;
+.stotra-step-btn {
+  min-width: 38px;
+  min-height: 40px;
+  padding: 0;
+  font-size: 1.25rem;
+  line-height: 1;
+  flex-shrink: 0;
 }
 
-@media (min-width: 860px) {
-  .stotra-layout {
-    grid-template-columns: 280px 1fr;
-    align-items: start;
-  }
+.stotra-dropdown-trigger {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
 }
 
-.stotra-list {
+.stotra-dropdown-trigger:hover {
+  border-color: var(--accent);
+  background: var(--surface-tint);
+}
+
+.stotra-trigger-meta {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+
+.stotra-trigger-meta strong {
+  font-family: var(--font-serif);
+  font-size: 0.98rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.stotra-deity-pill {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: var(--accent-soft);
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.stotra-caret {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.stotra-manage-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.stotra-manage-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  min-width: 220px;
+  z-index: 60;
+  background: var(--surface-elev);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stotra-menu-item {
+  text-align: left;
+  padding: 9px 11px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.stotra-menu-item:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.stotra-picker-sheet {
+  width: min(560px, 95vw);
+  max-height: 75vh;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+}
+
+.stotra-deity-chips {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 6px;
+  padding-bottom: 4px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.stotra-picker-list {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  max-height: 46vh;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  max-height: 520px;
-  overflow-y: auto;
+  padding-right: 2px;
 }
 
-.stotra-item {
+.stotra-picker-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
   text-align: left;
-  padding: 10px 12px;
+  padding: 11px 13px;
   border-radius: var(--radius-sm);
   border: 1.5px solid var(--border);
-  background: var(--surface-elev);
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
 }
 
-.stotra-item[aria-pressed="true"] {
+.stotra-picker-row strong {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 0.98rem;
+}
+
+.stotra-picker-row small {
+  display: block;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.stotra-picker-row.is-active {
   border-color: var(--accent);
   background: var(--accent-soft);
 }
 
-.stotra-item small {
-  color: var(--text-muted);
-  font-size: 0.78rem;
+.stotra-check {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.stotra-reader-card {
+  padding: 20px 18px 28px;
+}
+
+.stotra-reader-head h2 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.22rem, 3.2vw, 1.65rem);
+  color: var(--accent);
+}
+
+.stotra-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
 }
 
 .reader-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  margin: 10px 0;
-  font-size: 0.85rem;
+  gap: 10px 14px;
+  margin: 12px 0 16px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-tint);
+  border: 1px solid var(--border);
+  font-size: 0.84rem;
 }
 
-.stotra-reader-box {
+/* Unobstructed full-page reading canvas (zero nested scroll trap!) */
+.stotra-reader-canvas {
   white-space: pre-wrap;
   font-family: var(--font-serif);
-  padding: 16px 18px;
-  max-height: 460px;
-  overflow-y: auto;
+  padding: 22px 20px;
+  min-height: 62vh;
   border-radius: var(--radius-sm);
   border: 1.5px solid var(--border);
   background: var(--surface);
   color: var(--text);
+  overflow-wrap: break-word;
+  letter-spacing: 0.01em;
+}
+
+/* Distraction-Free Full-Page Reading Mode */
+body.stotra-focus-reading .topbar,
+body.stotra-focus-reading .tabnav,
+body.stotra-focus-reading .sadhana-subtabs,
+body.stotra-focus-reading .footer,
+body.stotra-focus-reading .alert-banner,
+body.stotra-focus-reading .stotra-select-bar {
+  display: none !important;
+}
+
+body.stotra-focus-reading .main {
+  padding-top: 8px;
+}
+
+body.stotra-focus-reading .stotra-reader-canvas {
+  border-color: transparent;
+  min-height: 82vh;
+  font-size: 1.08em;
+}
+
+/* ============ FOOTER ORG LOGO & RADAR UPGRADES ============ */
+.footer-brand-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.footer-org-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-strong);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.radar-search-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.radar-search-row .text-input {
+  flex: 1 1 240px;
+}
+
+.radar-cat-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 14px;
+}
+
+.radar-row.radar-major {
+  border-left: 4px solid var(--accent);
+}
+
+.radar-cat-badge {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.radar-extra {
+  font-size: 0.84rem;
+  color: var(--text);
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: var(--surface-tint);
+  border: 1px solid var(--border);
+  font-variant-numeric: tabular-nums;
+}
+
+.radar-note {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.radar-month-head {
+  font-family: var(--font-serif);
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--accent);
+  padding: 8px 4px 4px;
+  margin-top: 8px;
+  border-bottom: 2px solid var(--border-strong);
+}
+
+@media (max-width: 560px) {
+  .hide-compact { display: none; }
+  .stotra-reader-canvas { padding: 16px 14px; }
 }
 
 /* ============ DHYANA & PRANAYAMA ============ */

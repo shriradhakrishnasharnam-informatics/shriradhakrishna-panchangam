@@ -327,7 +327,14 @@
     const perm = R.notificationSupport();
     const permLabel = perm === 'granted' ? UT('notifGranted') : (perm === 'denied' ? UT('notifDenied') : (perm === 'unsupported' ? UT('notifUnsupported') : UT('notifDefault')));
 
+    const majorFestLabel = st.lang === 'en'
+      ? 'All Major Hindu Festivals (Navratri, Karwa Chauth, Deepawali, Janmashtami…)'
+      : (st.lang === 'sa'
+        ? 'प्रमुखहिन्दूपर्वाणि (नवरात्रिः, करवाचौथ, दीपावली, जन्माष्टमी…)'
+        : 'प्रमुख हिन्दू त्योहार (नवरात्रि, करवा चौथ, दीपावली, जन्माष्टमी…)');
+
     const typeItems = [
+      ['majorFestivals', majorFestLabel],
       ['ekadashi', UT('remTypeEkadashi')],
       ['purnima', UT('remTypePurnima')],
       ['amavasya', UT('remTypeAmavasya')],

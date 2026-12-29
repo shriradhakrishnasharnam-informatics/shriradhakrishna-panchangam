@@ -15,7 +15,7 @@
   <meta name="theme-color" content="#B73212">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
-  <link rel="apple-touch-icon" href="./favicon.svg">
+  <link rel="apple-touch-icon" href="./assets/icons/panchangam-192.png">
   <link rel="manifest" href="./manifest.json">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -43,7 +43,7 @@
   <header class="topbar">
     <div class="container topbar-inner">
       <div class="brand">
-        <img src="./favicon.svg" alt="श्री" class="brand-logo" width="42" height="42">
+        <img src="./favicon.svg" alt="Shriradhakrishna Panchangam" class="brand-logo" width="42" height="42">
         <div class="brand-text">
           <h1 class="brand-title" id="brandTitle">श्रीराधाकृष्ण पञ्चाङ्गम्</h1>
           <div class="brand-sub" id="brandSubtitle">शुद्धं • सुलभम् • अन्तर्जालरहितम्</div>
@@ -81,7 +81,7 @@
         <span aria-hidden="true">☀</span> <span data-i18n="tabDashboard">पञ्चाङ्गम्</span>
       </button>
       <button type="button" class="tab-btn" role="tab" id="tabBtn-sadhana" data-tab="sadhana" aria-selected="false" aria-controls="panel-sadhana">
-        <span aria-hidden="true">📿</span> <span data-u-i18n="tabSadhana">श्री साधना</span>
+        <span aria-hidden="true">📿</span> <span data-u-i18n="tabSadhana">श्रीराधाकृष्ण साधना</span>
       </button>
       <button type="button" class="tab-btn" role="tab" id="tabBtn-muhurta" data-tab="muhurta" aria-selected="false" aria-controls="panel-muhurta">
         <span aria-hidden="true">✦</span> <span data-i18n="tabMuhurta">मुहूर्त व व्रत</span>
@@ -217,17 +217,35 @@
 
         <div class="section-head" style="margin-top:30px">
           <div>
-            <h3 data-i18n="radarTitle">आगामी ६०-दिवसीय व्रत रडार</h3>
+            <h3 id="radarHeading">आगामी व्रत एवं पर्व रडार</h3>
             <p class="section-sub" id="radarSubtitle"></p>
+          </div>
+          <div class="filter-chips radar-horizon-bar" role="group" aria-label="Radar time horizon">
+            <button type="button" class="chip-btn" data-radar-range="60" aria-pressed="true">६० दिन</button>
+            <button type="button" class="chip-btn" data-radar-range="90" aria-pressed="false">९० दिन</button>
+            <button type="button" class="chip-btn" data-radar-range="365" aria-pressed="false">पूर्ण वर्ष</button>
+            <button type="button" class="chip-btn" data-radar-range="month" aria-pressed="false">माहवार</button>
           </div>
         </div>
 
-        <div class="filter-chips" role="group" aria-label="Vrat radar filter">
-          <button type="button" class="chip-btn" data-radar-filter="all" aria-pressed="true" data-i18n="filterAll">सभी</button>
-          <button type="button" class="chip-btn" data-radar-filter="ekadashi" aria-pressed="false" data-i18n="filterEkadashi">एकादशी</button>
-          <button type="button" class="chip-btn" data-radar-filter="pradosh" aria-pressed="false" data-i18n="filterPradosh">प्रदोष</button>
-          <button type="button" class="chip-btn" data-radar-filter="purnima" aria-pressed="false" data-i18n="filterPurnima">पूर्णिमा</button>
-          <button type="button" class="chip-btn" data-radar-filter="amavasya" aria-pressed="false" data-i18n="filterAmavasya">अमावस्या</button>
+        <div class="search-row radar-search-row">
+          <input type="search" id="radarSearchInput" class="text-input" placeholder="त्योहार या व्रत खोजें… (उदा. करवा, नवरात्रि, दीपावली, एकादशी)">
+          <div class="segmented" role="group" aria-label="Lunar month convention" style="flex:0 0 auto">
+            <button type="button" class="seg-btn" id="radarConvPurnimanta" aria-pressed="true">पूर्णिमान्त</button>
+            <button type="button" class="seg-btn" id="radarConvAmanta" aria-pressed="false">अमान्त</button>
+          </div>
+        </div>
+
+        <div class="filter-chips radar-cat-pills" id="radarCatPills" role="group" aria-label="Vrat radar filter">
+          <button type="button" class="chip-btn" data-radar-filter="all" aria-pressed="true">सभी</button>
+          <button type="button" class="chip-btn" data-radar-filter="major" aria-pressed="false">प्रमुख पर्व एवं त्योहार</button>
+          <button type="button" class="chip-btn" data-radar-filter="navratri" aria-pressed="false">नवरात्रि</button>
+          <button type="button" class="chip-btn" data-radar-filter="ekadashi" aria-pressed="false">एकादशी</button>
+          <button type="button" class="chip-btn" data-radar-filter="pradosh" aria-pressed="false">प्रदोष / त्रयोदशी</button>
+          <button type="button" class="chip-btn" data-radar-filter="chaturthi" aria-pressed="false">चतुर्थी</button>
+          <button type="button" class="chip-btn" data-radar-filter="purnima_amavasya" aria-pressed="false">पूर्णिमा एवं अमावस्या</button>
+          <button type="button" class="chip-btn" data-radar-filter="shivaratri_ashtami" aria-pressed="false">शिवरात्रि एवं अष्टमी</button>
+          <button type="button" class="chip-btn" data-radar-filter="sankranti_grahan" aria-pressed="false">संक्रान्ति एवं ग्रहण</button>
         </div>
 
         <div class="radar-list" id="vratRadarList"></div>
@@ -452,7 +470,10 @@
   <!-- FOOTER -->
   <footer class="footer">
     <div class="container">
-      <div class="footer-brand" id="footerBranding">श्रीराधाकृष्णशरणम् इन्फॉर्मेटिक्स का एक उपक्रम</div>
+      <div class="footer-brand-wrap">
+        <img src="./assets/icons/org-logo-192.png" alt="Shriradhakrishnasharnam Informatics" class="footer-org-logo" width="44" height="44">
+        <div class="footer-brand" id="footerBranding">श्रीराधाकृष्णशरणम् इन्फॉर्मेटिक्स का एक उपक्रम</div>
+      </div>
       <div class="footer-meta">
         <span data-i18n="privacyBadge">शून्य विज्ञापन • शून्य ट्रैकर • १००% निजी</span>
         <span>•</span>
@@ -513,7 +534,7 @@
         <button type="button" class="btn btn-sm" id="closeAboutModalBtn" aria-label="Close">✕</button>
       </div>
       <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">
-        <img src="./favicon.svg" alt="श्री" width="54" height="54" style="border-radius:12px">
+        <img src="./assets/icons/org-logo-192.png" alt="Shriradhakrishnasharnam Informatics" width="54" height="54" style="border-radius:12px;border:1.5px solid var(--border)">
         <div>
           <strong id="aboutAppName" style="font-family:var(--font-serif);font-size:1.15rem;color:var(--accent)">श्रीराधाकृष्ण पञ्चाङ्गम्</strong>
           <div id="aboutBrandLine" style="font-size:0.9rem;font-weight:600"></div>
@@ -542,10 +563,12 @@
   <div class="toast" id="toastEl" role="status" aria-live="polite" hidden></div>
 
   <!-- SCRIPTS (Classic defer for 100% offline / subpath reliability) -->
+  <script defer src="./js/org-logo-data.js"></script>
   <script defer src="./js/data.js"></script>
   <script defer src="./js/sadhana-data.js"></script>
   <script defer src="./js/grahan.js"></script>
   <script defer src="./js/astronomy.js"></script>
+  <script defer src="./js/festivals.js"></script>
   <script defer src="./js/reminders.js"></script>
   <script defer src="./js/weather.js"></script>
   <script defer src="./js/sankalpa.js"></script>

@@ -1,13 +1,13 @@
 # श्रीराधाकृष्ण पञ्चाङ्गम् | Shriradhakrishna Panchangam
 
-**शुद्धं, सुलभं, अन्तर्जालरहितम् — 100% Offline-First Hindu Almanac, Shri Sadhana & Environmental Awareness PWA**
+**शुद्धं, सुलभं, अन्तर्जालरहितम् — 100% Offline-First Hindu Almanac, Shriradhakrishna Sadhana & Environmental Awareness PWA**
 
 [![Live App](https://img.shields.io/badge/Live_App-GitHub_Pages-D84315?style=for-the-badge)](https://shriradhakrishnasharnam-informatics.github.io/shriradhakrishna-panchangam/)
 [![License: GNU AGPLv3](https://img.shields.io/badge/License-GNU_AGPLv3-1E3A8A?style=for-the-badge)](./LICENSE)
 [![Offline First](https://img.shields.io/badge/PWA-100%25_Offline-2E7D32?style=for-the-badge)](#privacy--offline-architecture)
 [![Languages](https://img.shields.io/badge/UI-हिन्दी_%7C_English_%7C_संस्कृतम्-6A1B9A?style=for-the-badge)](#trilingual-support)
 
-**Shriradhakrishna Panchangam** is a fast, ad-free, privacy-respecting Progressive Web App (PWA) for daily Hindu Panchang calculations, **Shri Sadhana** practice, Shastric Muhurta guidance, eclipse tracking, Vrat reminders, Classical Sanskrit Sankalpa generation, and opt-in weather & earthquake awareness. Built to run smoothly on Smartphone, Tablet, Chromebook, Googlebook, Laptop, Desktop & Cloud without requiring an account sign-in.
+**Shriradhakrishna Panchangam** is a fast, ad-free, privacy-respecting Progressive Web App (PWA) for daily Hindu Panchang calculations, **Shriradhakrishna Sadhana** practice, Shastric Muhurta guidance, eclipse tracking, Vrat reminders, Classical Sanskrit Sankalpa generation, and opt-in weather & earthquake awareness. Built to run smoothly on Smartphone, Tablet, Chromebook, Googlebook, Laptop, Desktop & Cloud without requiring an account sign-in.
 
 👉 **Launch Live App:** [https://shriradhakrishnasharnam-informatics.github.io/shriradhakrishna-panchangam/](https://shriradhakrishnasharnam-informatics.github.io/shriradhakrishna-panchangam/)
 
@@ -48,7 +48,7 @@
   * **USGS GeoJSON Feed** (`earthquake.usgs.gov/fdsnws/event/1/query`): Last 7 days of M2.5+ tremors within a selectable radius (500–2000 km) with M4.5+ nearby warning badges.
 * **Offline-First Caching:** Cached locally with *Last updated* timestamp and graceful offline fallback (zero uncaught errors).
 
-### 6. Shri Sadhana (श्री साधना) Workspace (`#sadhana`)
+### 6. Shriradhakrishna Sadhana (श्रीराधाकृष्ण साधना) Workspace (`#sadhana`)
 All 6 modules integrated directly inside Shriradhakrishna Panchangam:
 1. **Custom Ishta Devata & Multi-Mantra Manager:** 9 universal starter presets (*Shriradhakrishna Sharanam, Shri Radha, Om Namo Bhagavate Vasudevaya, Om Namah Shivaya, Shri Ram Jai Ram, Ganesha, Hanuman, Durga, Gayatri*) plus unlimited custom profiles (`27`, `54`, `108`, or custom beads).
 2. **Tactile Digital 108-Bead Mala & Likhit Naam Jaap:** Interactive SVG 108-bead ring (*Tulsi, Rudraksha, Sandalwood, Grayscale*), Sumeru completion chime, **Likhit Naam Jaap** writing mode syncing the exact same count, offline **Web Audio API** sound, haptics, **Spacebar / Volume-key** counting, **Screen Wake Lock**, Undo (`-1`), and Accidental-Reset Lock.
@@ -104,7 +104,7 @@ Under the GNU AGPLv3, you are free to use, study, share, and modify this softwar
 
 ## Trademark Notice (AGPLv3 Section 7(e))
 
-Pursuant to **Section 7(e)** of the GNU Affero General Public License v3.0, **Shriradhakrishnasharnam Informatics**, **Shriradhakrishna Panchangam** (**श्रीराधाकृष्ण पञ्चाङ्गम्**), **Shri Sadhana** (**श्री साधना**), all other **Shri** ecosystem product names (including *Shriradhakrishna Pratispardha*, *Shriradhakrishna Karyalaya*, *Shriradhakrishna Vittam*, *Shriradhakrishna Aarogyam*, *Shriradhakrishna Anveshaka*, and *Shriradhakrishna Sarvam*), and the **श्री** favicon/emblem badge ([`favicon.svg`](./favicon.svg)) remain the exclusive trademarks and brand identifiers of **Shriradhakrishnasharnam Informatics**.
+Pursuant to **Section 7(e)** of the GNU Affero General Public License v3.0, **Shriradhakrishnasharnam Informatics**, **Shriradhakrishna Panchangam** (**श्रीराधाकृष्ण पञ्चाङ्गम्**), **Shriradhakrishna Sadhana** (**श्री साधना**), all other **Shri** ecosystem product names (including *Shriradhakrishna Pratispardha*, *Shriradhakrishna Karyalaya*, *Shriradhakrishna Vittam*, *Shriradhakrishna Aarogyam*, *Shriradhakrishna Anveshaka*, and *Shriradhakrishna Sarvam*), and the **श्री** favicon/emblem badge ([`favicon.svg`](./favicon.svg)) remain the exclusive trademarks and brand identifiers of **Shriradhakrishnasharnam Informatics**.
 
 While the source code is licensed under GNU AGPLv3, that license does **not** grant permission to use these names or visual brand assets to endorse, rebrand, or imply official affiliation with forked, modified, or derivative versions without prior written permission. See [NOTICE.md](./NOTICE.md) for details.
 

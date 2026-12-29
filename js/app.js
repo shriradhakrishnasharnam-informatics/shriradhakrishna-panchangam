@@ -38,6 +38,8 @@
     city: loadCity(),
     convention: localStorage.getItem(LS_CONV) === 'amanta' ? 'amanta' : 'purnimanta',
     radarFilter: 'all',
+    radarRange: '60', // '60' | '90' | '365' | 'month'
+    radarQuery: '',
     guideQuery: '',
     sankalpa: loadSankalpaPrefs(),
     cardTheme: 'parchment',
@@ -157,12 +159,23 @@
   }
 
   function ensureRadar() {
-    const key = `${isoDate(state.date)}|${state.city.lat.toFixed(3)}|${state.city.lon.toFixed(3)}|${state.city.tz}`;
+    const days = state.radarRange === 'month' ? 365 : (Number(state.radarRange) || 60);
+    const startYear = state.radarRange === 'month' ? state.date.year : state.date.year;
+    const startMonth = state.radarRange === 'month' ? 0 : state.date.month;
+    const startDay = state.radarRange === 'month' ? 1 : state.date.day;
+    const key = `${startYear}-${startMonth}-${startDay}|${days}|${state.city.lat.toFixed(3)}|${state.city.lon.toFixed(3)}|${state.city.tz}`;
     if (state.cachedRadarKey !== key || !state.cachedRadar) {
-      state.cachedRadar = A.computeVratRadar(
-        state.date.year, state.date.month, state.date.day,
-        state.city.lat, state.city.lon, state.city.tz, 60
-      );
+      if (window.SP && window.SP.Festivals) {
+        state.cachedRadar = window.SP.Festivals.computeComprehensiveFestivals(
+          startYear, startMonth, startDay,
+          state.city.lat, state.city.lon, state.city.tz, days
+        );
+      } else {
+        state.cachedRadar = A.computeVratRadar(
+          startYear, startMonth, startDay,
+          state.city.lat, state.city.lon, state.city.tz, days
+        );
+      }
       state.cachedRadarKey = key;
     }
     return state.cachedRadar;
@@ -470,61 +483,131 @@
       }).join('');
     }
 
-    // 60-Day Vrat Radar
-    document.getElementById('radarSubtitle').textContent = `${t('radarDesc')} ${cityDisplayName(state.city)})`;
+    // Comprehensive Hindu Vrat & Tyohar Radar
+    const F = window.SP.Festivals;
+    const catMeta = F ? F.CATEGORY_META : {};
+    const radarHeading = document.getElementById('radarHeading');
+    if (radarHeading) {
+      radarHeading.textContent = state.lang === 'en'
+        ? 'Upcoming Hindu Vrat & Tyohar Radar'
+        : (state.lang === 'sa' ? 'आगामी व्रत-पर्व-गणना' : 'आगामी व्रत एवं पर्व रडार');
+    }
+    const rangeLabels = {
+      '60':    { hi: '६० दिन', en: '60 Days', sa: '६० दिनानि' },
+      '90':    { hi: '९० दिन', en: '90 Days', sa: '९० दिनानि' },
+      '365':   { hi: 'पूर्ण वर्ष', en: 'Full Year', sa: 'पूर्णवर्षम्' },
+      'month': { hi: 'माहवार', en: 'Month View', sa: 'मासक्रमः' }
+    };
+    document.querySelectorAll('[data-radar-range]').forEach((b) => {
+      const rl = rangeLabels[b.dataset.radarRange];
+      if (rl) b.textContent = rl[state.lang] || rl.hi;
+      b.setAttribute('aria-pressed', b.dataset.radarRange === state.radarRange ? 'true' : 'false');
+    });
+    document.querySelectorAll('[data-radar-filter]').forEach((b) => {
+      const cm = catMeta[b.dataset.radarFilter];
+      if (cm) b.textContent = cm[state.lang] || cm.hi;
+      b.setAttribute('aria-pressed', b.dataset.radarFilter === state.radarFilter ? 'true' : 'false');
+    });
+    const rSearch = document.getElementById('radarSearchInput');
+    if (rSearch) {
+      rSearch.placeholder = state.lang === 'en'
+        ? 'Search festival or vrat… (e.g. Karwa, Navratri, Diwali, Ekadashi)'
+        : (state.lang === 'sa' ? 'पर्व वा व्रतं अन्विष्यताम्…' : 'त्योहार या व्रत खोजें… (उदा. करवा, नवरात्रि, दीपावली, एकादशी)');
+    }
+    const rcP = document.getElementById('radarConvPurnimanta');
+    const rcA = document.getElementById('radarConvAmanta');
+    if (rcP) { rcP.textContent = t('purnimanta'); rcP.setAttribute('aria-pressed', state.convention === 'purnimanta' ? 'true' : 'false'); }
+    if (rcA) { rcA.textContent = t('amanta'); rcA.setAttribute('aria-pressed', state.convention === 'amanta' ? 'true' : 'false'); }
+
     const allEvents = ensureRadar();
-    const filtered = state.radarFilter === 'all' ? allEvents : allEvents.filter((e) => e.type === state.radarFilter);
+    const rq = (state.radarQuery || '').trim().toLowerCase();
+    const filtered = allEvents.filter((ev) => {
+      const cats = ev.categories || [ev.type];
+      if (state.radarFilter !== 'all' && !cats.includes(state.radarFilter)) return false;
+      if (rq) {
+        const hay = `${ev.title?.hi || ''} ${ev.title?.en || ''} ${ev.title?.sa || ''} ${N.masa.hi[ev.purnimantaIdx] || ''} ${N.masa.en[ev.purnimantaIdx] || ''}`.toLowerCase();
+        if (!hay.includes(rq)) return false;
+      }
+      return true;
+    });
+
+    const convName = state.convention === 'amanta' ? t('amanta') : t('purnimanta');
+    const subEl = document.getElementById('radarSubtitle');
+    if (subEl) {
+      subEl.textContent = `${locNum(filtered.length)} ${state.lang === 'en' ? 'entries' : (state.lang === 'sa' ? 'पर्वाणि' : 'व्रत व त्योहार')} • ${convName} • ${cityDisplayName(state.city)}`;
+    }
 
     const listEl = document.getElementById('vratRadarList');
     if (filtered.length === 0) {
-      listEl.innerHTML = `<div class="empty-state" style="grid-column:1/-1">—</div>`;
+      listEl.innerHTML = `<div class="empty-state" style="grid-column:1/-1">${state.lang === 'en' ? 'No matching festivals in this range.' : 'इस अवधि में कोई मेल खाने वाला व्रत/त्योहार नहीं मिला।'}</div>`;
+      if (window.SP.UpgradesUI) window.SP.UpgradesUI.renderAllMuhurtaUpgrades();
       return;
     }
 
-    listEl.innerHTML = filtered.map((ev) => {
+    const tdToday = getTodayLocal();
+    const renderCard = (ev) => {
       const mIdx = state.convention === 'amanta' ? ev.amantaIdx : ev.purnimantaIdx;
-      const masaTxt = (ev.isAdhika ? t('adhikaPrefix') + ' ' : '') + N.masa[state.lang][mIdx];
-      let title = '';
-      let icon = '✦';
-      if (ev.type === 'ekadashi') {
-        icon = 'ॐ';
-        title = ev.isAdhika
-          ? N.ekadashiAdhika[ev.paksha][state.lang]
-          : N.ekadashiNames[ev.amantaIdx][ev.paksha][state.lang];
-      } else if (ev.type === 'pradosh') {
-        icon = '◐';
-        title = `${N.varaPradosh[state.lang][ev.weekday]} ${t('pradoshSuffix')}`;
-      } else if (ev.type === 'purnima') {
-        icon = '●';
-        title = `${masaTxt} ${t('purnimaLabel')}`;
-      } else {
-        icon = '○';
-        title = `${masaTxt} ${t('amavasyaLabel')}`;
-      }
-
-      const rel = ev.daysFromStart === 0
+      const masaTxt = ev.eclipse ? '' : ((ev.isAdhika ? t('adhikaPrefix') + ' ' : '') + (N.masa[state.lang][mIdx] || ''));
+      const title = (ev.title && (ev.title[state.lang] || ev.title.hi)) || String(ev.title || '');
+      const icon = ev.icon || '✦';
+      const catLabel = (catMeta[ev.type] && catMeta[ev.type][state.lang]) || '';
+      const diffToday = A.civilDayDiff(ev.date, tdToday);
+      const rel = diffToday === 0
         ? t('todayLabel')
-        : (ev.daysFromStart === 1 ? t('tomorrowLabel') : `${locNum(ev.daysFromStart)} ${t('daysAway')}`);
+        : (diffToday === 1 ? t('tomorrowLabel') : (diffToday > 1 ? `${locNum(diffToday)} ${t('daysAway')}` : `${locNum(Math.abs(diffToday))}d ago`));
       const dIso = isoDate(ev.date);
-      const endTxt = A.formatEndTimeWithDay(ev.endMs, ev.date, state.city.tz, t('nextDayShort'));
+      const endTxt = ev.endMs ? A.formatEndTimeWithDay(ev.endMs, ev.date, state.city.tz, t('nextDayShort'), state.use24h) : '—';
+      const extraLines = [];
+      if (ev.moonriseMs) {
+        const mrLbl = state.lang === 'en' ? 'Moonrise' : (state.lang === 'sa' ? 'चन्द्रोदयः' : 'चन्द्रोदय');
+        extraLines.push(`<strong>${mrLbl}:</strong> ${A.formatTimeInTZ(ev.moonriseMs, state.city.tz, state.use24h)}`);
+      }
+      if (ev.pradosh) {
+        const prLbl = state.lang === 'en' ? 'Pradosh Kaal' : (state.lang === 'sa' ? 'प्रदोषकालः' : 'प्रदोष काल');
+        extraLines.push(`<strong>${prLbl}:</strong> ${A.formatTimeInTZ(ev.pradosh.startMs, state.city.tz, state.use24h)}–${A.formatTimeInTZ(ev.pradosh.endMs, state.city.tz, state.use24h)}`);
+      }
+      if (ev.nishita) {
+        const niLbl = state.lang === 'en' ? 'Nishita Kaal' : (state.lang === 'sa' ? 'निशीथकालः' : 'निशीथ काल');
+        extraLines.push(`<strong>${niLbl}:</strong> ${A.formatTimeInTZ(ev.nishita.startMs, state.city.tz, state.use24h)}–${A.formatTimeInTZ(ev.nishita.endMs, state.city.tz, state.use24h)}`);
+      }
+      const noteTxt = ev.note ? (ev.note[state.lang] || ev.note.hi) : '';
+      const icsLbl = state.lang === 'en' ? '.ics' : '.ics';
 
       return `
-        <article class="radar-row">
+        <article class="radar-row ${ev.isMajor ? 'radar-major' : ''}">
           <div class="radar-top">
             <div>
               <div class="radar-title">${icon} ${escapeHtml(title)}</div>
-              <div class="radar-meta">${escapeHtml(N.vara[state.lang][ev.weekday])}, ${escapeHtml(formatGregDate(ev.date))}</div>
+              <div class="radar-meta">${escapeHtml(N.vara[state.lang][ev.weekday])}, ${escapeHtml(formatGregDate(ev.date))}${catLabel ? ` • <span class="radar-cat-badge">${escapeHtml(catLabel)}</span>` : ''}</div>
             </div>
             <span class="status-tag">${escapeHtml(rel)}</span>
           </div>
-          <div class="radar-meta">${escapeHtml(t('endsAt'))} ${escapeHtml(endTxt)} • ${escapeHtml(masaTxt)} (${escapeHtml(N.paksha[state.lang][ev.paksha])})</div>
+          <div class="radar-meta">${escapeHtml(t('endsAt'))} ${escapeHtml(endTxt)}${masaTxt ? ` • ${escapeHtml(masaTxt)} (${escapeHtml(N.paksha[state.lang][ev.paksha])})` : ''}</div>
+          ${extraLines.length ? `<div class="radar-extra">${extraLines.join(' &nbsp;•&nbsp; ')}</div>` : ''}
+          ${noteTxt ? `<div class="radar-note">${escapeHtml(noteTxt)}</div>` : ''}
           <div class="radar-actions">
             <button type="button" class="btn btn-sm" data-jump-date="${dIso}">${escapeHtml(t('viewDayBtn'))}</button>
             <button type="button" class="btn btn-sm" data-add-vrat-date="${dIso}" data-add-vrat-title="${escapeHtml(title)}">✎ ${escapeHtml(t('addVratNoteBtn'))}</button>
+            <button type="button" class="btn btn-sm" data-ics-idx="${filtered.indexOf(ev)}">📅 ${icsLbl}</button>
           </div>
         </article>
       `;
-    }).join('');
+    };
+
+    if (state.radarRange === 'month') {
+      const groups = new Map();
+      filtered.forEach((ev) => {
+        const key = `${ev.date.year}-${ev.date.month}`;
+        if (!groups.has(key)) groups.set(key, { label: `${N.gregMonths[state.lang][ev.date.month]} ${locNum(ev.date.year)}`, items: [] });
+        groups.get(key).items.push(ev);
+      });
+      listEl.innerHTML = Array.from(groups.values()).map((g) => `
+        <div class="radar-month-head" style="grid-column:1/-1">${escapeHtml(g.label)} (${locNum(g.items.length)})</div>
+        ${g.items.map(renderCard).join('')}
+      `).join('');
+    } else {
+      listEl.innerHTML = filtered.map(renderCard).join('');
+    }
 
     listEl.querySelectorAll('[data-jump-date]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -538,6 +621,16 @@
       btn.addEventListener('click', () => {
         openNoteEditorFor(btn.dataset.addVratDate, 'vrat', btn.dataset.addVratTitle, '');
         switchTab('notes');
+      });
+    });
+
+    listEl.querySelectorAll('[data-ics-idx]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const ev = filtered[Number(btn.dataset.icsIdx)];
+        if (ev && window.SP.Festivals) {
+          window.SP.Festivals.downloadSingleICS(ev, state.lang, cityDisplayName(state.city));
+          showToast(state.lang === 'en' ? 'Calendar .ics downloaded' : '.ics कैलेण्डर डाउनलोड हुआ');
+        }
       });
     });
 
@@ -875,6 +968,32 @@
         renderMuhurtaTab();
       });
     });
+    document.querySelectorAll('[data-radar-range]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.radarRange = btn.dataset.radarRange;
+        state.cachedRadarKey = '';
+        renderMuhurtaTab();
+      });
+    });
+    const radarSearchEl = document.getElementById('radarSearchInput');
+    if (radarSearchEl) {
+      radarSearchEl.addEventListener('input', (e) => {
+        state.radarQuery = e.target.value;
+        renderMuhurtaTab();
+      });
+    }
+    const rcPEl = document.getElementById('radarConvPurnimanta');
+    if (rcPEl) {
+      rcPEl.addEventListener('click', () => {
+        state.convention = 'purnimanta'; localStorage.setItem(LS_CONV, 'purnimanta'); renderMuhurtaTab(); renderSankalpa();
+      });
+    }
+    const rcAEl = document.getElementById('radarConvAmanta');
+    if (rcAEl) {
+      rcAEl.addEventListener('click', () => {
+        state.convention = 'amanta'; localStorage.setItem(LS_CONV, 'amanta'); renderMuhurtaTab(); renderSankalpa();
+      });
+    }
 
     // Sankalpa controls
     document.getElementById('sankModeDetailed').addEventListener('click', () => {

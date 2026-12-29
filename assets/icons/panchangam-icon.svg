@@ -1,0 +1,51 @@
+<!--
+  Shriradhakrishnasharnam Informatics — Shriradhakrishna Software Ecosystem
+  Copyright (C) 2026 Shriradhakrishnasharnam Informatics
+  Founder: B. R. Shriradhakrishnasharnam
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Shriradhakrishna Panchangam">
+  <defs>
+    <linearGradient id="pkBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2B120C"/>
+      <stop offset="50%" stop-color="#5B1B0F"/>
+      <stop offset="100%" stop-color="#1E0C14"/>
+    </linearGradient>
+    <linearGradient id="pkGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFE082"/>
+      <stop offset="55%" stop-color="#FFB300"/>
+      <stop offset="100%" stop-color="#E65100"/>
+    </linearGradient>
+    <radialGradient id="pkHalo" cx="50%" cy="46%" r="48%">
+      <stop offset="0%" stop-color="#FFD54F" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#FFD54F" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- Outer rounded medallion -->
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#pkBg)" stroke="url(#pkGold)" stroke-width="4.5"/>
+  <rect x="12" y="12" width="104" height="104" rx="22" fill="url(#pkHalo)" stroke="#FFD54F" stroke-opacity="0.32" stroke-width="1.4"/>
+  <!-- 12 solar rays (Dvadasha Aditya) -->
+  <g stroke="url(#pkGold)" stroke-width="3" stroke-linecap="round" opacity="0.92">
+    <line x1="64" y1="20" x2="64" y2="29"/>
+    <line x1="64" y1="99" x2="64" y2="108"/>
+    <line x1="20" y1="64" x2="29" y2="64"/>
+    <line x1="99" y1="64" x2="108" y2="64"/>
+    <line x1="33" y1="33" x2="39.5" y2="39.5"/>
+    <line x1="88.5" y1="88.5" x2="95" y2="95"/>
+    <line x1="95" y1="33" x2="88.5" y2="39.5"/>
+    <line x1="39.5" y1="88.5" x2="33" y2="95"/>
+    <line x1="47.2" y1="23.5" x2="50.6" y2="31.5"/>
+    <line x1="77.4" y1="96.5" x2="80.8" y2="104.5"/>
+    <line x1="80.8" y1="23.5" x2="77.4" y2="31.5"/>
+    <line x1="50.6" y1="96.5" x2="47.2" y2="104.5"/>
+  </g>
+  <!-- Sacred Mandala ring -->
+  <circle cx="64" cy="64" r="30" fill="none" stroke="#FFD54F" stroke-width="2" stroke-opacity="0.65"/>
+  <circle cx="64" cy="64" r="24" fill="url(#pkGold)" opacity="0.16"/>
+  <!-- Surya orb -->
+  <circle cx="58" cy="64" r="16" fill="url(#pkGold)"/>
+  <!-- Crescent Chandra overlapping gracefully -->
+  <path d="M68 44 A20 20 0 1 0 83 75 A16 16 0 1 1 68 44 Z" fill="#FFF8E1"/>
+  <!-- Nakshatra bindu star -->
+  <circle cx="80" cy="48" r="3.4" fill="#FFE082"/>
+</svg>

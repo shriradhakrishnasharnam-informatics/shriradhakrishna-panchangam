@@ -20,6 +20,7 @@
   const DEFAULT_SETTINGS = {
     types: {
       ekadashi: true,
+      majorFestivals: true,
       purnima: true,
       amavasya: true,
       pradosh: true,
@@ -124,6 +125,35 @@
     for (const ev of cal) {
       if (settings.types[ev.type]) {
         out.push({ ...ev, title: getEventTitle(ev, lang, convention) });
+      }
+    }
+
+    // Major Hindu Festivals (Karwa Chauth, Navratri, Deepawali, Janmashtami, Radhashtami, Mahashivaratri, etc.)
+    if (settings.types.majorFestivals && global.SP && global.SP.Festivals) {
+      const fests = global.SP.Festivals.computeComprehensiveFestivals(
+        startDate.year, startDate.month, startDate.day, city.lat, city.lon, city.tz, days
+      );
+      const seenDates = new Set(out.map((x) => `${x.date.year}-${x.date.month}-${x.date.day}:${x.title}`));
+      for (const f of fests) {
+        if (!f.isMajor) continue;
+        if (f.type === 'ekadashi' && settings.types.ekadashi) continue;
+        if (f.type === 'sankranti_grahan' && (settings.types.sankranti || settings.types.grahan)) {
+          if (f.eclipse && settings.types.grahan) continue;
+        }
+        const fTitle = (f.title && (f.title[lang] || f.title.hi)) || '';
+        const k = `${f.date.year}-${f.date.month}-${f.date.day}:${fTitle}`;
+        if (seenDates.has(k)) continue;
+        seenDates.add(k);
+        out.push({
+          type: 'majorFestivals',
+          date: f.date,
+          daysFromStart: f.daysFromStart,
+          weekday: f.weekday,
+          amantaIdx: f.amantaIdx,
+          purnimantaIdx: f.purnimantaIdx,
+          isAdhika: f.isAdhika,
+          title: fTitle
+        });
       }
     }
 

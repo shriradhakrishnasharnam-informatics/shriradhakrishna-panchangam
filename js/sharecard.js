@@ -55,25 +55,81 @@
     ctx.restore();
   }
 
-  function drawShriBadge(ctx, cx, cy, size) {
+  let cachedOrgLogoPromise = null;
+
+  function loadOrgLogo() {
+    if (cachedOrgLogoPromise) return cachedOrgLogoPromise;
+    cachedOrgLogoPromise = new Promise((resolve) => {
+      const src = global.SP && global.SP.ORG_LOGO_DATA_URI
+        ? global.SP.ORG_LOGO_DATA_URI
+        : './assets/icons/org-logo-128.png';
+      const img = new Image();
+      img.decoding = 'async';
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = src;
+    });
+    return cachedOrgLogoPromise;
+  }
+
+  function drawPanchangamEmblem(ctx, cx, cy, size) {
     const half = size / 2;
-    const grad = ctx.createLinearGradient(cx - half, cy - half, cx + half, cy + half);
-    grad.addColorStop(0, '#FF8F00');
-    grad.addColorStop(0.52, '#D84315');
-    grad.addColorStop(1, '#880E4F');
+    const bgGrad = ctx.createLinearGradient(cx - half, cy - half, cx + half, cy + half);
+    bgGrad.addColorStop(0, '#2B120C');
+    bgGrad.addColorStop(0.52, '#5B1B0F');
+    bgGrad.addColorStop(1, '#1E0C14');
+    const goldGrad = ctx.createLinearGradient(cx - half, cy - half, cx + half, cy + half);
+    goldGrad.addColorStop(0, '#FFE082');
+    goldGrad.addColorStop(0.55, '#FFB300');
+    goldGrad.addColorStop(1, '#E65100');
+
     ctx.save();
     roundRectPath(ctx, cx - half, cy - half, size, size, size * 0.22);
-    ctx.fillStyle = grad;
+    ctx.fillStyle = bgGrad;
     ctx.fill();
-    ctx.lineWidth = 4;
+    ctx.lineWidth = Math.max(3, size * 0.042);
     ctx.strokeStyle = '#FFD54F';
     ctx.stroke();
 
+    // 12 solar rays (Dvadasha Aditya)
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.strokeStyle = goldGrad;
+    ctx.lineWidth = Math.max(2, size * 0.026);
+    ctx.lineCap = 'round';
+    const rIn = size * 0.285;
+    const rOut = size * 0.36;
+    for (let i = 0; i < 12; i++) {
+      const a = (i * Math.PI) / 6;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * rIn, Math.sin(a) * rIn);
+      ctx.lineTo(Math.cos(a) * rOut, Math.sin(a) * rOut);
+      ctx.stroke();
+    }
+    // Mandala ring
+    ctx.beginPath();
+    ctx.arc(0, 0, size * 0.24, 0, Math.PI * 2);
+    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = 'rgba(255,213,79,0.72)';
+    ctx.stroke();
+    // Surya orb
+    ctx.beginPath();
+    ctx.arc(-size * 0.045, 0, size * 0.13, 0, Math.PI * 2);
+    ctx.fillStyle = goldGrad;
+    ctx.fill();
+    // Crescent Chandra
+    ctx.beginPath();
+    ctx.arc(size * 0.06, -size * 0.02, size * 0.13, 0.25 * Math.PI, 1.75 * Math.PI, false);
+    ctx.arc(size * 0.095, -size * 0.02, size * 0.105, 1.75 * Math.PI, 0.25 * Math.PI, true);
+    ctx.closePath();
     ctx.fillStyle = '#FFF8E1';
-    ctx.font = `700 ${Math.round(size * 0.48)}px "Noto Serif Devanagari", "Noto Sans Devanagari", "Nirmala UI", serif`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('श्री', cx, cy + size * 0.04);
+    ctx.fill();
+    // Nakshatra bindu
+    ctx.beginPath();
+    ctx.arc(size * 0.125, -size * 0.12, size * 0.028, 0, Math.PI * 2);
+    ctx.fillStyle = '#FFE082';
+    ctx.fill();
+    ctx.restore();
     ctx.restore();
   }
 
@@ -157,7 +213,7 @@
 
     // Badge + Title
     const badgeY = format === 'square' ? 112 : 132;
-    drawShriBadge(ctx, W / 2, badgeY, format === 'square' ? 84 : 96);
+    drawPanchangamEmblem(ctx, W / 2, badgeY, format === 'square' ? 84 : 96);
 
     let y = badgeY + (format === 'square' ? 76 : 90);
     ctx.textAlign = 'center';
@@ -287,23 +343,68 @@
       y += 58;
     }
 
-    // Footer branding (exact required string + live GitHub Pages URL)
-    const footerBottom = H - 72;
+    // Footer branding (official organization logo + exact credit + live GitHub Pages URL)
+    const orgLogo = await loadOrgLogo();
+    const logoSize = format === 'square' ? 56 : 64;
+    const footerCenterY = H - (format === 'square' ? 76 : 82);
+    const dividerY = footerCenterY - (logoSize / 2) - 18;
+
     ctx.beginPath();
-    ctx.moveTo(96, footerBottom - 44);
-    ctx.lineTo(W - 96, footerBottom - 44);
+    ctx.moveTo(76, dividerY);
+    ctx.lineTo(W - 76, dividerY);
     ctx.strokeStyle = panelBorder;
     ctx.lineWidth = 1.8;
     ctx.stroke();
 
-    ctx.textAlign = 'center';
+    const creditFont = `700 ${format === 'square' ? 21 : 23}px ${serifFont}`;
+    const urlFont = `500 ${format === 'square' ? 15 : 17}px ${sansFont}`;
+    const gap = 18;
+    const maxTextW = W - 160 - logoSize - gap;
+
+    ctx.font = creditFont;
+    const creditText = fitText(ctx, FOOTER_CREDIT, maxTextW);
+    const creditW = ctx.measureText(creditText).width;
+    ctx.font = urlFont;
+    const urlText = fitText(ctx, LIVE_URL, maxTextW);
+    const urlW = ctx.measureText(urlText).width;
+    const textBlockW = Math.max(creditW, urlW);
+
+    const groupW = (orgLogo ? (logoSize + gap) : 0) + textBlockW;
+    const groupX = (W - groupW) / 2;
+    let textX = groupX;
+
+    if (orgLogo) {
+      const lx = groupX;
+      const ly = footerCenterY - logoSize / 2;
+      ctx.save();
+      roundRectPath(ctx, lx, ly, logoSize, logoSize, logoSize * 0.24);
+      ctx.fillStyle = isNight ? '#1E1412' : '#FFFFFF';
+      ctx.fill();
+      ctx.clip();
+      ctx.drawImage(orgLogo, lx, ly, logoSize, logoSize);
+      ctx.restore();
+
+      // Subtle contrast ring for both Light Parchment & Dark Night themes
+      ctx.save();
+      roundRectPath(ctx, lx, ly, logoSize, logoSize, logoSize * 0.24);
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = isNight ? '#FFD54F' : '#B73212';
+      ctx.stroke();
+      ctx.restore();
+      textX = lx + logoSize + gap;
+    }
+
+    ctx.textAlign = orgLogo ? 'left' : 'center';
+    ctx.textBaseline = 'middle';
+    const anchorX = orgLogo ? textX : W / 2;
+
     ctx.fillStyle = accent;
-    ctx.font = `700 ${format === 'square' ? 22 : 24}px ${serifFont}`;
-    ctx.fillText(FOOTER_CREDIT, W / 2, footerBottom - 10);
+    ctx.font = creditFont;
+    ctx.fillText(creditText, anchorX, footerCenterY - (format === 'square' ? 12 : 14));
 
     ctx.fillStyle = textMuted;
-    ctx.font = `500 ${format === 'square' ? 16 : 18}px ${sansFont}`;
-    ctx.fillText(LIVE_URL, W / 2, footerBottom + 20);
+    ctx.font = urlFont;
+    ctx.fillText(urlText, anchorX, footerCenterY + (format === 'square' ? 14 : 16));
   }
 
   function downloadCanvasPNG(canvas, dateStr) {
