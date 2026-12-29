@@ -78,8 +78,16 @@ Every visible label, rule, badge, button, tab, date, month, weekday, and toast s
 
 * **Zero Ads & Zero Trackers:** No analytics scripts, no ad networks, and no login walls.
 * **100% Local Data:** Stored in `localStorage`, `SRK_Panchangam_DB`, and `SRK_Sadhana_DB` (IndexedDB). External network calls occur **only** if the user explicitly opts into Live Weather & Earthquake Alerts.
-* **Offline-First PWA:** Relative `./` asset paths, `manifest.json`, crisp saffron-vermilion **श्री** `favicon.svg`, and versioned Service Worker (`sw.js` `v2.0.0`) using Cache-First for app shell assets and Network-First with cache fallback for live weather/earthquake endpoints.
+* **Offline-First PWA:** Relative `./` asset paths, `manifest.json`, crisp app-specific SVG icon, and versioned Service Worker (`sw.js` `v4.0.0`) using Cache-First for app shell assets and Network-First with cache fallback for live weather/earthquake endpoints.
 * **Accessible Design:** `Noto Serif Devanagari` and `Noto Sans Devanagari` fonts, Light/Dark modes, and strict icon + text + border high-contrast legibility even in **Grayscale** mode across Smartphone, Tablet, Chromebook, Googlebook, Laptop, Desktop & Cloud.
+
+---
+
+## v4.0.0 Complete 16-Module Suite Highlights
+
+- **16-Module Home Hub (`#hub`):** Hindu Calendar (annotated 7-col grid), Deep Daily Panchang (Samvats, 10-portfolio Samvat Cabinet, intraday Moon Padas, Dinamana/Ratrimana, Shubha/Ashubha, Anandadi/Tamil Yogas, Nivas/Shool, Kaliyuga/Rata Die/JD/MJD/Saka Civil), Indian Festivals annual feed, **11 Daily Muhurat views** (Choghadiya w/ Rahu/Vaar Vela/Kaal Vela/Kaal Ratri overlaps, Gauri Panchangam, 24 Chaldean Horas, Udaya Lagna, Chandrabalam, Tarabalam, Panchak Rahit, 30 Do Ghati Muhurtas, Panjika Yoga, Jain Pachchakkhan, Panch Pakshi), **Kundali (D1/D9 SVG in North/South/East styles + 120-yr Vimshottari Dasha)**, **Jyotish Suite** (Ashtakoota 36-Guna Milan + Print A4 w/ org logo footer, Ephemeris, Saved Vault), **Utilities & 4 Classical Prashnavalis** (Ram Shalaka 15×15, Ganesh 8×8, Durga 15, Hanuman SVG Trikona Yantra, Disha Yantra compass), **Vedic Gochar Rashifal**, **Bhakti Gitikavya (9 categories)**, **Utsav Sangrah (12 hubs incl. 9 Navratri colours)**, **Vrat Sangrah (18+ categories)**, **My Tithi Vault**, **Live Vedic Time (`घटि : पल : विपल`)**, **Settings** (Ayanamsha: Lahiri/KP/Raman, `12h`/`24h`/`24h+`), **13 Regional & Tradition Calendars**, and **Trilingual Encyclopedia**.
+- **Astronomical Notes:** Uses clean-room Jean Meeus analytical planetary elements (~0.05–0.3° visual accuracy for charts/transits, rather than Swiss Ephemeris) and Lahiri (Chitrapaksha) Ayanamsha by default. The 10-portfolio Samvat Cabinet follows standard Surya Siddhanta ingress weekday lords.
+- **Automated Verification:** Run `node scripts/verify_suite.mjs` (15 passing invariant checks across epochs, Dinamana/Ratrimana, Vedic Time, all 11 Muhurtas, 13 calendars, Jyotish SVGs/Ashtakoota, 4 Prashnavalis, Bhakti Library, and clean-room SPDX scan).
 
 ---
 

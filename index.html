@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;600;700&display=swap">
   <link rel="stylesheet" href="./css/styles.css">
   <link rel="stylesheet" href="./css/upgrades.css">
+  <link rel="stylesheet" href="./css/suite.css">
   <script>
     (function () {
       try {
@@ -77,7 +78,10 @@
   <!-- TAB NAVIGATION -->
   <nav class="tabnav" aria-label="Primary navigation">
     <div class="container tabnav-inner" role="tablist">
-      <button type="button" class="tab-btn" role="tab" id="tabBtn-dashboard" data-tab="dashboard" aria-selected="true" aria-controls="panel-dashboard">
+      <button type="button" class="tab-btn" role="tab" id="tabBtn-hub" data-tab="hub" aria-selected="true" aria-controls="panel-hub">
+        <span aria-hidden="true">⊞</span> <span>मुख्यपृष्ठम् (16)</span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" id="tabBtn-dashboard" data-tab="dashboard" aria-selected="false" aria-controls="panel-dashboard">
         <span aria-hidden="true">☀</span> <span data-i18n="tabDashboard">पञ्चाङ्गम्</span>
       </button>
       <button type="button" class="tab-btn" role="tab" id="tabBtn-sadhana" data-tab="sadhana" aria-selected="false" aria-controls="panel-sadhana">
@@ -106,8 +110,11 @@
       <div class="alert-banner vrat-banner" id="vratAlertBanner" hidden></div>
       <div class="alert-banner grahan-banner" id="grahanAlertBanner" hidden></div>
 
+      <!-- ============ TAB 0: 16-MODULE HOME HUB ============ -->
+      <section id="panel-hub" class="tab-panel active" role="tabpanel" aria-labelledby="tabBtn-hub"></section>
+
       <!-- ============ TAB 1: DAILY PANCHANGAM DASHBOARD ============ -->
-      <section id="panel-dashboard" class="tab-panel active" role="tabpanel" aria-labelledby="tabBtn-dashboard">
+      <section id="panel-dashboard" class="tab-panel" role="tabpanel" aria-labelledby="tabBtn-dashboard">
         <div class="date-hero">
           <div class="date-hero-top">
             <div class="date-title-block">
@@ -578,6 +585,14 @@
   <script defer src="./js/panchang-upgrades-ui.js"></script>
   <script defer src="./js/sadhana-ui.js"></script>
   <script defer src="./js/app.js"></script>
+  <script defer src="./js/panchang-deep.js"></script>
+  <script defer src="./js/muhurta-deep.js"></script>
+  <script defer src="./js/calendars-13.js"></script>
+  <script defer src="./js/jyotish-kundali.js"></script>
+  <script defer src="./js/prashnavali.js"></script>
+  <script defer src="./js/bhakti-library.js"></script>
+  <script defer src="./js/utilities.js"></script>
+  <script defer src="./js/hub-ui.js"></script>
 
 <script>
   (function () {

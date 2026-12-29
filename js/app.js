@@ -786,6 +786,7 @@
     computeCurrent();
     applyStaticI18N();
     renderDashboard();
+    if (window.SP.HubUI && (!state.tab || state.tab === 'hub')) window.SP.HubUI.render();
     if (state.tab === 'sadhana' && window.SP.SadhanaUI) window.SP.SadhanaUI.render();
     if (state.tab === 'muhurta') renderMuhurtaTab();
     if (state.tab === 'sankalpa') renderSankalpa();
@@ -805,8 +806,8 @@
   }
 
   function switchTab(tabName) {
-    const allowed = ['dashboard', 'sadhana', 'muhurta', 'sankalpa', 'share', 'notes'];
-    if (!allowed.includes(tabName)) tabName = 'dashboard';
+    const allowed = ['hub', 'dashboard', 'sadhana', 'muhurta', 'sankalpa', 'share', 'notes'];
+    if (!allowed.includes(tabName)) tabName = 'hub';
     state.tab = tabName;
 
     document.querySelectorAll('.tab-btn').forEach((btn) => {
@@ -820,16 +821,21 @@
       history.replaceState(null, '', `#${tabName}`);
     }
 
-    if (tabName === 'sadhana' && window.SP.SadhanaUI) {
-      window.SP.SadhanaUI.render();
-    } else if (tabName === 'muhurta') renderMuhurtaTab();
-    else if (tabName === 'sankalpa') renderSankalpa();
-    else if (tabName === 'share') renderShareCard();
-    else if (tabName === 'notes') {
-      if (!state.editingNoteId && !document.getElementById('noteTitleInput').value) {
-        document.getElementById('noteDateInput').value = isoDate(state.date);
+    if (tabName === 'hub' && window.SP.HubUI) {
+      window.SP.HubUI.render();
+    } else {
+      if (window.SP.HubUI && window.SP.HubUI.stopLiveTimer) window.SP.HubUI.stopLiveTimer();
+      if (tabName === 'sadhana' && window.SP.SadhanaUI) {
+        window.SP.SadhanaUI.render();
+      } else if (tabName === 'muhurta') renderMuhurtaTab();
+      else if (tabName === 'sankalpa') renderSankalpa();
+      else if (tabName === 'share') renderShareCard();
+      else if (tabName === 'notes') {
+        if (!state.editingNoteId && !document.getElementById('noteTitleInput').value) {
+          document.getElementById('noteDateInput').value = isoDate(state.date);
+        }
+        renderNotesList();
       }
-      renderNotesList();
     }
     if (window.SP.SadhanaUI) window.SP.SadhanaUI.syncWakeLock();
   }
@@ -1285,6 +1291,9 @@
   // Shared context for modular extensions (panchang-upgrades-ui.js & sadhana-ui.js)
   window.SP.AppContext = {
     getState: () => state,
+    getLang: () => state.lang,
+    getCity: () => state.city,
+    getDate: () => state.date,
     getTodayLocal,
     isViewingToday,
     setDate,
@@ -1297,7 +1306,7 @@
   function handleDeepLinkHash(rawHash) {
     const h = String(rawHash || '').replace('#', '').toLowerCase();
     if (!h) return;
-    if (['dashboard', 'sadhana', 'muhurta', 'sankalpa', 'share', 'notes'].includes(h)) {
+    if (['hub', 'dashboard', 'sadhana', 'muhurta', 'sankalpa', 'share', 'notes'].includes(h)) {
       switchTab(h);
     } else if (h === 'kshaur' || h === 'grahan' || h === 'weather') {
       switchTab('dashboard');

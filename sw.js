@@ -12,7 +12,7 @@
  */
 'use strict';
 
-const CACHE_VERSION = 'shriradhakrishna-panchangam-v3.2.0-20261229';
+const CACHE_VERSION = 'shriradhakrishna-panchangam-v4.0.0';
 const FONT_CACHE = 'shriradhakrishna-panchangam-fonts-v1';
 const DATA_CACHE = 'shriradhakrishna-panchangam-live-v1';
 
@@ -33,6 +33,7 @@ const APP_SHELL = [
   './assets/icons/org-logo-192.png',
   './css/styles.css',
   './css/upgrades.css',
+  './css/suite.css',
   './js/org-logo-data.js',
   './js/data.js',
   './js/sadhana-data.js',
@@ -47,7 +48,15 @@ const APP_SHELL = [
   './js/sharecard.js',
   './js/panchang-upgrades-ui.js',
   './js/sadhana-ui.js',
-  './js/app.js'
+  './js/app.js',
+  './js/panchang-deep.js',
+  './js/muhurta-deep.js',
+  './js/calendars-13.js',
+  './js/jyotish-kundali.js',
+  './js/prashnavali.js',
+  './js/bhakti-library.js',
+  './js/utilities.js',
+  './js/hub-ui.js'
 ];
 
 self.addEventListener('install', (event) => {

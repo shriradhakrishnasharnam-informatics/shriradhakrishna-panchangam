@@ -75,60 +75,37 @@
   function drawPanchangamEmblem(ctx, cx, cy, size) {
     const half = size / 2;
     const bgGrad = ctx.createLinearGradient(cx - half, cy - half, cx + half, cy + half);
-    bgGrad.addColorStop(0, '#2B120C');
-    bgGrad.addColorStop(0.52, '#5B1B0F');
-    bgGrad.addColorStop(1, '#1E0C14');
-    const goldGrad = ctx.createLinearGradient(cx - half, cy - half, cx + half, cy + half);
-    goldGrad.addColorStop(0, '#FFE082');
-    goldGrad.addColorStop(0.55, '#FFB300');
-    goldGrad.addColorStop(1, '#E65100');
+    bgGrad.addColorStop(0, '#EA580C');
+    bgGrad.addColorStop(0.55, '#C2410C');
+    bgGrad.addColorStop(1, '#9A3412');
 
     ctx.save();
     roundRectPath(ctx, cx - half, cy - half, size, size, size * 0.22);
     ctx.fillStyle = bgGrad;
     ctx.fill();
-    ctx.lineWidth = Math.max(3, size * 0.042);
+    ctx.lineWidth = Math.max(3, size * 0.04);
     ctx.strokeStyle = '#FFD54F';
     ctx.stroke();
 
-    // 12 solar rays (Dvadasha Aditya)
+    // 8 radiant solar rays matching official Shriradhakrishna Panchangam portal icon
     ctx.save();
     ctx.translate(cx, cy);
-    ctx.strokeStyle = goldGrad;
-    ctx.lineWidth = Math.max(2, size * 0.026);
+    ctx.strokeStyle = '#FFF8E1';
+    ctx.lineWidth = Math.max(3, size * 0.055);
     ctx.lineCap = 'round';
-    const rIn = size * 0.285;
-    const rOut = size * 0.36;
-    for (let i = 0; i < 12; i++) {
-      const a = (i * Math.PI) / 6;
+    const rIn = size * 0.24;
+    const rOut = size * 0.35;
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4;
       ctx.beginPath();
       ctx.moveTo(Math.cos(a) * rIn, Math.sin(a) * rIn);
       ctx.lineTo(Math.cos(a) * rOut, Math.sin(a) * rOut);
       ctx.stroke();
     }
-    // Mandala ring
     ctx.beginPath();
-    ctx.arc(0, 0, size * 0.24, 0, Math.PI * 2);
-    ctx.lineWidth = 1.6;
-    ctx.strokeStyle = 'rgba(255,213,79,0.72)';
+    ctx.arc(0, 0, size * 0.145, 0, Math.PI * 2);
+    ctx.lineWidth = Math.max(3, size * 0.055);
     ctx.stroke();
-    // Surya orb
-    ctx.beginPath();
-    ctx.arc(-size * 0.045, 0, size * 0.13, 0, Math.PI * 2);
-    ctx.fillStyle = goldGrad;
-    ctx.fill();
-    // Crescent Chandra
-    ctx.beginPath();
-    ctx.arc(size * 0.06, -size * 0.02, size * 0.13, 0.25 * Math.PI, 1.75 * Math.PI, false);
-    ctx.arc(size * 0.095, -size * 0.02, size * 0.105, 1.75 * Math.PI, 0.25 * Math.PI, true);
-    ctx.closePath();
-    ctx.fillStyle = '#FFF8E1';
-    ctx.fill();
-    // Nakshatra bindu
-    ctx.beginPath();
-    ctx.arc(size * 0.125, -size * 0.12, size * 0.028, 0, Math.PI * 2);
-    ctx.fillStyle = '#FFE082';
-    ctx.fill();
     ctx.restore();
     ctx.restore();
   }

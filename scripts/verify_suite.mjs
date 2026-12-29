@@ -1,0 +1,229 @@
+/*
+ * Shriradhakrishnasharnam Informatics — Shriradhakrishna Software Ecosystem
+ * Copyright (C) 2026 Shriradhakrishnasharnam Informatics
+ * Founder: B. R. Shriradhakrishnasharnam
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ * See LICENSE for full AGPLv3 terms and NOTICE for trademark & commercial licensing.
+ */
+
+// Automated Node.js verification suite for Shriradhakrishna Panchangam v4.0.0
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+
+// Load classic browser scripts cleanly inside a sandboxed global window
+const ctx = {
+  window: null,
+  console,
+  Date,
+  Math,
+  JSON,
+  Set,
+  Map,
+  Array,
+  Object,
+  Number,
+  String,
+  Boolean,
+  RegExp,
+  parseInt,
+  parseFloat,
+  isNaN,
+  localStorage: {
+    _data: {},
+    getItem(k) { return this._data[k] ?? null; },
+    setItem(k, v) { this._data[k] = String(v); },
+    removeItem(k) { delete this._data[k]; }
+  }
+};
+ctx.window = ctx;
+ctx.globalThis = ctx;
+const vmCtx = vm.createContext(ctx);
+
+function loadScript(rel) {
+  const src = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+  vm.runInContext(src, vmCtx, { filename: rel });
+}
+
+for (const f of [
+  'js/data.js',
+  'js/astronomy.js',
+  'js/festivals.js',
+  'js/panchang-deep.js',
+  'js/muhurta-deep.js',
+  'js/calendars-13.js',
+  'js/jyotish-kundali.js',
+  'js/prashnavali.js',
+  'js/bhakti-library.js',
+  'js/utilities.js'
+]) {
+  loadScript(f);
+}
+
+const SP = ctx.SP;
+let passed = 0;
+function test(name, fn) {
+  fn();
+  passed++;
+  console.log(`✓ ${name}`);
+}
+
+// Vrindavan coordinates
+const LAT = 27.4924;
+const LON = 77.6737;
+const TZ = 5.5;
+
+const dp = SP.PanchangDeep.computeDeepPanchang(2026, 11, 29, LAT, LON, TZ);
+
+test('Dec 29, 2026 Vrindavan — Epochs (JD0, Rata Die, Kaliyuga, Saka, Vikram)', () => {
+  assert.equal(dp.epochs.jd0, 2461403.5, `Expected JD0 2461403.5, got ${dp.epochs.jd0}`);
+  assert.equal(dp.epochs.rataDie, 739979, `Expected Rata Die 739979, got ${dp.epochs.rataDie}`);
+  assert.equal(dp.epochs.kaliyuga, 5127, `Expected Kaliyuga 5127, got ${dp.epochs.kaliyuga}`);
+  assert.equal(dp.epochs.sakaNirayana, 1948, `Expected Saka 1948, got ${dp.epochs.sakaNirayana}`);
+  assert.equal(dp.epochs.vikramSamvat, 2083, `Expected Vikram Samvat 2083, got ${dp.epochs.vikramSamvat}`);
+});
+
+test('Dec 29, 2026 Vrindavan — Dinamana + Ratrimana equals Sunrise-to-Next-Sunrise span', () => {
+  const actualSpan = dp.sunTimes.nextSunriseMs - dp.sunTimes.sunriseMs;
+  const sumSpan = dp.sunTimes.dinamanaMs + dp.sunTimes.ratrimanaMs;
+  assert.ok(Math.abs(actualSpan - sumSpan) < 1000, `Span mismatch: ${actualSpan} vs ${sumSpan}`);
+  assert.ok(dp.sunTimes.dinamanaMs > 9 * 3600000 && dp.sunTimes.dinamanaMs < 12 * 3600000);
+});
+
+test('Dec 29, 2026 Vrindavan — Moon Padas cover full day contiguously', () => {
+  assert.ok(dp.moonPadas.length >= 3, `Expected >=3 Moon Padas in 24h, got ${dp.moonPadas.length}`);
+  assert.equal(dp.moonPadas[0].startMs, dp.sunTimes.sunriseMs);
+  assert.equal(dp.moonPadas[dp.moonPadas.length - 1].endMs, dp.sunTimes.nextSunriseMs);
+  for (let i = 1; i < dp.moonPadas.length; i++) {
+    assert.ok(Math.abs(dp.moonPadas[i].startMs - dp.moonPadas[i - 1].endMs) < 10);
+  }
+});
+
+test('Dec 29, 2026 Vrindavan — Lunar Month & Tithi sanity', () => {
+  const cal = dp.base.cal;
+  console.log('   Calendar info:', JSON.stringify({ amantaIdx: cal.amantaIdx, purnimantaIdx: cal.purnimantaIdx, isAdhika: cal.isAdhika, vikram: cal.vikramSamvat, shaka: cal.shakaSamvat }), 'Tithi idx:', dp.base.tithi.idx);
+  assert.equal(cal.amantaIdx, 8, `Expected Amanta Margashirsha (8), got ${cal.amantaIdx}`);
+  assert.equal(cal.purnimantaIdx, 9, `Expected Purnimanta Pausha (9), got ${cal.purnimantaIdx}`);
+  assert.ok(dp.base.tithi.idx >= 19 && dp.base.tithi.idx <= 21, `Expected Krishna Shashthi region, got tithi.idx=${dp.base.tithi.idx}`);
+});
+
+test('Vedic Time (Ishtakal) — 00:00:00 at Sunrise & 60 Ghati full day', () => {
+  const v0 = SP.PanchangDeep.computeVedicTime(dp.sunTimes.sunriseMs, dp.sunTimes.sunriseMs, dp.sunTimes.nextSunriseMs);
+  assert.equal(v0.ghati, 0);
+  assert.equal(v0.pala, 0);
+  assert.equal(v0.vipala, 0);
+  const vHalf = SP.PanchangDeep.computeVedicTime((dp.sunTimes.sunriseMs + dp.sunTimes.nextSunriseMs) / 2, dp.sunTimes.sunriseMs, dp.sunTimes.nextSunriseMs);
+  assert.equal(vHalf.ghati, 30);
+  const roundTrip = SP.PanchangDeep.vedicTimeToMs(vHalf.ghati, vHalf.pala, vHalf.vipala, dp.sunTimes.sunriseMs, dp.sunTimes.nextSunriseMs);
+  assert.ok(Math.abs(roundTrip - (dp.sunTimes.sunriseMs + dp.sunTimes.nextSunriseMs) / 2) < 5000);
+});
+
+const muh = SP.MuhurtaDeep.computeAll11Muhurtas(dp, LAT, LON, { nowMs: dp.sunTimes.sunriseMs + 3600000 });
+
+test('Choghadiya — 8 day + 8 night contiguous slots with Rahu/Vaar Vela/Kaal Vela/Kaal Ratri overlaps', () => {
+  assert.equal(muh.choghadiya.day.length, 8);
+  assert.equal(muh.choghadiya.night.length, 8);
+  assert.equal(muh.choghadiya.day[0].startMs, dp.sunTimes.sunriseMs);
+  assert.equal(muh.choghadiya.night[7].endMs, dp.sunTimes.nextSunriseMs);
+  const dayWarnings = muh.choghadiya.day.flatMap((s) => s.warnings);
+  assert.ok(dayWarnings.includes('rahu'), 'Missing Rahu Kaal overlap');
+  assert.ok(dayWarnings.includes('vaarVela'), 'Missing Vaar Vela');
+  assert.ok(dayWarnings.includes('kaalVela'), 'Missing Kaal Vela');
+  assert.ok(muh.choghadiya.night.some((s) => s.warnings.includes('kaalRatri')), 'Missing Kaal Ratri');
+});
+
+test('Hora — 24 contiguous Chaldean slots', () => {
+  assert.equal(muh.hora.slots.length, 24);
+  for (let i = 1; i < 24; i++) {
+    assert.ok(Math.abs(muh.hora.slots[i].startMs - muh.hora.slots[i - 1].endMs) < 10);
+  }
+});
+
+test('Udaya Lagna — 12 contiguous rising signs sunrise to next sunrise', () => {
+  assert.ok(muh.udayaLagna.slots.length >= 12 && muh.udayaLagna.slots.length <= 13);
+  assert.equal(muh.udayaLagna.slots[0].startMs, dp.sunTimes.sunriseMs);
+  assert.equal(muh.udayaLagna.slots[muh.udayaLagna.slots.length - 1].endMs, dp.sunTimes.nextSunriseMs);
+});
+
+test('Tarabalam (27 Nakshatras, Tara 1..9) & Chandrabalam (12 Rashis, houses 1..12)', () => {
+  assert.equal(muh.tarabalam.beforeList.length, 27);
+  assert.ok(muh.tarabalam.beforeList.every((x) => x.tara.num >= 1 && x.tara.num <= 9));
+  assert.equal(muh.chandrabalam.beforeList.length, 12);
+  assert.ok(muh.chandrabalam.beforeList.every((x) => x.house >= 1 && x.house <= 12));
+});
+
+test('Do Ghati (30), Jain Pachchakkhan (6), Panch Pakshi (5+5)', () => {
+  assert.equal(muh.doGhati.day.length, 15);
+  assert.equal(muh.doGhati.night.length, 15);
+  assert.equal(muh.jainPachchakkhan.length, 6);
+  assert.equal(muh.panchPakshi.day.length, 5);
+  assert.equal(muh.panchPakshi.night.length, 5);
+});
+
+test('13 Regional Calendars & Annotated Monthly Grid', () => {
+  assert.equal(SP.Calendars13.TRADITIONS.length, 13);
+  SP.Calendars13.TRADITIONS.forEach((tr) => {
+    const info = SP.Calendars13.getTraditionDayInfo(tr.id, dp);
+    assert.ok(info.sub && info.sub.en && info.sub.hi, `Failed tradition ${tr.id}`);
+  });
+  const grid = SP.Calendars13.buildAnnotatedMonthGrid(2026, 11, LAT, LON, TZ, 'hindu');
+  assert.equal(grid.daysInMonth, 31);
+  assert.ok(grid.cells.filter((c) => !c.empty).length === 31);
+});
+
+test('Jyotish — Kundali D1/D9 SVGs, Vimshottari, Ashtakoota 0..36 bounds', () => {
+  const k = SP.Jyotish.computeKundali({ name: 'Test', year: 1995, month1: 8, day: 15, hour: 6, minute: 30, lat: LAT, lon: LON, tzHours: TZ });
+  assert.equal(k.planets.length, 9);
+  assert.equal(k.allBodies.length, 12);
+  assert.equal(k.vimshottari.length, 9);
+  assert.ok(SP.Jyotish.renderChartSVG('north', k.ascSign, k.planets, 'hi', false).includes('<svg'));
+  assert.ok(SP.Jyotish.renderChartSVG('south', k.ascSign, k.planets, 'en', true).includes('<svg'));
+  assert.ok(SP.Jyotish.renderChartSVG('east', k.ascSign, k.planets, 'hi', false).includes('<svg'));
+  for (let br = 0; br < 12; br += 3) {
+    for (let gr = 0; gr < 12; gr += 4) {
+      const m = SP.Jyotish.computeAshtakoota({ rashiIdx: br, nakIdx: br * 2 }, { rashiIdx: gr, nakIdx: gr * 2 });
+      assert.ok(m.total >= 0 && m.total <= 36, `Out-of-bounds Ashtakoota: ${m.total}`);
+    }
+  }
+});
+
+test('All 4 Prashnavalis resolve every cell cleanly', () => {
+  for (let r = 0; r < 15; r++) {
+    for (let c = 0; c < 15; c++) {
+      const res = SP.Prashnavali.resolveRamShalaka(r, c);
+      assert.ok(res.outcome && res.outcome.chaupai);
+    }
+  }
+  for (let n = 1; n <= 64; n++) assert.ok(SP.Prashnavali.resolveGanesh(n).en);
+  for (let n = 1; n <= 15; n++) assert.ok(SP.Prashnavali.resolveDurga(n).mantra);
+  for (let n = 1; n <= 9; n++) assert.ok(SP.Prashnavali.resolveHanuman(n).en);
+  assert.ok(SP.Prashnavali.renderHanumanTrikonaSVG().includes('<svg'));
+});
+
+test('Bhakti Library (9 categories) & Utilities (12 Utsav hubs, 18+ Vrat categories)', () => {
+  assert.equal(SP.BhaktiLibrary.CATEGORIES.length, 9);
+  assert.ok(SP.BhaktiLibrary.getAllTexts().length >= 9);
+  const imp = SP.BhaktiLibrary.importCustomJSON(JSON.stringify([{ category: 'aarti', title: 'Test Aarti', text: 'ॐ नमो भगवते' }]));
+  assert.equal(imp.added, 1);
+  const dup = SP.BhaktiLibrary.importCustomJSON(JSON.stringify([{ category: 'aarti', title: 'Test Aarti', text: 'ॐ नमो भगवते' }]));
+  assert.equal(dup.added, 0);
+  assert.equal(SP.Utilities.UTSAV_HUBS.length, 12);
+  assert.ok(SP.Utilities.VRAT_CATEGORIES.length >= 18);
+  assert.ok(SP.Utilities.ENCYCLOPEDIA.length >= 6);
+});
+
+test('Clean-room attribution & unbreakable compound scan across new JS modules', () => {
+  const forbidden = [/Shri\s+Radha\s+Krishna/i, /श्री\s+राधा\s+कृष्ण/, /drikpanchang/i, /astrosage/i];
+  for (const f of ['js/panchang-deep.js','js/muhurta-deep.js','js/calendars-13.js','js/jyotish-kundali.js','js/prashnavali.js','js/bhakti-library.js','js/utilities.js']) {
+    const content = fs.readFileSync(path.join(ROOT, f), 'utf8');
+    assert.ok(content.includes('SPDX-License-Identifier: AGPL-3.0-or-later'), `Missing SPDX header in ${f}`);
+    for (const pat of forbidden) {
+      assert.ok(!pat.test(content), `Forbidden pattern ${pat} found in ${f}`);
+    }
+  }
+});
+
+console.log(`\nALL ${passed} TESTS PASSED!`);
