@@ -226,11 +226,11 @@ test('Clean-room attribution & unbreakable compound scan across new JS modules',
   }
 });
 
-test('Ananya Bhakti v30 — Treasury, 26 Ekadashi Kathas, Divya Chakra, Ripple, Dedup, Deity Selector & Parana', () => {
-  loadScript('js/v30-treasury.js');
+test('Ananya Bhakti — Lazy Treasury JSON (26 Ekadashi Kathas, 55 Stotras), Zero v30 UI, Divya Chakra, Ripple, Dedup & Parana', () => {
+  const treasury = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/bhakti-treasury.json'), 'utf8'));
   loadScript('js/ananya-bhakti.js');
-  assert.equal(Object.keys(SP.V30Treasury.EKADASHI_KATHAS).length, 26, 'Expected 26 Ekadashi Kathas');
-  assert.equal(Object.keys(SP.V30Treasury.STOTRAS).length, 55, 'Expected 55 built-in v30 stotras');
+  assert.equal(Object.keys(treasury.EKADASHI_KATHAS).length, 26, 'Expected 26 Ekadashi Kathas');
+  assert.equal(Object.keys(treasury.STOTRAS).length, 55, 'Expected 55 built-in stotras');
   assert.equal(SP.AnanyaBhakti.clampChakraLayers(1), 2);
   assert.equal(SP.AnanyaBhakti.clampChakraLayers(15), 9);
   assert.equal(SP.AnanyaBhakti.clampRippleScale(20), 50);
@@ -243,6 +243,27 @@ test('Ananya Bhakti v30 — Treasury, 26 Ekadashi Kathas, Divya Chakra, Ripple, 
   const par = SP.AnanyaBhakti.computeVaishnavaParana(1000000, 1000000 + 24*3600000, 1000000 + 8*3600000, 1000000 + 18*3600000, 'hi');
   assert.ok(par.startMs >= par.hariVasaraEndMs);
   assert.ok(par.dateLabel.includes('(') && par.dateLabel.includes(')'));
+  // Ensure zero v30/v29 user-facing labels remain in UI files
+  for (const rel of ['index.html', 'manifest.json', 'js/hub-ui.js', 'js/sadhana-ui.js', 'sw.js']) {
+    const txt = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+    assert.ok(!/\bv30\b|PWA-v30|\bv29\b/i.test(txt), `Unexpected internal version tag found in ${rel}`);
+  }
+});
+
+test('Vrat Sangrah — All 18 Categories Return Real Computed Dates for 2026 & 2027', () => {
+  loadScript('js/grahan.js');
+  loadScript('js/festivals.js');
+  loadScript('js/utilities.js');
+  loadScript('js/hub-ui.js');
+  const cats = SP.Utilities.VRAT_CATEGORIES;
+  assert.ok(cats.length >= 18, `Expected >= 18 categories, got ${cats.length}`);
+  const city = { lat: 27.4924, lon: 77.6737, tz: 5.5 };
+  for (const c of cats) {
+    const n26 = SP.HubUI.getVratOccurrences(c.id, 2026, 365, { year: 2026, month0: 0, day: 1, city }).length;
+    const n27 = SP.HubUI.getVratOccurrences(c.id, 2027, 365, { year: 2027, month0: 0, day: 1, city }).length;
+    assert.ok(n26 > 0, `Category ${c.id} returned 0 dates for 2026`);
+    assert.ok(n27 > 0, `Category ${c.id} returned 0 dates for 2027`);
+  }
 });
 
 console.log(`\nALL ${passed} TESTS PASSED!`);

@@ -12,7 +12,7 @@
  */
 'use strict';
 
-const CACHE_VERSION = 'shriradhakrishna-panchangam-v6.0.0';
+const CACHE_VERSION = 'shriradhakrishna-panchangam-v7.0.0';
 const FONT_CACHE = 'shriradhakrishna-panchangam-fonts-v1';
 const DATA_CACHE = 'shriradhakrishna-panchangam-live-v1';
 
@@ -67,7 +67,6 @@ const APP_SHELL = [
   './js/bhakti-library.js',
   './js/utilities.js',
   './js/hub-ui.js',
-  './js/v30-treasury.js',
   './js/ananya-bhakti.js'
 ];
 
@@ -96,6 +95,20 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
+
+  // Lazy-loaded static Bhakti Treasury JSON: cache-first after first fetch (fast startup + full offline!)
+  if (url.pathname.endsWith('/data/bhakti-treasury.json')) {
+    event.respondWith(
+      caches.open(DATA_CACHE).then(async (cache) => {
+        const cached = await cache.match(req);
+        if (cached) return cached;
+        const res = await fetch(req);
+        if (res && res.status === 200) cache.put(req, res.clone());
+        return res;
+      })
+    );
+    return;
+  }
 
   // Network-First with cache fallback for opt-in Weather (Open-Meteo) & Earthquake (USGS) feeds
   if (url.hostname === 'api.open-meteo.com' || url.hostname === 'earthquake.usgs.gov') {

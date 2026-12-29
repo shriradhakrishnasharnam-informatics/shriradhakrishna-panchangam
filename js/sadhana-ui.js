@@ -287,11 +287,25 @@
     `;
   }
 
+  function sIcon(name, size) {
+    return (global.SP && global.SP.Icons && global.SP.Icons.inlineSVG)
+      ? global.SP.Icons.inlineSVG(name, size || 16)
+      : '';
+  }
+
+  function setSubTab(sub) {
+    const valid = ['ananya', 'mala', 'stotra', 'ekadashi', 'dhyana', 'sankalpa', 'data'];
+    sadhana.subTab = valid.includes(sub) ? sub : 'ananya';
+    render();
+  }
+
   // ============ MASTER RENDER ============
   async function render() {
     const root = document.getElementById('panel-sadhana');
     if (!root) return;
     if (!sadhana.initialized) await loadAllData();
+    const isEn = ctx().getLang() === 'en';
+    const isSa = ctx().getLang() === 'sa';
 
     root.innerHTML = `
       <div class="section-head" style="margin-top:0">
@@ -303,15 +317,18 @@
 
       ${buildPanchangSynergyHTML()}
 
-      <div class="sadhana-subtabs" role="tablist" aria-label="Shri Sadhana sections">
-        <button type="button" class="chip-btn" data-ssub="mala" aria-pressed="${sadhana.subTab === 'mala'}">📿 ${esc(UT('sSubMala'))}</button>
-        <button type="button" class="chip-btn" data-ssub="sankalpa" aria-pressed="${sadhana.subTab === 'sankalpa'}">◎ ${esc(UT('sSubSankalpa'))}</button>
-        <button type="button" class="chip-btn" data-ssub="stotra" aria-pressed="${sadhana.subTab === 'stotra'}">📜 ${esc(UT('sSubStotra'))}</button>
-        <button type="button" class="chip-btn" data-ssub="dhyana" aria-pressed="${sadhana.subTab === 'dhyana'}">◐ ${esc(UT('sSubDhyana'))}</button>
-        <button type="button" class="chip-btn" data-ssub="data" aria-pressed="${sadhana.subTab === 'data'}">⬇ ${esc(UT('sSubData'))}</button>
+      <div class="sadhana-subtabs" role="tablist" aria-label="Shriradhakrishna Sadhana sections">
+        <button type="button" class="chip-btn" data-ssub="ananya" aria-pressed="${sadhana.subTab === 'ananya'}">${sIcon('vrat', 15)} ${isEn ? 'Ananya Bhakti & Jaap' : (isSa ? 'अनन्यभक्तिः जपश्च' : 'अनन्य भक्ति एवं जप')}</button>
+        <button type="button" class="chip-btn" data-ssub="mala" aria-pressed="${sadhana.subTab === 'mala'}">${sIcon('sadhana', 15)} ${esc(UT('sSubMala'))}</button>
+        <button type="button" class="chip-btn" data-ssub="stotra" aria-pressed="${sadhana.subTab === 'stotra'}">${sIcon('bhakti', 15)} ${isEn ? 'Stotra & Bhakti Kosh' : (isSa ? 'स्तोत्र-भक्तिकोषः' : 'स्तोत्र एवं भक्ति-कोश')}</button>
+        <button type="button" class="chip-btn" data-ssub="ekadashi" aria-pressed="${sadhana.subTab === 'ekadashi'}">${sIcon('utsav', 15)} ${isEn ? 'Ekadashi Katha & Log' : (isSa ? 'एकादशीकथा व्रतलेखा' : 'एकादशी कथा एवं व्रत-लॉग')}</button>
+        <button type="button" class="chip-btn" data-ssub="dhyana" aria-pressed="${sadhana.subTab === 'dhyana'}">${sIcon('vedicTime', 15)} ${isEn ? 'Dhyana, Timer & Naad' : (isSa ? 'ध्यानं नादश्च' : 'ध्यान, टाइमर एवं नाद')}</button>
+        <button type="button" class="chip-btn" data-ssub="sankalpa" aria-pressed="${sadhana.subTab === 'sankalpa'}">${sIcon('sankalpa', 15)} ${esc(UT('sSubSankalpa'))}</button>
+        <button type="button" class="chip-btn" data-ssub="data" aria-pressed="${sadhana.subTab === 'data'}">${sIcon('download', 15)} ${isEn ? 'Offline & Backup' : (isSa ? 'ऑफ़लाइन-सुरक्षा' : 'ऑफ़लाइन एवं बैकअप')}</button>
       </div>
 
       <div id="sadhanaPaneHost"></div>
+      <div id="sadhanaExtraHost" style="margin-top:1rem;"></div>
     `;
 
     const jumpBtn = document.getElementById('sadhanaJumpSankBtn');
@@ -319,17 +336,59 @@
 
     root.querySelectorAll('[data-ssub]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        if (global.SP.AnanyaBhakti && global.SP.AnanyaBhakti.stopTimers) global.SP.AnanyaBhakti.stopTimers();
         sadhana.subTab = btn.dataset.ssub;
         render();
       });
     });
 
     if (sadhana.subTab !== 'stotra') exitFocusMode();
-    if (sadhana.subTab === 'mala') renderMalaPane();
-    else if (sadhana.subTab === 'sankalpa') renderSankalpaPane();
-    else if (sadhana.subTab === 'stotra') renderStotraPane();
-    else if (sadhana.subTab === 'dhyana') renderDhyanaPane();
-    else if (sadhana.subTab === 'data') renderDataPane();
+    const extra = document.getElementById('sadhanaExtraHost');
+    const host = document.getElementById('sadhanaPaneHost');
+    if (extra) extra.innerHTML = '';
+
+    if (sadhana.subTab === 'ananya' && global.SP.AnanyaBhakti) {
+      host.innerHTML = `
+        <div class="suite-toolbar" style="margin-bottom:0.75rem;">
+          <button type="button" class="suite-chip active" data-ab-quick="mala">${sIcon('sadhana', 14)} ${isEn ? 'Divya Chakra & Mala' : 'दिव्य चक्र व माला'}</button>
+          <button type="button" class="suite-chip" data-ab-quick="lekhan">${sIcon('edit', 14)} ${isEn ? 'Likhit Naam' : 'लिखित नाम'}</button>
+          <button type="button" class="suite-chip" data-ab-quick="darshan">${sIcon('star', 14)} ${isEn ? 'Divya Darshan' : 'दिव्य दर्शन'}</button>
+        </div>
+        <div id="sadhanaAnanyaMount"></div>
+      `;
+      const mount = document.getElementById('sadhanaAnanyaMount');
+      global.SP.AnanyaBhakti.renderEmbedded(mount, 'mala');
+      host.querySelectorAll('[data-ab-quick]').forEach((b) => {
+        b.addEventListener('click', () => {
+          host.querySelectorAll('[data-ab-quick]').forEach((x) => x.classList.toggle('active', x === b));
+          global.SP.AnanyaBhakti.renderEmbedded(mount, b.dataset.abQuick);
+        });
+      });
+    } else if (sadhana.subTab === 'ekadashi' && global.SP.AnanyaBhakti) {
+      global.SP.AnanyaBhakti.renderEmbedded(host, 'ekadashi');
+    } else if (sadhana.subTab === 'mala') {
+      renderMalaPane();
+    } else if (sadhana.subTab === 'sankalpa') {
+      renderSankalpaPane();
+    } else if (sadhana.subTab === 'stotra') {
+      renderStotraPane();
+      if (extra && global.SP.AnanyaBhakti) {
+        extra.innerHTML = `<div class="suite-card" style="margin-bottom:0.75rem;"><h3 style="margin-top:0;">${isEn ? 'Ananya Bhakti Stotra Treasury (55+ Built-in Offline)' : 'अनन्य भक्ति एवं सर्वदेवता स्तोत्र-कोश (५५+)'}</h3><div id="sadhanaTreasuryMount"></div></div>`;
+        global.SP.AnanyaBhakti.renderEmbedded(document.getElementById('sadhanaTreasuryMount'), 'treasury');
+      }
+    } else if (sadhana.subTab === 'dhyana') {
+      renderDhyanaPane();
+      if (extra && global.SP.AnanyaBhakti) {
+        extra.innerHTML = `<div class="suite-card"><h3 style="margin-top:0;">${isEn ? 'Offline Tanpura / Om Naad Engine' : 'ऑफ़लाइन तानपुरा / ॐ नाद इंजन'}</h3><div id="sadhanaNaadMount"></div></div>`;
+        global.SP.AnanyaBhakti.renderEmbedded(document.getElementById('sadhanaNaadMount'), 'naad');
+      }
+    } else if (sadhana.subTab === 'data') {
+      renderDataPane();
+      if (extra && global.SP.AnanyaBhakti) {
+        extra.innerHTML = `<div id="sadhanaOfflineDlMount"></div>`;
+        global.SP.AnanyaBhakti.renderEmbedded(document.getElementById('sadhanaOfflineDlMount'), 'offline');
+      }
+    }
 
     syncWakeLock();
   }
@@ -1241,6 +1300,7 @@
   global.SP = global.SP || {};
   global.SP.SadhanaUI = {
     render,
+    setSubTab,
     syncWakeLock,
     loadAllData
   };

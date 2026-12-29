@@ -806,7 +806,12 @@
   }
 
   function switchTab(tabName) {
-    const allowed = ['hub', 'dashboard', 'sadhana', 'ananya', 'muhurta', 'sankalpa', 'share', 'notes'];
+    let openAnanyaSub = false;
+    if (tabName === 'ananya') {
+      tabName = 'sadhana';
+      openAnanyaSub = true;
+    }
+    const allowed = ['hub', 'dashboard', 'sadhana', 'muhurta', 'sankalpa', 'share', 'notes'];
     if (!allowed.includes(tabName)) tabName = 'hub';
     state.tab = tabName;
 
@@ -821,15 +826,20 @@
       history.replaceState(null, '', `#${tabName}`);
     }
 
+    if (tabName !== 'sadhana' && window.SP.AnanyaBhakti && window.SP.AnanyaBhakti.stopTimers) {
+      window.SP.AnanyaBhakti.stopTimers();
+    }
+
     if (tabName === 'hub' && window.SP.HubUI) {
       window.SP.HubUI.render();
-    } else if (tabName === 'ananya' && window.SP.AnanyaBhakti) {
-      if (window.SP.HubUI && window.SP.HubUI.stopLiveTimer) window.SP.HubUI.stopLiveTimer();
-      window.SP.AnanyaBhakti.renderUI(document.getElementById('panel-ananya'));
     } else {
       if (window.SP.HubUI && window.SP.HubUI.stopLiveTimer) window.SP.HubUI.stopLiveTimer();
       if (tabName === 'sadhana' && window.SP.SadhanaUI) {
-        window.SP.SadhanaUI.render();
+        if (openAnanyaSub && window.SP.SadhanaUI.setSubTab) {
+          window.SP.SadhanaUI.setSubTab('ananya');
+        } else {
+          window.SP.SadhanaUI.render();
+        }
       } else if (tabName === 'muhurta') renderMuhurtaTab();
       else if (tabName === 'sankalpa') renderSankalpa();
       else if (tabName === 'share') renderShareCard();

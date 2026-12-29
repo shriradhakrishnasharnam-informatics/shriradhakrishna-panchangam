@@ -6,14 +6,14 @@
  * See LICENSE for full AGPLv3 terms and NOTICE for trademark & commercial licensing.
  */
 
-/* Shriradhakrishna Panchangam — Ananya Bhakti & Complete v30 Sadhana Engine
- * Ports 100% of Shriradhakrishna_Sadhana_PWA-v30.html natively:
+/* Shriradhakrishna Panchangam — Ananya Bhakti & Complete Sadhana Engine
+ * Native, offline-first devotional engine integrated inside Shriradhakrishna Sadhana:
  * - Divya Chakra (2-9 layers, default 7, CW/CCW), 108-bead Mala, Tap Ripple (84px, 50-180%)
  * - Daily Rollover, Wake Lock, Haptics, Offline Web Audio Naad Engine (18-bar visualizer)
  * - Likhit Naam Meditation & Darshan Frame (960px JPEG 0.82 -> IndexedDB)
  * - 26 Padma Purana Ekadashi Kathas + Pure Vaishnava Parana + 5-Level Vrat Log
  * - Deity Selector (9 presets, Default Ananya Bhakti — Shriradhakrishna)
- * - 1-Tap Offline Download from shriradhakrishna-sanskrit-vangmay (adhyatma-shastra) + v30 Dedup
+ * - 1-Tap Offline Download from shriradhakrishna-sanskrit-vangmay (adhyatma-shastra) + Dedup
  */
 
 (function (root) {
@@ -21,12 +21,14 @@
 
   const VANGMAY_JSDELIVR = 'https://cdn.jsdelivr.net/gh/shriradhakrishnasharnam-informatics/shriradhakrishna-sanskrit-vangmay@main/';
   const VANGMAY_RAW = 'https://raw.githubusercontent.com/shriradhakrishnasharnam-informatics/shriradhakrishna-sanskrit-vangmay/main/';
+  const TREASURY_URL = './data/bhakti-treasury.json';
   const STOTRA_FILES = [
     { id: 'stotra_part1', path: 'adhyatma-shastra/shriradhakrishna-stotra-sangrah-part1.json', label: 'स्तोत्र-संग्रह भाग १ (Stotra Sangrah Part 1)', sizeMB: 23.1 },
     { id: 'stotra_part2', path: 'adhyatma-shastra/shriradhakrishna-stotra-sangrah-part2.json', label: 'स्तोत्र-संग्रह भाग २ (Stotra Sangrah Part 2)', sizeMB: 22.3 }
   ];
 
-  const LS_STATE = 'srk_v30_sadhana_state';
+  const LS_STATE = 'srk_sadhana_ananya_state';
+  const LS_STATE_LEGACY = 'srk_v30_sadhana_state';
   const LS_RIPPLE = 'srk_ripple_scale';
   const LS_EK_LOG = 'srk_ekadashi_vrat_log';
 
@@ -83,6 +85,9 @@
   let timerInterval = null;
   let wakeLock = null;
   let sangrahCache = null;
+  let treasuryCache = null;
+  let treasuryPromise = null;
+  let searchDebounceTimer = null;
 
   function todayIso() {
     const d = new Date();
@@ -91,7 +96,7 @@
 
   function loadState() {
     try {
-      const raw = root.localStorage.getItem(LS_STATE);
+      const raw = root.localStorage.getItem(LS_STATE) || root.localStorage.getItem(LS_STATE_LEGACY);
       const parsed = raw ? JSON.parse(raw) : {};
       const st = { ...DEFAULT_STATE, ...parsed };
       const rScale = parseInt(root.localStorage.getItem(LS_RIPPLE) || st.rippleScale, 10);
@@ -110,7 +115,6 @@
     } catch (_) {}
   }
 
-  // Exact v30 clamping helpers (exported for unit tests!)
   function clampChakraLayers(v) {
     const n = parseInt(v, 10);
     return Math.max(2, Math.min(9, isNaN(n) ? 7 : n));
@@ -245,11 +249,46 @@
     } catch (_) { return null; }
   }
 
+  // Lazy-load 2.6MB Bhakti Treasury JSON on first demand (cached in memory + IndexedDB)
+  async function ensureTreasuryLoaded() {
+    if (treasuryCache) return treasuryCache;
+    if (root.SP && root.SP.BhaktiTreasury) {
+      treasuryCache = root.SP.BhaktiTreasury;
+      return treasuryCache;
+    }
+    if (treasuryPromise) return treasuryPromise;
+    treasuryPromise = (async () => {
+      try {
+        const cached = await idbGet('SRK_Sangrah_DB', 'packs', 'builtin_bhakti_treasury');
+        if (cached && cached.data && cached.data.STOTRAS) {
+          treasuryCache = cached.data;
+          return treasuryCache;
+        }
+      } catch (_) {}
+      try {
+        if (typeof fetch === 'function') {
+          const resp = await fetch(TREASURY_URL);
+          if (resp && resp.ok) {
+            const json = await resp.json();
+            if (json && (json.STOTRAS || json.EKADASHI_KATHAS)) {
+              treasuryCache = json;
+              idbPut('SRK_Sangrah_DB', 'packs', { id: 'builtin_bhakti_treasury', data: json, savedAt: Date.now() }).catch(() => {});
+              return treasuryCache;
+            }
+          }
+        }
+      } catch (_) {}
+      treasuryCache = { EKADASHI_KATHAS: {}, STOTRAS: {} };
+      return treasuryCache;
+    })().finally(() => { treasuryPromise = null; });
+    return treasuryPromise;
+  }
+
   // 1-Tap Offline Downloader for shriradhakrishna-sanskrit-vangmay adhyatma-shastra stotras
   async function downloadVangmayStotras(onProgress) {
     state.downloadProgress = { active: true, done: 0, total: STOTRA_FILES.length, label: 'प्रारम्भ...', mb: 0, error: '' };
     if (onProgress) onProgress(state.downloadProgress);
-    const treasury = (root.SP && root.SP.V30Treasury && root.SP.V30Treasury.STOTRAS) || {};
+    const treasury = (await ensureTreasuryLoaded()).STOTRAS || {};
     const builtInList = Object.values(treasury).map((v) => ({ title: v.hi && v.hi.title, body: v.hi && v.hi.body }));
     const dedup = buildExistingStotraDedupIndex(builtInList);
     let totalAdded = 0;
@@ -383,13 +422,31 @@
   function badge(k, s) { return root.SP && root.SP.Icons ? root.SP.Icons.badgeSVG(k, s || 38) : ''; }
   function esc(s) { return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
-  function renderUI(container) {
+  function stopTimers() {
+    if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+    state.timerRunning = false;
+    if (searchDebounceTimer) { clearTimeout(searchDebounceTimer); searchDebounceTimer = null; }
+  }
+
+  function renderUI(container, opts) {
     if (!container) return;
+    if (opts && opts.sub) state.activeSub = opts.sub;
+    const embedded = Boolean(opts && opts.embedded);
     const deity = DEITIES.find((d) => d.id === state.deityId) || DEITIES[0];
     const activeNaam = state.deityId === 'custom' ? state.customNaam : deity.naam;
     const malas = Math.floor(state.todayCount / 108);
     const beads = state.todayCount % 108;
-    const treasury = (root.SP && root.SP.V30Treasury) || { EKADASHI_KATHAS: {}, STOTRAS: {} };
+    const needsTreasury = state.activeSub === 'ekadashi' || state.activeSub === 'treasury';
+    const treasury = treasuryCache || (root.SP && root.SP.BhaktiTreasury) || null;
+
+    if (needsTreasury && !treasury) {
+      container.innerHTML = `<div class="suite-card" style="text-align:center;padding:1.4rem;"><p style="margin:0;color:var(--text-muted);">भक्ति-कोश एवं कथाएँ लोड हो रही हैं…</p></div>`;
+      ensureTreasuryLoaded().then(() => {
+        if (container.isConnected !== false) renderUI(container, opts);
+      });
+      return;
+    }
+    const safeTreasury = treasury || { EKADASHI_KATHAS: {}, STOTRAS: {} };
 
     const tabs = [
       ['mala', 'माला व दिव्य चक्र'],
@@ -397,7 +454,7 @@
       ['darshan', 'दिव्य दर्शन'],
       ['naad', 'ध्यान व नाद'],
       ['ekadashi', '२६ एकादशी कथा'],
-      ['treasury', 'स्तोत्र खज़ाना (55+)'],
+      ['treasury', 'स्तोत्र एवं भक्ति-कोश'],
       ['offline', '१-टैप डाउनलोड']
     ];
 
@@ -461,7 +518,7 @@
         </div>
       </div>`;
     } else if (state.activeSub === 'ekadashi') {
-      const ekList = Object.entries(treasury.EKADASHI_KATHAS || {});
+      const ekList = Object.entries(safeTreasury.EKADASHI_KATHAS || {});
       const ekLog = (() => { try { return JSON.parse(root.localStorage.getItem(LS_EK_LOG) || '{}'); } catch (_) { return {}; } })();
       body = `<div class="suite-card"><h3>२६ एकादशी व्रत स्तर लॉग</h3>
         <div style="display:flex;flex-wrap:wrap;gap:0.4rem;">${EKADASHI_LEVELS.map((l) => `<button type="button" class="suite-chip ${ekLog.lastLevel === l.id ? 'active' : ''}" data-ab-eklvl="${l.id}">${esc(l.hi)}</button>`).join('')}</div>
@@ -469,22 +526,31 @@
       <div class="suite-card"><h3>पद्म पुराण — २६ एकादशी महात्म्य एवं कथाएँ (${ekList.length})</h3>
         ${ekList.map(([id, v]) => {
           const info = (v && v.hi) || {};
-          return `<details style="margin-bottom:0.5rem;border:1px solid var(--border);border-radius:10px;padding:0.55rem 0.75rem;"><summary style="cursor:pointer;font-weight:700;">${esc(info.name || id)} — <span style="color:var(--text-muted);font-weight:400;">${esc(info.paksha || '')}</span></summary><div style="margin-top:0.5rem;line-height:1.75;white-space:pre-wrap;">${esc(info.katha || info.summary || '')}</div></details>`;
+          return `<details data-ek-id="${esc(id)}" style="margin-bottom:0.5rem;border:1px solid var(--border);border-radius:10px;padding:0.55rem 0.75rem;"><summary style="cursor:pointer;font-weight:700;">${esc(info.name || id)} — <span style="color:var(--text-muted);font-weight:400;">${esc(info.paksha || '')}</span></summary><div class="ab-ek-body" style="margin-top:0.5rem;line-height:1.75;white-space:pre-wrap;"></div></details>`;
         }).join('')}
       </div>`;
     } else if (state.activeSub === 'treasury') {
-      const allSt = Object.entries(treasury.STOTRAS || {});
-      const filtered = allSt.filter(([, v]) => state.treasuryCat === 'all' || v.cat === state.treasuryCat);
+      const allSt = Object.entries(safeTreasury.STOTRAS || {});
+      const q = (state.treasuryQuery || '').trim().toLowerCase();
+      const filtered = allSt.filter(([k, v]) => {
+        if (state.treasuryCat !== 'all' && v.cat !== state.treasuryCat) return false;
+        if (!q) return true;
+        const t = `${(v.hi && v.hi.title) || ''} ${k}`.toLowerCase();
+        return t.includes(q);
+      });
       const cur = (filtered.find(([k]) => k === state.treasuryId) || filtered[0] || [null, null])[1];
       const cats = [['all','सभी'],['pratah','प्रातःस्मरण (2)'],['stotra','स्तोत्र / अष्टकम् (35)'],['kavach','कवचम् (3)'],['chalisa','चालीसा (3)'],['aarti','आरती (10)'],['pujan','पूजन (2)']];
       body = `<div class="suite-toolbar">${cats.map(([k, l]) => `<button type="button" class="suite-chip ${state.treasuryCat === k ? 'active' : ''}" data-ab-cat="${k}">${l}</button>`).join('')}</div>
       <div class="suite-card">
-        <div class="suite-form-row">
-          <label style="flex:1;">स्तोत्र / पाठ चुनें (${filtered.length})<select id="abTreasurySel">${filtered.map(([k, v]) => `<option value="${esc(k)}" ${cur === v ? 'selected' : ''}>${esc((v.hi && v.hi.title) || k)}</option>`).join('')}</select></label>
+        <div class="suite-form-row" style="gap:0.5rem;flex-wrap:wrap;margin-bottom:0.65rem;">
+          <input type="search" id="abTreasurySearch" value="${esc(state.treasuryQuery)}" placeholder="स्तोत्र, अष्टकम्, आरती या चालीसा खोजें…" style="flex:1;min-width:200px;">
           <button type="button" class="suite-chip" id="abFontM">A-</button>
           <button type="button" class="suite-chip" id="abFontP">A+</button>
         </div>
-        ${cur ? `<h3>${esc(cur.hi && cur.hi.title)}</h3><div class="ab-stotra-reader" style="font-size:${state.treasuryFontPx}px;">${formatSangrahOriginalHTML((cur.hi && cur.hi.body) || '')}</div>` : ''}
+        <div class="suite-form-row">
+          <label style="flex:1;">पाठ चुनें (${filtered.length})<select id="abTreasurySel">${filtered.map(([k, v]) => `<option value="${esc(k)}" ${cur === v ? 'selected' : ''}>${esc((v.hi && v.hi.title) || k)}</option>`).join('')}</select></label>
+        </div>
+        ${cur ? `<h3 style="margin-top:0.8rem;">${esc(cur.hi && cur.hi.title)}</h3><div class="ab-stotra-reader" style="font-size:${state.treasuryFontPx}px;">${formatSangrahOriginalHTML((cur.hi && cur.hi.body) || '')}</div>` : '<p style="color:var(--text-muted);">कोई परिणाम नहीं मिला।</p>'}
       </div>`;
     } else {
       const p = state.downloadProgress;
@@ -498,9 +564,14 @@
       </div>`;
     }
 
-    container.innerHTML = `<div class="suite-toolbar">${tabs.map(([k, l]) => `<button type="button" class="suite-chip ${state.activeSub === k ? 'active' : ''}" data-ab-sub="${k}">${l}</button>`).join('')}</div>${body}`;
-    bindUI(container);
+    const navHtml = embedded ? '' : `<div class="suite-toolbar">${tabs.map(([k, l]) => `<button type="button" class="suite-chip ${state.activeSub === k ? 'active' : ''}" data-ab-sub="${k}">${l}</button>`).join('')}</div>`;
+    container.innerHTML = `${navHtml}${body}`;
+    bindUI(container, opts, safeTreasury);
     if (state.activeSub === 'darshan') hydrateDarshanImg();
+  }
+
+  function renderEmbedded(container, subKey) {
+    renderUI(container, { sub: subKey, embedded: true });
   }
 
   async function hydrateDarshanImg() {
@@ -509,17 +580,30 @@
     if (rec && rec.dataUrl && frame) frame.innerHTML = `<img src="${rec.dataUrl}" alt="Divya Darshan"/>`;
   }
 
-  function bindUI(container) {
-    container.querySelectorAll('[data-ab-sub]').forEach((el) => el.addEventListener('click', () => { state.activeSub = el.dataset.abSub; renderUI(container); }));
-    container.querySelectorAll('[data-ab-deity]').forEach((el) => el.addEventListener('click', () => { state.deityId = el.dataset.abDeity; saveState(); renderUI(container); }));
-    container.querySelectorAll('[data-ab-dir]').forEach((el) => el.addEventListener('click', () => { setChakraDir(el.dataset.abDir); renderUI(container); }));
-    container.querySelectorAll('[data-ab-ripple]').forEach((el) => el.addEventListener('click', () => { applyRippleScale(el.dataset.abRipple); renderUI(container); }));
-    container.querySelectorAll('[data-ab-cat]').forEach((el) => el.addEventListener('click', () => { state.treasuryCat = el.dataset.abCat; renderUI(container); }));
+  function bindUI(container, opts, safeTreasury) {
+    container.querySelectorAll('[data-ab-sub]').forEach((el) => el.addEventListener('click', () => { state.activeSub = el.dataset.abSub; renderUI(container, opts); }));
+    container.querySelectorAll('[data-ab-deity]').forEach((el) => el.addEventListener('click', () => { state.deityId = el.dataset.abDeity; saveState(); renderUI(container, opts); }));
+    container.querySelectorAll('[data-ab-dir]').forEach((el) => el.addEventListener('click', () => { setChakraDir(el.dataset.abDir); renderUI(container, opts); }));
+    container.querySelectorAll('[data-ab-ripple]').forEach((el) => el.addEventListener('click', () => { applyRippleScale(el.dataset.abRipple); renderUI(container, opts); }));
+    container.querySelectorAll('[data-ab-cat]').forEach((el) => el.addEventListener('click', () => { state.treasuryCat = el.dataset.abCat; renderUI(container, opts); }));
     container.querySelectorAll('[data-ab-eklvl]').forEach((el) => el.addEventListener('click', () => {
       try { root.localStorage.setItem(LS_EK_LOG, JSON.stringify({ lastLevel: el.dataset.abEklvl, updatedAt: todayIso() })); } catch (_) {}
-      renderUI(container);
+      renderUI(container, opts);
     }));
-    container.querySelectorAll('[data-ab-min]').forEach((el) => el.addEventListener('click', () => { state.timerMinutes = Number(el.dataset.abMin); state.timerSecLeft = state.timerMinutes * 60; renderUI(container); }));
+    container.querySelectorAll('[data-ab-min]').forEach((el) => el.addEventListener('click', () => { state.timerMinutes = Number(el.dataset.abMin); state.timerSecLeft = state.timerMinutes * 60; renderUI(container, opts); }));
+
+    // Lazy populate Ekadashi Katha body only when opened (instant render!)
+    container.querySelectorAll('details[data-ek-id]').forEach((det) => {
+      det.addEventListener('toggle', () => {
+        if (!det.open) return;
+        const bodyEl = det.querySelector('.ab-ek-body');
+        if (!bodyEl || bodyEl.dataset.loaded) return;
+        const entry = (safeTreasury.EKADASHI_KATHAS || {})[det.dataset.ekId];
+        const info = (entry && entry.hi) || {};
+        bodyEl.textContent = info.katha || info.summary || '';
+        bodyEl.dataset.loaded = '1';
+      });
+    });
 
     const stage = container.querySelector('#abTapStage');
     if (stage) {
@@ -542,12 +626,12 @@
         const subEl = stage.querySelector('small'); if (subEl) subEl.textContent = `${Math.floor(state.todayCount / 108)} माला • ${state.todayCount % 108}/108`;
       });
     }
-    const chRng = container.querySelector('#abChakraLayers'); if (chRng) chRng.addEventListener('input', () => { setChakraLayers(chRng.value); renderUI(container); });
+    const chRng = container.querySelector('#abChakraLayers'); if (chRng) chRng.addEventListener('input', () => { setChakraLayers(chRng.value); renderUI(container, opts); });
     const rpRng = container.querySelector('#abRippleRng'); if (rpRng) rpRng.addEventListener('input', () => { applyRippleScale(rpRng.value); });
-    const undo = container.querySelector('#abUndoBtn'); if (undo) undo.addEventListener('click', () => { if (state.todayCount > 0) { state.todayCount--; state.totalCount--; saveState(); renderUI(container); } });
+    const undo = container.querySelector('#abUndoBtn'); if (undo) undo.addEventListener('click', () => { if (state.todayCount > 0) { state.todayCount--; state.totalCount--; saveState(); renderUI(container, opts); } });
     const cn = container.querySelector('#abCustomNaam'); if (cn) cn.addEventListener('input', () => { state.customNaam = cn.value; saveState(); });
-    const lAdd = container.querySelector('#abLekhanAddBtn'); if (lAdd) lAdd.addEventListener('click', () => { state.lekhanToday++; state.lekhanTotal++; saveState(); renderUI(container); });
-    const lLn = container.querySelector('#abLekhanLines'); if (lLn) lLn.addEventListener('change', () => { applyLekhanLinesUI(lLn.value); renderUI(container); });
+    const lAdd = container.querySelector('#abLekhanAddBtn'); if (lAdd) lAdd.addEventListener('click', () => { state.lekhanToday++; state.lekhanTotal++; saveState(); renderUI(container, opts); });
+    const lLn = container.querySelector('#abLekhanLines'); if (lLn) lLn.addEventListener('change', () => { applyLekhanLinesUI(lLn.value); renderUI(container, opts); });
     const lPr = container.querySelector('#abLekhanPrintBtn'); if (lPr) lPr.addEventListener('click', () => root.print());
     const dUp = container.querySelector('#abDarshanUpload');
     if (dUp) dUp.addEventListener('change', () => {
@@ -565,23 +649,36 @@
       };
       img.src = URL.createObjectURL(f);
     });
-    const naadBtn = container.querySelector('#abNaadBtn'); if (naadBtn) naadBtn.addEventListener('click', () => { toggleMasterAudio(); renderUI(container); });
+    const naadBtn = container.querySelector('#abNaadBtn'); if (naadBtn) naadBtn.addEventListener('click', () => { toggleMasterAudio(); renderUI(container, opts); });
     const bellBtn = container.querySelector('#abBellBtn'); if (bellBtn) bellBtn.addEventListener('click', playBell);
     const tBtn = container.querySelector('#abTimerToggleBtn');
     if (tBtn) tBtn.addEventListener('click', () => {
-      if (state.timerRunning) { clearInterval(timerInterval); timerInterval = null; state.timerRunning = false; }
+      if (state.timerRunning) { stopTimers(); }
       else {
         state.timerRunning = true;
         timerInterval = setInterval(() => {
           if (state.timerSecLeft > 0) { state.timerSecLeft--; const el = root.document.getElementById('abTimerDisp'); if (el) el.textContent = `${String(Math.floor(state.timerSecLeft / 60)).padStart(2, '0')}:${String(state.timerSecLeft % 60).padStart(2, '0')}`; }
-          else { clearInterval(timerInterval); timerInterval = null; state.timerRunning = false; playBell(); }
+          else { stopTimers(); playBell(); }
         }, 1000);
       }
-      renderUI(container);
+      renderUI(container, opts);
     });
-    const tSel = container.querySelector('#abTreasurySel'); if (tSel) tSel.addEventListener('change', () => { state.treasuryId = tSel.value; renderUI(container); });
-    const fM = container.querySelector('#abFontM'); if (fM) fM.addEventListener('click', () => { state.treasuryFontPx = Math.max(14, state.treasuryFontPx - 2); renderUI(container); });
-    const fP = container.querySelector('#abFontP'); if (fP) fP.addEventListener('click', () => { state.treasuryFontPx = Math.min(34, state.treasuryFontPx + 2); renderUI(container); });
+    const tSearch = container.querySelector('#abTreasurySearch');
+    if (tSearch) {
+      tSearch.addEventListener('input', () => {
+        if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = setTimeout(() => {
+          state.treasuryQuery = tSearch.value;
+          const pos = tSearch.selectionStart;
+          renderUI(container, opts);
+          const next = container.querySelector('#abTreasurySearch');
+          if (next) { next.focus(); try { next.setSelectionRange(pos, pos); } catch (_) {} }
+        }, 180);
+      });
+    }
+    const tSel = container.querySelector('#abTreasurySel'); if (tSel) tSel.addEventListener('change', () => { state.treasuryId = tSel.value; renderUI(container, opts); });
+    const fM = container.querySelector('#abFontM'); if (fM) fM.addEventListener('click', () => { state.treasuryFontPx = Math.max(14, state.treasuryFontPx - 2); renderUI(container, opts); });
+    const fP = container.querySelector('#abFontP'); if (fP) fP.addEventListener('click', () => { state.treasuryFontPx = Math.min(34, state.treasuryFontPx + 2); renderUI(container, opts); });
     const dlBtn = container.querySelector('#abDlAllBtn');
     if (dlBtn) dlBtn.addEventListener('click', async () => {
       await downloadVangmayStotras((prog) => {
@@ -599,7 +696,8 @@
     applyRippleScale, setChakraLayers, setChakraDir, applyLekhanLinesUI,
     normalizeDevaFingerprint, buildExistingStotraDedupIndex, isDuplicateStotraCandidate,
     formatLocalizedParanaDate, computeVaishnavaParana, formatSangrahOriginalHTML,
-    downloadVangmayStotras, loadDownloadedSangrah, renderUI
+    ensureTreasuryLoaded, downloadVangmayStotras, loadDownloadedSangrah,
+    stopTimers, renderEmbedded, renderUI
   };
 
   root.SP = root.SP || {};
