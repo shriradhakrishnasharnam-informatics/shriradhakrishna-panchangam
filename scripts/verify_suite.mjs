@@ -268,8 +268,20 @@ test('Ananya Bhakti — Lazy Treasury JSON (26 Ekadashi Kathas, 55 Stotras, 12 U
   const par = SP.AnanyaBhakti.computeVaishnavaParana(1000000, 1000000 + 24*3600000, 1000000 + 8*3600000, 1000000 + 18*3600000, 'hi');
   assert.ok(par.startMs >= par.hariVasaraEndMs);
   assert.ok(par.dateLabel.includes('(') && par.dateLabel.includes(')'));
+  // Ensure 7 Jaap styles, real textPath Divya Chakra, golden shloka boxes, prose meanings & all 4 Sahasranamas
+  assert.equal(SP.AnanyaBhakti.JAAP_STYLES.length, 7, 'Expected 7 Jaap styles');
+  const chakraSvg = SP.AnanyaBhakti.renderDivyaChakraSVG({ dual: false, text: 'श्रीराधाकृष्णः शरणम्' });
+  assert.ok(chakraSvg.includes('<textPath') && chakraSvg.includes('श्रीराधाकृष्णः शरणम्'), 'Divya Chakra must use mantra textPath rings');
+  const sahasraKeys = Object.entries(treasury.STOTRAS).filter(([, v]) => v.subcat === 'naam').map(([k]) => k);
+  assert.deepEqual(sahasraKeys.sort(), ['krishna_sahasranama', 'radhika_sahasranama', 'sahasranama', 'vasudeva_krishna_sahasranama']);
+  const richHtml = SP.AnanyaBhakti.formatKavyaRichHTML(treasury.STOTRAS.krishnapremamayi.hi.body, 'stotra', 'krishnapremamayi', 'hi');
+  assert.ok(richHtml.includes('ab-katha-stuti'), 'Expected golden shloka box .ab-katha-stuti');
+  assert.ok(richHtml.includes('ab-kavya-sec-hdr'), 'Expected centered header .ab-kavya-sec-hdr');
+  assert.ok(richHtml.includes('ab-kavya-prose') && richHtml.includes('<strong>अर्थ —</strong>'), 'Expected highlighted prose meaning');
+  const sahasraHtml = SP.AnanyaBhakti.formatKavyaRichHTML(treasury.STOTRAS.sahasranama.hi.body, 'stotra', 'sahasranama', 'hi');
+  assert.ok(sahasraHtml.includes('ab-katha-stuti') && sahasraHtml.includes('ध्यानम्'), 'Expected Sahasranama golden boxes and Dhyanam section');
   // Ensure zero v30/v29 user-facing labels remain in UI files
-  for (const rel of ['index.html', 'manifest.json', 'js/hub-ui.js', 'js/sadhana-ui.js', 'js/ananya-bhakti.js', 'sw.js']) {
+  for (const rel of ['index.html', 'manifest.json', 'js/hub-ui.js', 'js/sadhana-ui.js', 'js/ananya-bhakti.js', 'css/ananya-bhakti.css', 'sw.js']) {
     const txt = fs.readFileSync(path.join(ROOT, rel), 'utf8');
     assert.ok(!/\bv30\b|PWA-v30|\bv29\b/i.test(txt), `Unexpected internal version tag found in ${rel}`);
   }

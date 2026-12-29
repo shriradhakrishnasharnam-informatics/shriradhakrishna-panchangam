@@ -349,23 +349,7 @@
     if (extra) extra.innerHTML = '';
 
     if (sadhana.subTab === 'ananya' && global.SP.AnanyaBhakti) {
-      host.innerHTML = `
-        <div class="suite-toolbar" style="margin-bottom:0.75rem;">
-          <button type="button" class="suite-chip active" data-ab-quick="mala">${sIcon('sadhana', 14)} ${isEn ? 'Divya Chakra & Mala' : 'दिव्य चक्र व माला'}</button>
-          <button type="button" class="suite-chip" data-ab-quick="lekhan">${sIcon('edit', 14)} ${isEn ? 'Likhit Naam' : 'लिखित नाम'}</button>
-          <button type="button" class="suite-chip" data-ab-quick="darshan">${sIcon('star', 14)} ${isEn ? 'Divya Darshan' : 'दिव्य दर्शन'}</button>
-          <button type="button" class="suite-chip" data-ab-quick="puja">${sIcon('festivals', 14)} ${isEn ? 'Manas Puja' : 'मानस पूजा'}</button>
-        </div>
-        <div id="sadhanaAnanyaMount"></div>
-      `;
-      const mount = document.getElementById('sadhanaAnanyaMount');
-      global.SP.AnanyaBhakti.renderEmbedded(mount, 'mala');
-      host.querySelectorAll('[data-ab-quick]').forEach((b) => {
-        b.addEventListener('click', () => {
-          host.querySelectorAll('[data-ab-quick]').forEach((x) => x.classList.toggle('active', x === b));
-          global.SP.AnanyaBhakti.renderEmbedded(mount, b.dataset.abQuick);
-        });
-      });
+      global.SP.AnanyaBhakti.renderUI(host, { sub: 'mala' });
     } else if (sadhana.subTab === 'puja' && global.SP.AnanyaBhakti) {
       global.SP.AnanyaBhakti.renderEmbedded(host, 'puja');
     } else if (sadhana.subTab === 'ekadashi' && global.SP.AnanyaBhakti) {

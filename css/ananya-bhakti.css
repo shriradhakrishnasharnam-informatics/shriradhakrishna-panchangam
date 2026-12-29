@@ -6,27 +6,370 @@
  * See LICENSE for full AGPLv3 terms and NOTICE for trademark & commercial licensing.
  */
 
-/* Shriradhakrishna Panchangam — Ananya Bhakti & Complete v30 Sadhana Engine Styles */
+/* Shriradhakrishna Panchangam — Ananya Bhakti & Sadhana Sanctuary Styles
+ * Warm obsidian-gold visual grammar matching the dedicated Sadhana sanctuary,
+ * with responsive layout for 12.1-inch tablets, phones, and Light/Grayscale modes.
+ */
 
 :root {
   --ripple-size: 84px;
 }
 
+.ab-shell {
+  --ab-bg: #120B08;
+  --ab-bg2: #1A100B;
+  --ab-card: #22150F;
+  --ab-card2: #2B1A12;
+  --ab-gold: #E4B75A;
+  --ab-gold2: #F7D98C;
+  --ab-saffron: #D96B27;
+  --ab-maroon: #7A1E1E;
+  --ab-text: #F9EFE0;
+  --ab-muted: #C2A98E;
+  --ab-border: rgba(228, 183, 90, 0.28);
+  --ab-border-strong: rgba(228, 183, 90, 0.56);
+  --ab-glow: 0 0 22px rgba(228, 183, 90, 0.24);
+  --ab-font-dev: 'Noto Serif Devanagari', 'Tiro Devanagari Sanskrit', 'Devanagari Sangam MN', Georgia, serif;
+  --ab-font-en: 'Times New Roman', Times, Georgia, serif;
+  --ab-inset-bg: rgba(18, 11, 8, 0.58);
+  --ab-stuti-bg: rgba(228, 183, 90, 0.10);
+
+  background: linear-gradient(180deg, var(--ab-bg2), var(--ab-bg));
+  color: var(--ab-text);
+  border: 1px solid var(--ab-border);
+  border-radius: 18px;
+  padding: 0.85rem;
+  font-family: var(--ab-font-dev);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+}
+
+[data-theme="light"] .ab-shell {
+  --ab-bg: #FCF6EA;
+  --ab-bg2: #F7ECDA;
+  --ab-card: #FFFDF8;
+  --ab-card2: #F4E6CE;
+  --ab-gold: #A86A14;
+  --ab-gold2: #6E3A08;
+  --ab-saffron: #C45312;
+  --ab-text: #2A1910;
+  --ab-muted: #6C5240;
+  --ab-border: rgba(168, 106, 20, 0.30);
+  --ab-border-strong: rgba(168, 106, 20, 0.62);
+  --ab-glow: 0 0 14px rgba(168, 106, 20, 0.18);
+  --ab-inset-bg: #FFF9EE;
+  --ab-stuti-bg: rgba(184, 122, 24, 0.09);
+  box-shadow: 0 4px 18px rgba(70, 40, 14, 0.08);
+}
+
+[data-theme="grayscale"] .ab-shell {
+  filter: grayscale(1);
+}
+
+/* ============ TOP PILL BARS & SUBTABS ============ */
+.ab-pill-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 0.55rem;
+}
+
+.ab-pill-bar.scroll {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+}
+
+.ab-mantra-pills {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  margin-bottom: 0.35rem;
+}
+
+.ab-mantra-pill {
+  flex: 1 0 auto;
+  min-width: max-content;
+  border: 1px solid var(--ab-border);
+  background: var(--ab-card);
+  color: var(--ab-muted);
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  transition: transform 0.14s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  font-family: var(--ab-font-dev);
+  white-space: nowrap;
+}
+
+.ab-mantra-pill.active {
+  background: linear-gradient(135deg, rgba(217, 107, 39, 0.38), rgba(228, 183, 90, 0.30));
+  border-color: var(--ab-gold);
+  color: var(--ab-gold2);
+  box-shadow: var(--ab-glow);
+}
+
+.ab-subtab-btn {
+  border: 1px solid var(--ab-border);
+  background: var(--ab-card);
+  color: var(--ab-text);
+  padding: 6px 13px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: transform 0.12s ease, border-color 0.16s ease, box-shadow 0.18s ease;
+}
+
+.ab-subtab-btn:hover {
+  border-color: var(--ab-gold);
+}
+
+.ab-subtab-btn:active,
+.ab-mantra-pill:active,
+.ab-puja-btn:active {
+  transform: scale(0.96);
+}
+
+.ab-subtab-btn.active {
+  background: linear-gradient(155deg, #FFF0B9, #E4B24C);
+  border-color: #FFF6D2;
+  color: #1A0E08;
+  font-weight: 800;
+  box-shadow: 0 3px 16px rgba(247, 217, 140, 0.48);
+}
+
+[data-theme="light"] .ab-subtab-btn.active {
+  background: linear-gradient(155deg, #D98A2B, #A85E12);
+  border-color: #8C4A0A;
+  color: #FFFDF7;
+}
+
+.ab-card {
+  background: var(--ab-card);
+  border: 1px solid var(--ab-border);
+  border-radius: 14px;
+  padding: 0.9rem;
+  margin-bottom: 0.7rem;
+}
+
+.ab-toolbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+  margin-bottom: 0.6rem;
+}
+
+.ab-search-input {
+  flex: 1 1 200px;
+  min-width: 180px;
+  padding: 0.48rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--ab-border);
+  background: var(--ab-inset-bg);
+  color: var(--ab-text);
+  font-family: inherit;
+  font-size: 0.9rem;
+}
+
+.ab-search-input:focus {
+  outline: none;
+  border-color: var(--ab-gold);
+  box-shadow: var(--ab-glow);
+}
+
+/* ============ DARSHAN BANNER CARD ============ */
+.ab-darshan-card {
+  background: linear-gradient(180deg, rgba(36, 21, 14, 0.96), rgba(22, 13, 9, 0.99));
+  border: 1px solid rgba(228, 183, 90, 0.36);
+  border-radius: 16px;
+  padding: 8px 10px 10px;
+  margin-bottom: 0.6rem;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.38);
+}
+
+[data-theme="light"] .ab-darshan-card {
+  background: linear-gradient(180deg, #FFFDF8, #F7ECDA);
+  border-color: var(--ab-border-strong);
+  box-shadow: 0 4px 14px rgba(90, 50, 18, 0.08);
+}
+
+.ab-darshan-wrap {
+  position: relative;
+  width: 100%;
+  height: 128px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(228, 183, 90, 0.5);
+  background: radial-gradient(circle at 50% 45%, #3B1E11 0%, #190D08 82%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 0 26px rgba(228, 183, 90, 0.14);
+}
+
+[data-theme="light"] .ab-darshan-wrap {
+  background: radial-gradient(circle at 50% 45%, #FFF8E7 0%, #EEDBB8 88%);
+}
+
+.ab-darshan-default {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0.5rem;
+}
+
+.ab-darshan-corner {
+  position: absolute;
+  color: var(--ab-gold);
+  opacity: 0.75;
+  font-size: 0.9rem;
+}
+.ab-darshan-corner.tl { top: 8px; left: 12px; }
+.ab-darshan-corner.tr { top: 8px; right: 12px; }
+.ab-darshan-corner.bl { bottom: 8px; left: 12px; }
+.ab-darshan-corner.br { bottom: 8px; right: 12px; }
+
+.ab-darshan-orn {
+  font-size: 0.85rem;
+  color: var(--ab-gold);
+  letter-spacing: 0.08em;
+}
+
+.ab-darshan-sacred {
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--ab-gold2);
+  margin: 2px 0;
+}
+
+.ab-darshan-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ab-darshan-actions {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: flex;
+  gap: 5px;
+  z-index: 2;
+}
+
+.ab-darshan-btn {
+  border: 1px solid rgba(255, 240, 194, 0.5);
+  background: rgba(24, 14, 9, 0.84);
+  color: #FFF4D2;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  backdrop-filter: blur(6px);
+}
+
+.ab-darshan-mantra-bar {
+  text-align: center;
+  padding-top: 8px;
+}
+
+.ab-darshan-mantra-text {
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--ab-gold2);
+}
+
+.ab-darshan-mantra-sub {
+  font-size: 0.78rem;
+  color: var(--ab-muted);
+  margin-top: 2px;
+}
+
+/* ============ JAAP STAGE (7 STYLES) ============ */
 .ab-stage {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 310px;
-  padding: 1.25rem;
-  border-radius: var(--radius-lg);
-  background: radial-gradient(circle at 50% 45%, var(--surface-elev), var(--surface-tint));
-  border: 1.5px solid var(--border-strong);
+  min-height: 368px;
+  padding: 1.25rem 0.9rem;
+  border-radius: 16px;
+  background: radial-gradient(circle at 50% 45%, #23140D 0%, #120B08 82%);
+  border: 1.2px solid var(--ab-border);
   overflow: hidden;
   user-select: none;
   cursor: pointer;
   touch-action: manipulation;
+}
+
+[data-theme="light"] .ab-stage {
+  background: radial-gradient(circle at 50% 45%, #FFFDF8 0%, #F4E7CF 88%);
+}
+
+.ab-stage-badge {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--ab-border-strong);
+  background: rgba(228, 183, 90, 0.14);
+  color: var(--ab-gold2);
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.ab-stage-tools {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  display: flex;
+  gap: 6px;
+  z-index: 5;
+}
+
+.ab-icon-pill {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--ab-border);
+  background: rgba(26, 16, 11, 0.85);
+  color: var(--ab-gold);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.ab-icon-pill.off {
+  opacity: 0.4;
 }
 
 .ab-tap-ripple {
@@ -36,8 +379,8 @@
   width: var(--ripple-size, 84px);
   height: var(--ripple-size, 84px);
   border-radius: 50%;
-  border: 2px solid var(--gold-ring, #E09F1F);
-  background: radial-gradient(circle, rgba(247, 219, 160, 0.30), transparent 70%);
+  border: 2px solid var(--ab-gold2);
+  background: radial-gradient(circle, rgba(247, 219, 160, 0.32), transparent 70%);
   transform: translate3d(-50%, -50%, 0) scale(0.2);
   animation: abRippleOut 0.58s ease-out forwards;
   will-change: transform, opacity;
@@ -50,57 +393,416 @@
 
 .ab-chakra-wrap {
   position: relative;
-  width: 248px;
-  height: 248px;
+  width: min(94%, 390px);
+  aspect-ratio: 1 / 1;
   display: flex;
   align-items: center;
   justify-content: center;
+  margin-top: 12px;
 }
 
-.ab-chakra-svg {
+.ab-chakra-wrap svg {
   width: 100%;
   height: 100%;
   display: block;
 }
 
-.ab-chakra-ring-cw {
-  transform-origin: 120px 120px;
-  animation: abSpinCW var(--spin-dur, 48s) linear infinite;
+.ab-chakra-ring-group {
+  transform-origin: 400px 400px;
+  transition: transform 0.42s cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
-.ab-chakra-ring-ccw {
-  transform-origin: 120px 120px;
-  animation: abSpinCCW var(--spin-dur, 48s) linear infinite;
+.ab-mala-ring-rot {
+  transform-origin: 180px 180px;
+  transition: transform 0.32s cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
-@keyframes abSpinCW { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-@keyframes abSpinCCW { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+/* Digital Tally (Times New Roman Regal Counter) */
+.ab-tally-box {
+  width: 242px;
+  padding: 20px 18px;
+  border-radius: 28px;
+  background: linear-gradient(160deg, #2D1B12, #150C08);
+  border: 1.8px solid var(--ab-gold);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55), inset 0 0 22px rgba(228, 183, 90, 0.14);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-top: 18px;
+}
 
-.ab-chakra-center {
-  position: absolute;
+.ab-tally-lcd {
+  width: 100%;
+  background: linear-gradient(180deg, #FBF2DE, #EFE0BE);
+  color: #3D140B;
+  font-family: var(--ab-font-en);
+  font-variant-numeric: tabular-nums;
+  font-size: 2.35rem;
+  font-weight: 700;
+  text-align: center;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1.5px solid #C99D4E;
+  box-shadow: inset 0 2px 8px rgba(90, 45, 15, 0.25);
+  letter-spacing: 3px;
+}
+
+.ab-tally-sub-num {
+  color: #F7D98C;
+  font-family: var(--ab-font-en);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.ab-tally-btn {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #FFF0C2, #E4B75A 50%, #B85214);
+  border: 2.5px solid #FFF4D2;
+  box-shadow: 0 6px 22px rgba(217, 107, 39, 0.52);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.15rem;
+  color: #1A0E08;
+  font-weight: 800;
+}
+
+/* Inline Naam Lekhan Parchment Mini Card */
+.ab-lekhan-mini-card {
+  width: 94%;
+  max-width: 560px;
+  background: #FBF1DC;
+  color: #521A10;
+  border: 1.5px solid #D5A856;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.42);
+  margin-top: 24px;
+}
+
+.ab-lekhan-mini-hdr {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 14px;
+  background: #4A2E14;
+  color: #F7D98C;
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+
+.ab-lekhan-mini-body {
+  padding: 8px 14px;
+  max-height: 240px;
+  overflow-y: auto;
+  font-family: var(--ab-font-dev);
+}
+
+.ab-lekhan-mini-row {
+  border-bottom: 1px solid rgba(175, 130, 60, 0.25);
+  padding: 4px 0;
+  line-height: 1.62;
+  font-size: 0.9rem;
+}
+
+/* Bottom Jaap Stats Bar */
+.ab-stats-bar {
+  margin-top: 0.65rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 14px;
+  background: var(--ab-card);
+  border: 1px solid var(--ab-border);
+}
+
+.ab-stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
+}
+
+.ab-stats-main {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--ab-gold2);
+}
+
+.ab-stats-sub {
+  font-size: 0.8rem;
+  color: var(--ab-muted);
+}
+
+.ab-progress-bar {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(228, 183, 90, 0.14);
+  overflow: hidden;
+}
+
+.ab-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--ab-saffron), var(--ab-gold2));
+  transition: width 0.2s ease;
+}
+
+/* ============ KAVYA / STOTRA GOLDEN SHLOKA BOXES (EXACT REFERENCE!) ============ */
+.ab-stotra-title {
+  margin: 0.7rem 0 0.5rem;
+  font-size: 1.18rem;
+  font-weight: 800;
+  color: var(--ab-gold2);
+  line-height: 1.5;
+}
+
+.ab-stotra-body {
+  line-height: 1.88;
+  font-size: 1rem;
+  color: var(--ab-text);
+  background: var(--ab-inset-bg);
+  padding: 16px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--ab-border);
+  font-family: var(--ab-font-dev);
+  min-height: 220px;
+}
+
+.ab-katha-stuti,
+.ab-stuti-box {
+  background: var(--ab-stuti-bg);
+  border-left: 3.5px solid var(--ab-gold);
+  border-right: 3.5px solid var(--ab-gold);
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin: 13px 0;
+  text-align: center;
+  color: var(--ab-gold2);
+  font-weight: 600;
+  line-height: 1.9;
+  white-space: pre-line;
+  font-family: var(--ab-font-dev);
+}
+
+.ab-kavya-sec-hdr,
+.ab-kavya-hdr {
+  text-align: center;
+  color: var(--ab-gold2);
+  font-weight: 800;
+  font-size: 1.05em;
+  letter-spacing: 0.03em;
+  margin: 18px 0 9px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(228, 183, 90, 0.30);
+  font-family: var(--ab-font-dev);
+}
+
+.ab-kavya-sec-hdr:first-child {
+  margin-top: 2px;
+}
+
+.ab-kavya-prose,
+.ab-ek-p {
+  margin: 0 0 12px;
+  line-height: 1.84;
+  text-align: justify;
+  color: var(--ab-text);
+  font-size: 0.96em;
+  font-family: var(--ab-font-dev);
+}
+
+.ab-kavya-prose strong {
+  color: var(--ab-gold2);
+}
+
+.ab-kavya-note {
+  font-size: 0.85em;
+  color: var(--ab-muted);
+  text-align: center;
+  margin: -6px 0 11px;
+  font-style: italic;
+}
+
+/* ============ EKADASHI 2-COL CARDS & KATHA MODAL ============ */
+.ab-ek-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.65rem;
+}
+
+@media (max-width: 640px) {
+  .ab-ek-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ab-ek-card {
+  background: var(--ab-card);
+  border: 1px solid var(--ab-border);
+  border-radius: 12px;
+  padding: 0.8rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+  justify-content: space-between;
+}
+
+.ab-ek-name {
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: var(--ab-gold2);
+}
+
+.ab-ek-meta {
+  font-size: 0.8rem;
+  color: var(--ab-muted);
+}
+
+.ab-ek-katha-btn {
+  align-self: flex-start;
+  margin-top: 0.25rem;
+  background: rgba(228, 183, 90, 0.16);
+  border: 1px solid var(--ab-gold);
+  color: var(--ab-gold2);
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ab-modal-backdrop {
+  position: fixed;
   inset: 0;
+  background: rgba(8, 4, 2, 0.78);
+  backdrop-filter: blur(5px);
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.ab-modal-card {
+  width: min(760px, 100%);
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  background: var(--ab-bg2);
+  color: var(--ab-text);
+  border: 1.5px solid var(--ab-gold);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+}
+
+.ab-modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.85rem 1.05rem;
+  border-bottom: 1px solid var(--ab-border);
+  background: var(--ab-card);
+}
+
+.ab-modal-body {
+  padding: 1rem 1.15rem;
+  overflow-y: auto;
+  line-height: 1.88;
+}
+
+/* ============ MANAS PUJA 12 UPACHARAS ============ */
+.ab-puja-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.6rem;
+  margin: 0.85rem 0;
+}
+
+@media (max-width: 640px) {
+  .ab-puja-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.ab-puja-btn {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  pointer-events: none;
+  gap: 6px;
+  padding: 11px 8px;
+  border-radius: 12px;
+  border: 1.4px solid rgba(228, 183, 90, 0.36);
+  background: linear-gradient(165deg, rgba(42, 24, 15, 0.96), rgba(22, 13, 9, 0.98));
+  color: var(--ab-gold2);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.18s ease;
   text-align: center;
 }
 
-.ab-count-big {
-  font-family: var(--font-serif);
-  font-size: 2.3rem;
-  font-weight: 700;
-  line-height: 1;
-  color: var(--accent);
+[data-theme="light"] .ab-puja-btn {
+  background: var(--ab-card);
+  color: var(--ab-text);
 }
 
-.ab-naam-pill {
-  font-family: var(--font-serif);
-  font-size: 1rem;
+.ab-puja-btn svg {
+  width: 44px;
+  height: 44px;
+}
+
+.ab-puja-btn.offered,
+.ab-puja-btn.done {
+  border-color: #5CE085;
+  background: linear-gradient(165deg, rgba(45, 122, 70, 0.28), rgba(20, 38, 24, 0.94));
+  color: #D2FFE0;
+  box-shadow: 0 0 12px rgba(92, 224, 133, 0.28);
+}
+
+[data-theme="light"] .ab-puja-btn.offered,
+[data-theme="light"] .ab-puja-btn.done {
+  color: #0E4D24;
+  background: rgba(92, 224, 133, 0.2);
+}
+
+.ab-diya-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.95rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--ab-gold);
+  background: var(--ab-card);
+  color: var(--ab-gold2);
   font-weight: 700;
-  color: var(--text);
-  margin-top: 0.25rem;
+  cursor: pointer;
+}
+
+.ab-diya-btn.lit {
+  background: rgba(242, 176, 62, 0.26);
+  box-shadow: 0 0 14px rgba(242, 176, 62, 0.48);
+}
+
+/* ============ LEKHAN CANVAS, WAVE BARS & RULES ============ */
+.ab-lekhan-canvas {
+  width: 100%;
+  height: 290px;
+  border-radius: 12px;
+  border: 1.5px solid var(--ab-gold);
+  background: #FBF1DC;
+  touch-action: none;
+  cursor: crosshair;
+  display: block;
 }
 
 .ab-wave-bars {
@@ -108,7 +810,7 @@
   align-items: flex-end;
   justify-content: center;
   gap: 4px;
-  height: 44px;
+  height: 46px;
   margin: 0.7rem auto;
 }
 
@@ -116,7 +818,7 @@
   width: 5px;
   height: 8px;
   border-radius: 3px;
-  background: var(--accent);
+  background: var(--ab-gold);
   transition: height 0.16s ease;
 }
 
@@ -125,169 +827,26 @@
 }
 
 @keyframes abWaveBounce {
-  0%, 100% { height: 8px; opacity: 0.5; }
-  50% { height: 38px; opacity: 1; }
+  0%, 100% { height: 8px; opacity: 0.45; }
+  50% { height: 40px; opacity: 1; }
 }
 
-.ab-lekhan-lines {
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-  max-height: 280px;
-  overflow-y: auto;
-  padding: 0.6rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: var(--surface-tint);
+.ab-count-big {
+  font-family: var(--ab-font-en);
+  font-size: 2.35rem;
+  font-weight: 800;
+  color: var(--ab-gold2);
 }
 
-.ab-lekhan-line {
-  padding: 0.4rem 0.6rem;
-  border-bottom: 1px dashed var(--border-strong);
-  font-family: var(--font-serif);
-  font-size: 1.05rem;
-  color: var(--accent);
+.ab-rule-row {
+  padding: 0.55rem 0.65rem;
+  border-bottom: 1px solid var(--ab-border);
+  line-height: 1.72;
+  font-size: 0.92rem;
 }
-
-.ab-progress-bar {
-  width: 100%;
-  height: 10px;
-  border-radius: 999px;
-  background: var(--surface-tint);
-  border: 1px solid var(--border);
-  overflow: hidden;
-}
-
-.ab-progress-fill {
-  height: 100%;
-  background: linear-gradient(90deg, var(--accent), var(--gold-ring, #E09F1F));
-  transition: width 0.2s ease;
-}
-
-.ab-darshan-frame {
-  width: 168px;
-  height: 168px;
-  border-radius: 18px;
-  border: 3px solid var(--gold-ring, #E09F1F);
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--surface-tint);
-  margin: 0 auto 0.6rem;
-}
-
-.ab-darshan-frame img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.ab-stotra-reader {
-  font-family: var(--font-serif);
-  line-height: 1.95;
-  white-space: pre-wrap;
-  padding: 1.15rem;
-  border-radius: var(--radius-md);
-  background: var(--surface-tint);
-  border: 1px solid var(--border);
-  min-height: 220px;
-}
-
-.ab-kavya-hdr {
-  font-family: var(--font-serif);
-  font-weight: 700;
-  color: var(--accent);
-  margin: 0.9rem 0 0.4rem;
-}
-
+.ab-rule-row:last-child { border-bottom: none; }
 .ab-deity-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
-  gap: 0.5rem;
-}
-
-/* Virtual Manas Puja, Ekadashi Katha Blocks & Trilingual Reader */
-.ab-puja-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
-  gap: 0.65rem;
-  margin: 0.85rem 0;
-}
-.ab-puja-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.35rem;
-  padding: 0.7rem 0.5rem;
-  border-radius: 14px;
-  border: 1.5px solid var(--border);
-  background: var(--surface);
-  color: inherit;
-  cursor: pointer;
-  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
-  text-align: center;
-}
-.ab-puja-btn:hover { transform: translateY(-2px); border-color: var(--accent); }
-.ab-puja-btn.done {
-  border-color: #D9822B;
-  background: rgba(242, 196, 90, 0.16);
-  box-shadow: 0 0 0 1px rgba(242, 196, 90, 0.35);
-}
-.ab-puja-btn svg { width: 42px; height: 42px; }
-.ab-puja-btn span { font-size: 0.78rem; font-weight: 600; line-height: 1.25; }
-
-.ab-stuti-box {
-  margin: 0.75rem 0;
-  padding: 0.85rem 1rem;
-  border-left: 3.5px solid #D9822B;
-  background: rgba(242, 196, 90, 0.1);
-  border-radius: 8px;
-  font-family: "Noto Serif Devanagari", serif;
-  line-height: 1.88;
-  text-align: center;
-  white-space: pre-wrap;
-}
-.ab-ek-p { margin: 0 0 0.75rem; line-height: 1.88; }
-.ab-kavya-hdr {
-  font-weight: 700;
-  text-align: center;
-  color: var(--accent);
-  margin: 0.75rem 0 0.55rem;
-  font-size: 1.05em;
-}
-.ab-stotra-reader {
-  margin-top: 0.65rem;
-  line-height: 1.98;
-  font-family: "Noto Serif Devanagari", "Noto Sans Devanagari", serif;
-  padding: 1rem;
-  border-radius: 12px;
-  background: var(--surface-alt, rgba(128,128,128,0.06));
-  border: 1px solid var(--border);
-  white-space: normal;
-  word-break: break-word;
-}
-.ab-diya-btn {
-  display: inline-flex;
-  align-items: center;
   gap: 0.45rem;
-  padding: 0.48rem 0.95rem;
-  border-radius: 99px;
-  border: 1.5px solid #D9822B;
-  background: rgba(242, 196, 90, 0.14);
-  color: inherit;
-  cursor: pointer;
-  font-weight: 700;
 }
-.ab-diya-btn.lit {
-  background: rgba(255, 184, 56, 0.28);
-  box-shadow: 0 0 14px rgba(255, 184, 56, 0.35);
-}
-.ab-rule-row {
-  padding: 0.5rem 0;
-  border-bottom: 1px solid var(--border);
-  font-size: 0.92rem;
-  line-height: 1.65;
-}
-.ab-rule-row:last-child { border-bottom: none; }
