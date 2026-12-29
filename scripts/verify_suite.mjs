@@ -226,11 +226,36 @@ test('Clean-room attribution & unbreakable compound scan across new JS modules',
   }
 });
 
-test('Ananya Bhakti — Lazy Treasury JSON (26 Ekadashi Kathas, 55 Stotras), Zero v30 UI, Divya Chakra, Ripple, Dedup & Parana', () => {
+test('Ananya Bhakti — Lazy Treasury JSON (26 Ekadashi Kathas, 55 Stotras, 12 Upacharas, Mantras, Rules), Zero v30 UI, Divya Chakra, Ripple, Dedup & Parana', () => {
   const treasury = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/bhakti-treasury.json'), 'utf8'));
   loadScript('js/ananya-bhakti.js');
-  assert.equal(Object.keys(treasury.EKADASHI_KATHAS).length, 26, 'Expected 26 Ekadashi Kathas');
-  assert.equal(Object.keys(treasury.STOTRAS).length, 55, 'Expected 55 built-in stotras');
+  const ekEntries = Object.entries(treasury.EKADASHI_KATHAS);
+  assert.equal(ekEntries.length, 26, 'Expected 26 Ekadashi Kathas');
+  for (const [k, v] of ekEntries) {
+    assert.ok(v.hi && Array.isArray(v.hi.blocks) && v.hi.blocks.length > 0, `Ekadashi ${k} missing hi.blocks`);
+    for (const lg of ['hi', 'en', 'sa']) {
+      assert.ok(v[lg], `Ekadashi ${k} missing ${lg}`);
+      const html = SP.AnanyaBhakti.renderEkadashiBlocksHTML(v[lg]);
+      assert.ok(typeof html === 'string' && html.length > 100, `renderEkadashiBlocksHTML failed for ${k}.${lg}`);
+    }
+  }
+  const stEntries = Object.entries(treasury.STOTRAS);
+  assert.equal(stEntries.length, 55, 'Expected 55 built-in stotras');
+  const catCounts = {};
+  for (const [k, v] of stEntries) {
+    const c = v.cat || 'stotra';
+    catCounts[c] = (catCounts[c] || 0) + 1;
+    for (const lg of ['hi', 'en', 'sa']) {
+      assert.ok(v[lg] && typeof v[lg].body === 'string' && v[lg].body.trim().length > 20, `Stotra ${k} missing ${lg}.body`);
+    }
+  }
+  assert.deepEqual(catCounts, { pratah: 2, stotra: 35, kavach: 3, chalisa: 3, aarti: 10, pujan: 2 });
+  assert.equal(treasury.PUJA_UPACHARAS.length, 12, 'Expected 12 PUJA_UPACHARAS');
+  assert.equal(treasury.PUJA_FRUITS.length, 6, 'Expected 6 PUJA_FRUITS');
+  assert.ok(treasury.DIYA_SVGS && treasury.DIYA_SVGS.unlit && treasury.DIYA_SVGS.lit, 'Expected DIYA_SVGS');
+  assert.equal(treasury.MANTRAS.length, 3, 'Expected 3 MANTRAS');
+  assert.equal(treasury.GRAHAN_RULES.length, 12, 'Expected 12 GRAHAN_RULES');
+  assert.equal(treasury.TYAG_RULES.length, 16, 'Expected 16 TYAG_RULES');
   assert.equal(SP.AnanyaBhakti.clampChakraLayers(1), 2);
   assert.equal(SP.AnanyaBhakti.clampChakraLayers(15), 9);
   assert.equal(SP.AnanyaBhakti.clampRippleScale(20), 50);
@@ -244,7 +269,7 @@ test('Ananya Bhakti — Lazy Treasury JSON (26 Ekadashi Kathas, 55 Stotras), Zer
   assert.ok(par.startMs >= par.hariVasaraEndMs);
   assert.ok(par.dateLabel.includes('(') && par.dateLabel.includes(')'));
   // Ensure zero v30/v29 user-facing labels remain in UI files
-  for (const rel of ['index.html', 'manifest.json', 'js/hub-ui.js', 'js/sadhana-ui.js', 'sw.js']) {
+  for (const rel of ['index.html', 'manifest.json', 'js/hub-ui.js', 'js/sadhana-ui.js', 'js/ananya-bhakti.js', 'sw.js']) {
     const txt = fs.readFileSync(path.join(ROOT, rel), 'utf8');
     assert.ok(!/\bv30\b|PWA-v30|\bv29\b/i.test(txt), `Unexpected internal version tag found in ${rel}`);
   }

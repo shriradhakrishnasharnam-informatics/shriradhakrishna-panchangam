@@ -206,3 +206,88 @@
   grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
   gap: 0.5rem;
 }
+
+/* Virtual Manas Puja, Ekadashi Katha Blocks & Trilingual Reader */
+.ab-puja-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
+  gap: 0.65rem;
+  margin: 0.85rem 0;
+}
+.ab-puja-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.7rem 0.5rem;
+  border-radius: 14px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: inherit;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+  text-align: center;
+}
+.ab-puja-btn:hover { transform: translateY(-2px); border-color: var(--accent); }
+.ab-puja-btn.done {
+  border-color: #D9822B;
+  background: rgba(242, 196, 90, 0.16);
+  box-shadow: 0 0 0 1px rgba(242, 196, 90, 0.35);
+}
+.ab-puja-btn svg { width: 42px; height: 42px; }
+.ab-puja-btn span { font-size: 0.78rem; font-weight: 600; line-height: 1.25; }
+
+.ab-stuti-box {
+  margin: 0.75rem 0;
+  padding: 0.85rem 1rem;
+  border-left: 3.5px solid #D9822B;
+  background: rgba(242, 196, 90, 0.1);
+  border-radius: 8px;
+  font-family: "Noto Serif Devanagari", serif;
+  line-height: 1.88;
+  text-align: center;
+  white-space: pre-wrap;
+}
+.ab-ek-p { margin: 0 0 0.75rem; line-height: 1.88; }
+.ab-kavya-hdr {
+  font-weight: 700;
+  text-align: center;
+  color: var(--accent);
+  margin: 0.75rem 0 0.55rem;
+  font-size: 1.05em;
+}
+.ab-stotra-reader {
+  margin-top: 0.65rem;
+  line-height: 1.98;
+  font-family: "Noto Serif Devanagari", "Noto Sans Devanagari", serif;
+  padding: 1rem;
+  border-radius: 12px;
+  background: var(--surface-alt, rgba(128,128,128,0.06));
+  border: 1px solid var(--border);
+  white-space: normal;
+  word-break: break-word;
+}
+.ab-diya-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.48rem 0.95rem;
+  border-radius: 99px;
+  border: 1.5px solid #D9822B;
+  background: rgba(242, 196, 90, 0.14);
+  color: inherit;
+  cursor: pointer;
+  font-weight: 700;
+}
+.ab-diya-btn.lit {
+  background: rgba(255, 184, 56, 0.28);
+  box-shadow: 0 0 14px rgba(255, 184, 56, 0.35);
+}
+.ab-rule-row {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.92rem;
+  line-height: 1.65;
+}
+.ab-rule-row:last-child { border-bottom: none; }

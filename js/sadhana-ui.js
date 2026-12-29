@@ -23,7 +23,7 @@
 
   const sadhana = {
     initialized: false,
-    subTab: 'mala', // 'mala' | 'sankalpa' | 'stotra' | 'dhyana' | 'data'
+    subTab: 'ananya', // 'ananya' | 'stotra' | 'ekadashi' | 'puja' | 'mala' | 'dhyana' | 'sankalpa' | 'data'
     mode: 'tap',    // 'tap' | 'likhit'
     profiles: [],
     logs: [],
@@ -294,7 +294,7 @@
   }
 
   function setSubTab(sub) {
-    const valid = ['ananya', 'mala', 'stotra', 'ekadashi', 'dhyana', 'sankalpa', 'data'];
+    const valid = ['ananya', 'puja', 'stotra', 'ekadashi', 'mala', 'dhyana', 'sankalpa', 'data'];
     sadhana.subTab = valid.includes(sub) ? sub : 'ananya';
     render();
   }
@@ -319,9 +319,10 @@
 
       <div class="sadhana-subtabs" role="tablist" aria-label="Shriradhakrishna Sadhana sections">
         <button type="button" class="chip-btn" data-ssub="ananya" aria-pressed="${sadhana.subTab === 'ananya'}">${sIcon('vrat', 15)} ${isEn ? 'Ananya Bhakti & Jaap' : (isSa ? 'अनन्यभक्तिः जपश्च' : 'अनन्य भक्ति एवं जप')}</button>
+        <button type="button" class="chip-btn" data-ssub="stotra" aria-pressed="${sadhana.subTab === 'stotra'}">${sIcon('bhakti', 15)} ${isEn ? 'Stotra, Aarti, Chalisa & Pujan (55)' : (isSa ? 'स्तोत्र-पूजन-कोशः (५५)' : 'स्तोत्र, आरती, चालीसा व पूजन (५५)')}</button>
+        <button type="button" class="chip-btn" data-ssub="ekadashi" aria-pressed="${sadhana.subTab === 'ekadashi'}">${sIcon('utsav', 15)} ${isEn ? '26 Ekadashi Kathas & Rules' : (isSa ? '२६ एकादशीकथाः नियमाश्च' : '२६ एकादशी कथा व नियम')}</button>
+        <button type="button" class="chip-btn" data-ssub="puja" aria-pressed="${sadhana.subTab === 'puja'}">${sIcon('festivals', 15)} ${isEn ? 'Manas Puja (12 Upacharas)' : (isSa ? 'मानसपूजा (१२ उपचाराः)' : 'मानस पूजा (१२ उपचार)')}</button>
         <button type="button" class="chip-btn" data-ssub="mala" aria-pressed="${sadhana.subTab === 'mala'}">${sIcon('sadhana', 15)} ${esc(UT('sSubMala'))}</button>
-        <button type="button" class="chip-btn" data-ssub="stotra" aria-pressed="${sadhana.subTab === 'stotra'}">${sIcon('bhakti', 15)} ${isEn ? 'Stotra & Bhakti Kosh' : (isSa ? 'स्तोत्र-भक्तिकोषः' : 'स्तोत्र एवं भक्ति-कोश')}</button>
-        <button type="button" class="chip-btn" data-ssub="ekadashi" aria-pressed="${sadhana.subTab === 'ekadashi'}">${sIcon('utsav', 15)} ${isEn ? 'Ekadashi Katha & Log' : (isSa ? 'एकादशीकथा व्रतलेखा' : 'एकादशी कथा एवं व्रत-लॉग')}</button>
         <button type="button" class="chip-btn" data-ssub="dhyana" aria-pressed="${sadhana.subTab === 'dhyana'}">${sIcon('vedicTime', 15)} ${isEn ? 'Dhyana, Timer & Naad' : (isSa ? 'ध्यानं नादश्च' : 'ध्यान, टाइमर एवं नाद')}</button>
         <button type="button" class="chip-btn" data-ssub="sankalpa" aria-pressed="${sadhana.subTab === 'sankalpa'}">${sIcon('sankalpa', 15)} ${esc(UT('sSubSankalpa'))}</button>
         <button type="button" class="chip-btn" data-ssub="data" aria-pressed="${sadhana.subTab === 'data'}">${sIcon('download', 15)} ${isEn ? 'Offline & Backup' : (isSa ? 'ऑफ़लाइन-सुरक्षा' : 'ऑफ़लाइन एवं बैकअप')}</button>
@@ -353,6 +354,7 @@
           <button type="button" class="suite-chip active" data-ab-quick="mala">${sIcon('sadhana', 14)} ${isEn ? 'Divya Chakra & Mala' : 'दिव्य चक्र व माला'}</button>
           <button type="button" class="suite-chip" data-ab-quick="lekhan">${sIcon('edit', 14)} ${isEn ? 'Likhit Naam' : 'लिखित नाम'}</button>
           <button type="button" class="suite-chip" data-ab-quick="darshan">${sIcon('star', 14)} ${isEn ? 'Divya Darshan' : 'दिव्य दर्शन'}</button>
+          <button type="button" class="suite-chip" data-ab-quick="puja">${sIcon('festivals', 14)} ${isEn ? 'Manas Puja' : 'मानस पूजा'}</button>
         </div>
         <div id="sadhanaAnanyaMount"></div>
       `;
@@ -364,6 +366,8 @@
           global.SP.AnanyaBhakti.renderEmbedded(mount, b.dataset.abQuick);
         });
       });
+    } else if (sadhana.subTab === 'puja' && global.SP.AnanyaBhakti) {
+      global.SP.AnanyaBhakti.renderEmbedded(host, 'puja');
     } else if (sadhana.subTab === 'ekadashi' && global.SP.AnanyaBhakti) {
       global.SP.AnanyaBhakti.renderEmbedded(host, 'ekadashi');
     } else if (sadhana.subTab === 'mala') {
@@ -371,10 +375,19 @@
     } else if (sadhana.subTab === 'sankalpa') {
       renderSankalpaPane();
     } else if (sadhana.subTab === 'stotra') {
-      renderStotraPane();
-      if (extra && global.SP.AnanyaBhakti) {
-        extra.innerHTML = `<div class="suite-card" style="margin-bottom:0.75rem;"><h3 style="margin-top:0;">${isEn ? 'Ananya Bhakti Stotra Treasury (55+ Built-in Offline)' : 'अनन्य भक्ति एवं सर्वदेवता स्तोत्र-कोश (५५+)'}</h3><div id="sadhanaTreasuryMount"></div></div>`;
+      // Show FULL 55-text Ananya Bhakti Treasury FIRST (Pratah, Stotra, Kavach, Chalisa, Aarti, Pujan)!
+      if (global.SP.AnanyaBhakti) {
+        host.innerHTML = `<div id="sadhanaTreasuryMount"></div>`;
         global.SP.AnanyaBhakti.renderEmbedded(document.getElementById('sadhanaTreasuryMount'), 'treasury');
+        if (extra) {
+          extra.innerHTML = `<details class="suite-card" style="margin-top:0.85rem;"><summary style="cursor:pointer;font-weight:700;">${isEn ? 'My Custom / Imported Stotra Library' : 'मेरा निजी / आयातित स्तोत्र संग्रह'}</summary><div id="sadhanaCustomStotraHost" style="margin-top:0.8rem;"></div></details>`;
+          const customHost = document.getElementById('sadhanaCustomStotraHost');
+          if (customHost) {
+            renderStotraPane(customHost);
+          }
+        }
+      } else {
+        renderStotraPane();
       }
     } else if (sadhana.subTab === 'dhyana') {
       renderDhyanaPane();
@@ -872,9 +885,9 @@
     window.addEventListener('keydown', onEsc);
   }
 
-  function renderStotraPane() {
+  function renderStotraPane(targetEl) {
     stopAutoScroll();
-    const host = document.getElementById('sadhanaPaneHost');
+    const host = targetEl || document.getElementById('sadhanaCustomStotraHost') || document.getElementById('sadhanaPaneHost');
     if (!host) return;
     const lang = ctx().getState().lang;
     const list = sadhana.stotras;
