@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/icons/shriradhakrishnasharnam-informatics-logo.svg" width="180" alt="Shriradhakrishnasharnam Informatics" />
+</p>
+
 # श्री पञ्चाङ्गम् | Shri Panchangam
 
 **शुद्धं, सुलभं, अन्तर्जालरहितम् — 100% Offline-First Hindu Almanac, Shri Sadhana & Environmental Awareness PWA**
@@ -104,7 +108,7 @@ Under the GNU AGPLv3, you are free to use, study, share, and modify this softwar
 
 ## Trademark Notice (AGPLv3 Section 7(e))
 
-Pursuant to **Section 7(e)** of the GNU Affero General Public License v3.0, **Shriradhakrishnasharnam Informatics**, **Shri Panchangam** (**श्री पञ्चाङ्गम्**), **Shri Sadhana** (**श्री साधना**), all other **Shri** ecosystem product names (including *Shri Pratispardha*, *Shri Karyalaya*, *Shri Vittam*, *Shri Aarogyam*, *Shri Anveshaka*, and *Shri Sarvam*), and the **श्री** favicon/emblem badge ([`favicon.svg`](./favicon.svg)) remain the exclusive trademarks and brand identifiers of **B. R. Shriradhakrishnasharnam / Shriradhakrishnasharnam Informatics**.
+Pursuant to **Section 7(e)** of the GNU Affero General Public License v3.0, **Shriradhakrishnasharnam Informatics**, **Shri Panchangam** (**श्री पञ्चाङ्गम्**), **Shri Sadhana** (**श्री साधना**), all other **Shri** ecosystem product names (including *Shri Pratispardha*, *Shri Karyalaya*, *Shri Vittam*, *Shri Aarogyam*, *Shri Anveshaka*, and *Shri Sarvam*), and the **श्री** favicon/emblem badge ([`favicon.svg`](./favicon.svg)) remain the exclusive trademarks and brand identifiers of **B. R. Shriradhakrishnasharnam & Shriradhakrishnasharnam Informatics**.
 
 While the source code is licensed under GNU AGPLv3, that license does **not** grant permission to use these names or visual brand assets to endorse, rebrand, or imply official affiliation with forked, modified, or derivative versions without prior written permission. See [NOTICE.md](./NOTICE.md) for details.
 
