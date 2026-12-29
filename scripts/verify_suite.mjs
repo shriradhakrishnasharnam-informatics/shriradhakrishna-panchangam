@@ -280,6 +280,20 @@ test('Ananya Bhakti — Lazy Treasury JSON (26 Ekadashi Kathas, 55 Stotras, 12 U
   assert.ok(richHtml.includes('ab-kavya-prose') && richHtml.includes('<strong>अर्थ —</strong>'), 'Expected highlighted prose meaning');
   const sahasraHtml = SP.AnanyaBhakti.formatKavyaRichHTML(treasury.STOTRAS.sahasranama.hi.body, 'stotra', 'sahasranama', 'hi');
   assert.ok(sahasraHtml.includes('ab-katha-stuti') && sahasraHtml.includes('ध्यानम्'), 'Expected Sahasranama golden boxes and Dhyanam section');
+  // Verify Ishta Devata switching ACTUALLY changes active mantra & gates Shriradhakrishna Ananya mode
+  SP.AnanyaBhakti.setActiveDeity('shiva');
+  assert.equal(SP.AnanyaBhakti.isAnanyaDeity(), false);
+  assert.equal(SP.AnanyaBhakti.getActiveMantra(treasury).text, 'ॐ नमः शिवाय');
+  SP.AnanyaBhakti.setActiveDeity('devi');
+  assert.equal(SP.AnanyaBhakti.getActiveMantra(treasury).text, 'ॐ ऐं ह्रीं क्लीं चामुण्डायै विच्चे');
+  SP.AnanyaBhakti.setActiveDeity('shriradhakrishna');
+  assert.equal(SP.AnanyaBhakti.isAnanyaDeity(), true);
+  assert.equal(SP.AnanyaBhakti.getActiveMantra(treasury).text, 'श्रीराधाकृष्णः शरणम्');
+  // Verify exact Vedic Sankalpa generation & brief Panchang lines
+  const sk = SP.AnanyaBhakti.buildSankalpText('2026-12-29');
+  assert.ok(sk.desha.includes('ॐ विष्णुर्विष्णुर्विष्णुः।'), 'Expected classical Sanskrit desha line');
+  assert.ok(sk.briefLines.length >= 13 && sk.briefLines.some((l) => l.includes('विक्रम संवत्सरे')), 'Expected brief Panchang lines');
+  assert.ok(sk.kalaLine.includes('देवगुरौ बृहस्पतौ'), 'Expected Jupiter Rashi in Sankalpa');
   // Ensure zero v30/v29 user-facing labels remain in UI files
   for (const rel of ['index.html', 'manifest.json', 'js/hub-ui.js', 'js/sadhana-ui.js', 'js/ananya-bhakti.js', 'css/ananya-bhakti.css', 'sw.js']) {
     const txt = fs.readFileSync(path.join(ROOT, rel), 'utf8');

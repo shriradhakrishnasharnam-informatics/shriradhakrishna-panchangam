@@ -72,6 +72,53 @@
     }
   ];
 
+  // Authentic 3-mantra sets per Ishta Devata (changing deity immediately updates mantra everywhere!)
+  const DEITY_MANTRAS = {
+    shriradhakrishna: DEFAULT_MANTRAS,
+    ram_vishnu: [
+      { id: 'rv_vasudeva', hi: 'ॐ नमो भगवते वासुदेवाय', en: 'Om Namo Bhagavate Vasudevaya', sa: 'ॐ नमो भगवते वासुदेवाय', subHi: 'द्वादशाक्षर महामंत्र', subEn: 'Dwadashakshara Mahamantra', subSa: 'द्वादशाक्षरमहामन्त्रः' },
+      { id: 'rv_narayana', hi: 'ॐ नमो नारायणाय', en: 'Om Namo Narayanaya', sa: 'ॐ नमो नारायणाय', subHi: 'अष्टाक्षर महामंत्र', subEn: 'Ashtakshara Mahamantra', subSa: 'अष्टाक्षरमहामन्त्रः' },
+      { id: 'rv_ram',      hi: 'श्रीराम जय राम जय जय राम', en: 'Shri Ram Jai Ram Jai Jai Ram', sa: 'श्रीराम जय राम जय जय राम', subHi: 'त्रयोदशाक्षर तारक मंत्र', subEn: 'Taraka Mantra', subSa: 'तारकमन्त्रः' }
+    ],
+    shiva: [
+      { id: 'sh_panch',  hi: 'ॐ नमः शिवाय', en: 'Om Namah Shivaya', sa: 'ॐ नमः शिवाय', subHi: 'पञ्चाक्षर महामंत्र', subEn: 'Panchakshara Mantra', subSa: 'पञ्चाक्षरमहामन्त्रः' },
+      { id: 'sh_mrityu', hi: 'ॐ त्र्यम्बकं यजामहे सुगन्धिं पुष्टिवर्धनम्', en: 'Om Tryambakam Yajamahe', sa: 'ॐ त्र्यम्बकं यजामहे सुगन्धिं पुष्टिवर्धनम्', subHi: 'महामृत्युञ्जय मंत्र', subEn: 'Mahamrityunjaya Mantra', subSa: 'महामृत्युञ्जयमन्त्रः' },
+      { id: 'sh_rudra',  hi: 'ॐ तत्पुरुषाय विद्महे महादेवाय धीमहि', en: 'Om Tatpurushaya Vidmahe', sa: 'ॐ तत्पुरुषाय विद्महे महादेवाय धीमहि', subHi: 'शिव गायत्री मंत्र', subEn: 'Shiva Gayatri', subSa: 'शिवगायत्री' }
+    ],
+    devi: [
+      { id: 'dv_navarna',  hi: 'ॐ ऐं ह्रीं क्लीं चामुण्डायै विच्चे', en: 'Om Aim Hreem Kleem Chamundayai Vichche', sa: 'ॐ ऐं ह्रीं क्लीं चामुण्डायै विच्चे', subHi: 'नवार्ण महामंत्र', subEn: 'Navarna Mahamantra', subSa: 'नवार्णमहामन्त्रः' },
+      { id: 'dv_lakshmi',  hi: 'ॐ श्रीं महालक्ष्म्यै नमः', en: 'Om Shreem Mahalakshmyai Namah', sa: 'ॐ श्रीं महालक्ष्म्यै नमः', subHi: 'महालक्ष्मी बीज मंत्र', subEn: 'Mahalakshmi Mantra', subSa: 'महालक्ष्मीमन्त्रः' },
+      { id: 'dv_saraswati', hi: 'ॐ ऐं सरस्वत्यै नमः', en: 'Om Aim Saraswatyai Namah', sa: 'ॐ ऐं सरस्वत्यै नमः', subHi: 'सरस्वती विद्या मंत्र', subEn: 'Saraswati Mantra', subSa: 'सरस्वतीमन्त्रः' }
+    ],
+    ganesh: [
+      { id: 'gn_beej', hi: 'ॐ गं गणपतये नमः', en: 'Om Gam Ganapataye Namah', sa: 'ॐ गं गणपतये नमः', subHi: 'गणेश मूल मंत्र', subEn: 'Ganesh Moola Mantra', subSa: 'गणेशमूलमन्त्रः' },
+      { id: 'gn_vakra', hi: 'वक्रतुण्ड महाकाय सूर्यकोटिसमप्रभ', en: 'Vakratunda Mahakaya', sa: 'वक्रतुण्ड महाकाय सूर्यकोटिसमप्रभ', subHi: 'विघ्नहर्ता ध्यान मंत्र', subEn: 'Vighnaharta Dhyanam', subSa: 'विघ्नहर्ताध्यानम्' },
+      { id: 'gn_shri', hi: 'ॐ श्री गणेशाय नमः', en: 'Om Shri Ganeshaya Namah', sa: 'ॐ श्री गणेशाय नमः', subHi: 'प्रथम पूज्य मंत्र', subEn: 'Sacred Invocation', subSa: 'प्रथमपूज्यमन्त्रः' }
+    ],
+    hanuman: [
+      { id: 'hn_beej', hi: 'ॐ हं हनुमते नमः', en: 'Om Ham Hanumate Namah', sa: 'ॐ हं हनुमते नमः', subHi: 'हनुमान मूल मंत्र', subEn: 'Hanuman Moola Mantra', subSa: 'हनुमन्मूलमन्त्रः' },
+      { id: 'hn_ram',  hi: 'श्रीराम जय राम जय जय राम', en: 'Shri Ram Jai Ram Jai Jai Ram', sa: 'श्रीराम जय राम जय जय राम', subHi: 'प्रिय राम नाम', subEn: 'Beloved Rama Naam', subSa: 'रामनामजपः' },
+      { id: 'hn_mano', hi: 'मनोजवं मारुततुल्यवेगं जितेन्द्रियं बुद्धिमतां वरिष्ठम्', en: 'Manojavam Marutatulyavegam', sa: 'मनोजवं मारुततुल्यवेगं जितेन्द्रियं बुद्धिमतां वरिष्ठम्', subHi: 'हनुमत् ध्यान श्लोक', subEn: 'Hanuman Dhyanam', subSa: 'हनुमद्ध्यानम्' }
+    ],
+    surya: [
+      { id: 'sy_ghrini', hi: 'ॐ घृणि सूर्याय नमः', en: 'Om Ghrini Suryaya Namah', sa: 'ॐ घृणि सूर्याय नमः', subHi: 'सूर्य बीज मंत्र', subEn: 'Surya Beej Mantra', subSa: 'सूर्यबीजमन्त्रः' },
+      { id: 'sy_namah',  hi: 'ॐ सूर्याय नमः', en: 'Om Suryaya Namah', sa: 'ॐ सूर्याय नमः', subHi: 'सूर्य प्रणाम मंत्र', subEn: 'Surya Pranam', subSa: 'सूर्यप्रणामः' },
+      { id: 'sy_aditya', hi: 'ॐ आदित्याय विद्महे सहस्रकिरणाय धीमहि', en: 'Om Adityaya Vidmahe', sa: 'ॐ आदित्याय विद्महे सहस्रकिरणाय धीमहि', subHi: 'सूर्य गायत्री मंत्र', subEn: 'Surya Gayatri', subSa: 'सूर्यगायत्री' }
+    ],
+    all: [
+      { id: 'al_gayatri', hi: 'ॐ भूर्भुवः स्वः तत्सवितुर्वरेण्यं भर्गो देवस्य धीमहि', en: 'Om Bhur Bhuvah Svah', sa: 'ॐ भूर्भुवः स्वः तत्सवितुर्वरेण्यं भर्गो देवस्य धीमहि', subHi: 'वैदिक गायत्री महामंत्र', subEn: 'Vedic Gayatri', subSa: 'गायत्रीमहामन्त्रः' },
+      { id: 'al_tatsat',  hi: 'ॐ तत् सत्', en: 'Om Tat Sat', sa: 'ॐ तत् सत्', subHi: 'ब्रह्म निर्देश मंत्र', subEn: 'Supreme Vedic Mantra', subSa: 'ब्रह्मनिर्देशः' },
+      { id: 'al_shanti',  hi: 'ॐ शान्तिः शान्तिः शान्तिः', en: 'Om Shantih Shantih Shantih', sa: 'ॐ शान्तिः शान्तिः शान्तिः', subHi: 'वैदिक शान्ति पाठ', subEn: 'Vedic Peace Invocation', subSa: 'शान्तिपाठः' }
+    ]
+  };
+
+  const UPAPADA_FORMS = {
+    sharma: { label: 'शर्मा / शर्मणः', prathama: 'शर्मा', shashthi: 'शर्मणः' },
+    varma:  { label: 'वर्मा / वर्मणः',  prathama: 'वर्मा',  shashthi: 'वर्मणः' },
+    gupta:  { label: 'गुप्तः / गुप्तस्य', prathama: 'गुप्तः', shashthi: 'गुप्तस्य' },
+    das:    { label: 'दासः / दासस्य',   prathama: 'दासः',   shashthi: 'दासस्य' }
+  };
+
   const JAAP_STYLES = [
     { id: 'tulsi',       hi: 'तुलसी माला',  en: 'Tulsi Mala',     sa: 'तुलसीमाला' },
     { id: 'chakra',      hi: 'दिव्य चक्र',  en: 'Divya Chakra',   sa: 'दिव्यचक्रम्' },
@@ -96,7 +143,7 @@
   ]);
 
   const DEFAULT_STATE = {
-    activeSub: 'mala', // mala | lekhan | darshan | naad | puja | ekadashi | treasury | offline
+    activeSub: 'mala', // mala | dainandini | sankalp | ekadashi | treasury | puja | lekhan | naad | offline
     deityId: 'shriradhakrishna',
     mantraId: 'sharnam',
     jaapStyle: 'chakra', // tulsi | chakra | dual | tally | rudra | lekhan_mini | calm
@@ -129,6 +176,18 @@
     pujaDone: [],
     pujaFruit: 'mango',
     diyaLit: false,
+    dainDate: '',
+    dainSub: 'grahan', // grahan | tyag | prayashchit | profile
+    dainandini: {}, // { 'YYYY-MM-DD': { g: {0:'y'}, t: {0:'n'} } }
+    prayashchit: [], // [{ date, desc, act, done }]
+    profile: {
+      name: '', gotra: '', upapada: 'sharma', mandal: '', address: '',
+      pujaDev: 'श्रीराधाकृष्ण', sankalpType: 'nishkama', sankalpBasis: 'current',
+      sankalpKala: 'auto', sankalpOccasion: 'ध्यानं पूजनं जपं च'
+    },
+    ekFilter: 'all', // all | today | log | vidhi
+    ekVratLog: {}, // { [ekId]: { level, paranaDone, date } }
+    sankalpDate: '',
     downloadProgress: { active: false, done: 0, total: 2, label: '', mb: 0, error: '' }
   };
 
@@ -136,6 +195,7 @@
   let audioCtx = null;
   let naadNodes = null;
   let timerInterval = null;
+  let vaidicClockTimer = null;
   let wakeLock = null;
   let sangrahCache = null;
   let treasuryCache = null;
@@ -155,6 +215,10 @@
       const raw = root.localStorage.getItem(LS_STATE) || root.localStorage.getItem(LS_STATE_LEGACY);
       const parsed = raw ? JSON.parse(raw) : {};
       const st = { ...DEFAULT_STATE, ...parsed };
+      st.profile = { ...DEFAULT_STATE.profile, ...(parsed.profile || {}) };
+      if (!st.dainandini || typeof st.dainandini !== 'object') st.dainandini = {};
+      if (!Array.isArray(st.prayashchit)) st.prayashchit = [];
+      if (!st.ekVratLog || typeof st.ekVratLog !== 'object') st.ekVratLog = {};
       if (!Array.isArray(st.lekhanLedger)) st.lekhanLedger = [];
       if (!Array.isArray(st.pujaDone)) st.pujaDone = [];
       const rScale = parseInt(root.localStorage.getItem(LS_RIPPLE) || st.rippleScale, 10);
@@ -162,7 +226,7 @@
       st.chakraLayers = clampChakraLayers(st.chakraLayers);
       return checkDailyRollover(st);
     } catch (_) {
-      return { ...DEFAULT_STATE, lastDateIso: todayIso() };
+      return { ...DEFAULT_STATE, profile: { ...DEFAULT_STATE.profile }, lastDateIso: todayIso() };
     }
   }
 
@@ -620,31 +684,489 @@
       }
     } catch (_) {}
   }
+  function stopVaidicClock() {
+    if (vaidicClockTimer) { clearInterval(vaidicClockTimer); vaidicClockTimer = null; }
+  }
   function stopTimers() {
+    stopVaidicClock();
     if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
     state.timerRunning = false;
     if (searchDebounceTimer) { clearTimeout(searchDebounceTimer); searchDebounceTimer = null; }
   }
 
-  // ============ ACTIVE MANTRA HELPERS ============
+  // ============ ACTIVE DEITY & MANTRA HELPERS ============
+  function isAnanyaDeity() {
+    return state.deityId === 'shriradhakrishna';
+  }
+
   function getMantras(safeTreasury) {
-    return (Array.isArray(safeTreasury && safeTreasury.MANTRAS) && safeTreasury.MANTRAS.length >= 3)
-      ? safeTreasury.MANTRAS
-      : DEFAULT_MANTRAS;
+    if (state.deityId === 'shriradhakrishna') {
+      return (Array.isArray(safeTreasury && safeTreasury.MANTRAS) && safeTreasury.MANTRAS.length >= 3)
+        ? safeTreasury.MANTRAS
+        : DEFAULT_MANTRAS;
+    }
+    if (state.deityId === 'custom') {
+      const nm = (state.customNaam || 'श्रीराधाकृष्णः शरणम्').trim() || 'श्रीराधाकृष्णः शरणम्';
+      return [{ id: 'custom_1', hi: nm, en: nm, sa: nm, subHi: 'इष्ट मंत्र', subEn: 'Chosen Mantra', subSa: 'इष्टमन्त्रः' }];
+    }
+    return DEITY_MANTRAS[state.deityId] || DEFAULT_MANTRAS;
   }
 
   function getActiveMantra(safeTreasury) {
     const list = getMantras(safeTreasury);
-    const m = list.find((x) => x.id === state.mantraId) || list[1] || list[0];
+    const fallback = (state.deityId === 'shriradhakrishna' && list[1]) ? list[1] : list[0];
+    const m = list.find((x) => x.id === state.mantraId) || fallback;
     const rLang = state.readerLang || 'hi';
     const text = state.deityId === 'custom'
-      ? (state.customNaam || 'श्रीराधाकृष्णः शरणम्')
+      ? ((state.customNaam || 'श्रीराधाकृष्णः शरणम्').trim() || 'श्रीराधाकृष्णः शरणम्')
       : (m[rLang] || m.hi || m.en);
     const sub = rLang === 'en' ? (m.subEn || m.subHi || '') : (rLang === 'sa' ? (m.subSa || m.subHi || '') : (m.subHi || ''));
     const pillLabel = m.id === 'mahamantra'
       ? (rLang === 'en' ? 'Radhe Krishna Mahamantra' : (rLang === 'sa' ? 'राधेकृष्णमहामन्त्रः' : 'राधे कृष्ण महामंत्र'))
       : text;
     return { obj: m, text, sub, pillLabel };
+  }
+
+  function deityLabelForSankalp() {
+    if (state.deityId === 'custom') return (state.customNaam || 'श्रीराधाकृष्ण').trim();
+    const map = {
+      shriradhakrishna: 'श्रीराधाकृष्ण',
+      ram_vishnu: 'श्रीलक्ष्मीनारायण',
+      shiva: 'श्रीसाम्बसदाशिव',
+      devi: 'श्रीभगवतीमहामाया',
+      ganesh: 'श्रीमहागणपति',
+      hanuman: 'श्रीहनुमत्',
+      surya: 'श्रीसूर्यनारायण',
+      all: 'सर्वदेवता'
+    };
+    return map[state.deityId] || 'श्रीराधाकृष्ण';
+  }
+
+  function setActiveDeity(deityId) {
+    state.deityId = deityId || 'shriradhakrishna';
+    const list = getMantras(treasuryCache);
+    state.mantraId = (state.deityId === 'shriradhakrishna' && list[1]) ? list[1].id : (list[0] && list[0].id) || 'sharnam';
+    state.profile = state.profile || { ...DEFAULT_STATE.profile };
+    state.profile.pujaDev = deityLabelForSankalp();
+    // If leaving Shriradhakrishna and currently on Shriradhakrishna-only tab, land on Jaap Mala
+    if (!isAnanyaDeity() && (state.activeSub === 'treasury' || state.activeSub === 'puja' || state.activeSub === 'offline')) {
+      state.activeSub = 'mala';
+    }
+    saveState();
+  }
+
+  // ============ DAINANDINI (12 GRAHAN + 16 TYAG + PRAYASHCHITTA + PROFILE) ============
+  function getDainDay(dk) {
+    if (!state.dainandini || typeof state.dainandini !== 'object') state.dainandini = {};
+    if (!state.dainandini[dk]) state.dainandini[dk] = { g: {}, t: {} };
+    if (!state.dainandini[dk].g) state.dainandini[dk].g = {};
+    if (!state.dainandini[dk].t) state.dainandini[dk].t = {};
+    return state.dainandini[dk];
+  }
+
+  function getDainandiniCounts(dk) {
+    const d = getDainDay(dk || state.dainDate || todayIso());
+    let yes = 0; let part = 0; let no = 0;
+    [...Object.values(d.g), ...Object.values(d.t)].forEach((v) => {
+      if (v === 'y') yes++;
+      else if (v === 'p') part++;
+      else if (v === 'n') no++;
+    });
+    return { yes, part, no };
+  }
+
+  function buildDainandiniHTML(safeTreasury, rLang) {
+    const dk = state.dainDate || todayIso();
+    state.dainDate = dk;
+    const d = getDainDay(dk);
+    const cnt = getDainandiniCounts(dk);
+    const sub = state.dainSub || 'grahan';
+    const grahan = Array.isArray(safeTreasury.GRAHAN_RULES) ? safeTreasury.GRAHAN_RULES : [];
+    const tyag = Array.isArray(safeTreasury.TYAG_RULES) ? safeTreasury.TYAG_RULES : [];
+    const p = state.profile || DEFAULT_STATE.profile;
+
+    let inner = '';
+    if (sub === 'grahan' || sub === 'tyag') {
+      const list = sub === 'grahan' ? grahan : tyag;
+      const tKey = sub === 'grahan' ? 'g' : 't';
+      inner = `<div class="ab-card" style="padding:0.25rem 0.5rem;">${list.map((r, i) => {
+        const v = d[tKey][i] || '';
+        const raw = typeof r === 'string' ? r : (r[rLang] || r.hi || r.en || '');
+        const parts = String(raw).split(' — ');
+        const formatted = parts.length > 1
+          ? `<span class="ab-rule-title">${esc(parts[0])}</span> — ${esc(parts.slice(1).join(' — '))}`
+          : `<span class="ab-rule-title">${esc(raw)}</span>`;
+        return `<div class="ab-rule-row">
+          <div class="ab-rule-text"><span class="ab-rule-num">(${i + 1})</span>${formatted}</div>
+          <div class="ab-mark-group">
+            <button type="button" class="ab-mark-btn ${v === 'y' ? 'sel-yes' : ''}" data-ab-dmark="${tKey}:${i}:y" aria-label="Palan">✓</button>
+            <button type="button" class="ab-mark-btn ${v === 'p' ? 'sel-part' : ''}" data-ab-dmark="${tKey}:${i}:p" aria-label="Partial">०</button>
+            <button type="button" class="ab-mark-btn ${v === 'n' ? 'sel-no' : ''}" data-ab-dmark="${tKey}:${i}:n" aria-label="Missed">×</button>
+          </div>
+        </div>`;
+      }).join('')}</div>`;
+    } else if (sub === 'prayashchit') {
+      const list = Array.isArray(state.prayashchit) ? state.prayashchit : [];
+      inner = `<div class="ab-card">
+        <div class="ab-katha-stuti" style="text-align:left;margin-top:0;font-size:0.88rem;">
+          <strong>॥ प्रायश्चित्त-विधान ॥</strong><br>
+          ${rLang === 'en'
+            ? 'For each lapse (×), observe a single-meal fast or chant 1,000 sacred Names or one mala of the Shodash Naam Mahamantra with sincere resolve.'
+            : 'प्रत्येक भूल (×) के लिये एक समय का उपवास अथवा षोडश नाम महामंत्र — "राधे कृष्ण राधे कृष्ण कृष्ण कृष्ण राधे राधे। राधे श्याम राधे श्याम श्याम श्याम राधे राधे॥" की एक माला अथवा १,००० नामजप प्रायश्चित्तस्वरूप करना चाहिये।'}
+        </div>
+        <div class="ab-toolbar-row">
+          <input type="text" id="abPrDesc" class="ab-field" style="flex:1;min-width:160px;" placeholder="भूल / त्रुटि का संक्षिप्त विवरण..."/>
+          <input type="text" id="abPrAct" class="ab-field" style="flex:1;min-width:160px;" placeholder="प्रायश्चित्त (१००० जप / उपवास)"/>
+          <button type="button" class="ab-subtab-btn active" id="abPrAddBtn">+ जोड़ें</button>
+        </div>
+        ${list.map((it, i) => `<div class="ab-rule-row">
+          <div class="ab-rule-text"><strong>${esc(it.date)}</strong>: ${esc(it.desc)} → <span style="color:var(--ab-gold2);">${esc(it.act)}</span></div>
+          <div style="display:flex;gap:5px;">
+            <button type="button" class="ab-mark-btn ${it.done ? 'sel-yes' : ''}" data-ab-prdone="${i}">${it.done ? '✓' : '०'}</button>
+            <button type="button" class="ab-mark-btn" data-ab-prdel="${i}">×</button>
+          </div>
+        </div>`).join('') || '<div style="text-align:center;color:var(--ab-muted);padding:0.9rem;font-size:0.86rem;">आज कोई प्रायश्चित्त प्रविष्टि नहीं।</div>'}
+      </div>`;
+    } else {
+      inner = `<div class="ab-card">
+        <div class="ab-sankalp-grid">
+          <input type="text" class="ab-field" data-ab-prof="name" placeholder="साधक का नाम" value="${esc(p.name || '')}"/>
+          <input type="text" class="ab-field" data-ab-prof="gotra" placeholder="गोत्र (संकल्प हेतु)" value="${esc(p.gotra || '')}"/>
+          <select class="ab-field" data-ab-prof="upapada">
+            ${Object.entries(UPAPADA_FORMS).map(([k, v]) => `<option value="${k}" ${(p.upapada || 'sharma') === k ? 'selected' : ''}>${v.label}</option>`).join('')}
+          </select>
+          <input type="text" class="ab-field" data-ab-prof="pujaDev" placeholder="आराध्य देवता" value="${esc(p.pujaDev || deityLabelForSankalp())}"/>
+          <input type="text" class="ab-field" data-ab-prof="mandal" placeholder="मण्डल / जनपद" value="${esc(p.mandal || '')}"/>
+          <input type="text" class="ab-field" data-ab-prof="address" placeholder="निवास भवन / नगर / ग्राम" value="${esc(p.address || '')}"/>
+        </div>
+        <small style="color:var(--ab-muted);">ये सभी विवरण स्वतः ही वैदिक संकल्प-मन्त्र में भर जाते हैं।</small>
+      </div>`;
+    }
+
+    return `
+      <div class="ab-card" style="padding:0.75rem 0.9rem;">
+        <div class="ab-toolbar-row" style="justify-content:space-between;margin-bottom:0;">
+          <div>
+            <strong style="color:var(--ab-gold2);font-size:1.05rem;">डिजिटल साधक-दैनन्दिनी</strong>
+            <div style="font-size:0.84rem;color:var(--ab-muted);margin-top:2px;">✓ ${cnt.yes}  |  ० ${cnt.part}  |  × ${cnt.no}</div>
+          </div>
+          <input type="date" id="abDainDate" class="ab-date-inp" value="${esc(dk)}"/>
+        </div>
+      </div>
+      <div class="ab-pill-bar scroll">
+        <button type="button" class="ab-subtab-btn ${sub === 'grahan' ? 'active' : ''}" data-ab-dsub="grahan">ग्रहण (${grahan.length} नियम)</button>
+        <button type="button" class="ab-subtab-btn ${sub === 'tyag' ? 'active' : ''}" data-ab-dsub="tyag">त्याग (${tyag.length} नियम)</button>
+        <button type="button" class="ab-subtab-btn ${sub === 'prayashchit' ? 'active' : ''}" data-ab-dsub="prayashchit">प्रायश्चित्त व समीक्षा</button>
+        <button type="button" class="ab-subtab-btn ${sub === 'profile' ? 'active' : ''}" data-ab-dsub="profile">साधक परिचय</button>
+      </div>
+      ${inner}`;
+  }
+
+  // ============ LIVE VEDIC CLOCK, BRIEF DAILY PANCHANG & VEDIC SANKALPA ============
+  function detectCurrentKala() {
+    const h = new Date().getHours();
+    if (h >= 4 && h < 12) return 'प्रातःकाले';
+    if (h >= 12 && h < 16) return 'मध्याह्नकाले';
+    return 'सायङ्काले';
+  }
+
+  function toDevaDigits(val) {
+    return String(val).replace(/\d/g, (d) => '०१२३४५६७८९'[d]);
+  }
+
+  function formatHMS(ms, tzHours) {
+    const d = new Date(ms + (tzHours || 5.5) * 3600000);
+    const hh = String(d.getUTCHours()).padStart(2, '0');
+    const mm = String(d.getUTCMinutes()).padStart(2, '0');
+    const ss = String(d.getUTCSeconds()).padStart(2, '0');
+    return `${hh}:${mm}:${ss}`;
+  }
+
+  function formatTime12(ms, tzHours) {
+    const d = new Date(ms + (tzHours || 5.5) * 3600000);
+    let h = d.getUTCHours();
+    const m = String(d.getUTCMinutes()).padStart(2, '0');
+    const ap = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    return `${String(h).padStart(2, '0')}:${m} ${ap}`;
+  }
+
+  function getSelectedCity() {
+    const C = (root.SP && root.SP.Data && root.SP.Data.CITIES) || [];
+    try {
+      const saved = root.localStorage.getItem('shri_panchang_city_id');
+      const found = C.find((c) => c.id === saved);
+      if (found) return found;
+    } catch (_) {}
+    return C[0] || { id: 'vrindavan', name: { hi: 'वृन्दावन', en: 'Vrindavan, India' }, lat: 27.4924, lon: 77.6737, tz: 5.5 };
+  }
+
+  function computePanchangSnapshot(isoDate) {
+    const parts = String(isoDate || todayIso()).split('-').map(Number);
+    const y = parts[0] || 2026;
+    const m1 = parts[1] || 12;
+    const d = parts[2] || 29;
+    const city = getSelectedCity();
+    const lat = Number(city.lat) || 27.4924;
+    const lon = Number(city.lon) || 77.6737;
+    const tz = Number(city.tz) || 5.5;
+    if (!(root.SP && root.SP.PanchangDeep)) return null;
+    const dp = root.SP.PanchangDeep.computeDeepPanchang(y, m1 - 1, d, lat, lon, tz);
+    let guruIdx = 4;
+    try {
+      if (root.SP.Jyotish && root.SP.Jyotish.computeKundali) {
+        const k = root.SP.Jyotish.computeKundali({ name: 'S', year: y, month1: m1, day: d, hour: 12, minute: 0, lat, lon, tzHours: tz });
+        const jp = k.planets && k.planets.find((p) => p.key === 'jupiter');
+        if (jp && typeof jp.rashiIdx === 'number') guruIdx = jp.rashiIdx;
+      }
+    } catch (_) {}
+    return { dp, city, lat, lon, tz, y, m1, d, guruIdx };
+  }
+
+  function buildSankalpText(isoDate) {
+    const p = state.profile || DEFAULT_STATE.profile;
+    const snap = computePanchangSnapshot(isoDate);
+    const N = (root.SP && root.SP.Data && root.SP.Data.NAMES) || {};
+    const rashiNames = (N.rashi && N.rashi.hi) || ['मेष', 'वृषभ', 'मिथुन', 'कर्क', 'सिंह', 'कन्या', 'तुला', 'वृश्चिक', 'धनु', 'मकर', 'कुम्भ', 'मीन'];
+    const masaLoc = N.masaLoc || [];
+    const rituLoc = N.rituLoc || [];
+    const ayanaLoc = N.ayanaLoc || [];
+    const varaSa = (N.vara && N.vara.sa) || ['रविवासरः', 'सोमवासरः', 'मङ्गलवासरः', 'बुधवासरः', 'गुरुवासरः', 'शुक्रवासरः', 'शनिवासरः'];
+    const pakshaHi = (N.paksha && N.paksha.hi) || ['शुक्ल', 'कृष्ण'];
+    const tithi15 = (N.tithi15 && N.tithi15.hi) || [];
+    const nakHi = (N.nakshatra && N.nakshatra.hi) || [];
+    const yogaHi = (N.yoga && N.yoga.hi) || [];
+    const karaHi = (N.karana && N.karana.hi) || [];
+    const samSa = (N.samvatsara && N.samvatsara.sa) || [];
+
+    const cal = (snap && snap.dp.base.cal) || { vikramSamvat: 2083, shakaSamvat: 1948, purnimantaIdx: 9, ayanaIdx: 0, rituIdx: 4, sunRashiIdx: 8, samvatsaraIdx: 39 };
+    const base = snap && snap.dp.base;
+    const tz = (snap && snap.tz) || 5.5;
+    const useSunrise = p.sankalpBasis === 'sunrise';
+    const tithiName = base ? (tithi15[base.tithi.number - 1] || (base.tithi.idx === 29 ? 'अमावस्या' : 'पूर्णिमा')) : 'सप्तमी';
+    const nakName = base ? (nakHi[base.nakshatra.idx] || '') : '';
+    const yogaName = base ? (yogaHi[base.yoga.idx] || '') : '';
+    const karaName = base ? (karaHi[base.karana.idx] || '') : '';
+    const pakshaName = base ? (pakshaHi[base.tithi.paksha] || '') : 'कृष्ण';
+    const masaName = masaLoc[cal.purnimantaIdx] || 'पौषमासे';
+    const rituName = rituLoc[cal.rituIdx] || 'हेमन्तर्तौ';
+    const ayanaName = ayanaLoc[cal.ayanaIdx] || 'उत्तरायणे';
+    const samName = samSa[cal.samvatsaraIdx] || (snap && snap.dp.epochs.brihaspatiSamvatsara && snap.dp.epochs.brihaspatiSamvatsara.hi) || 'सिद्धार्थी';
+    const varaName = base ? (varaSa[base.weekday] || 'मङ्गलवासरः').replace(/ः$/, 'े') : 'मङ्गलवासरे';
+    const chRashi = base ? rashiNames[base.moonRashiIdx] : 'सिंह';
+    const suRashi = rashiNames[cal.sunRashiIdx] || 'धनु';
+    const guRashi = rashiNames[(snap && snap.guruIdx) || 4] || 'सिंह';
+    const cityName = (snap && snap.city && snap.city.name && (snap.city.name.hi || snap.city.name.en)) || 'वृन्दावन';
+
+    const upa = UPAPADA_FORMS[p.upapada] || UPAPADA_FORMS.sharma;
+    const kala = (!p.sankalpKala || p.sankalpKala === 'auto') ? detectCurrentKala() : p.sankalpKala;
+    const gotraTxt = (p.gotra && p.gotra.trim()) || '[गोत्र]';
+    const nameTxt = (p.name && p.name.trim()) || '[नाम]';
+    const devTxt = (p.pujaDev && p.pujaDev.trim()) || deityLabelForSankalp();
+    const mandalTxt = (p.mandal && p.mandal.trim()) || cityName;
+    const nagarTxt = (p.address && p.address.trim()) || cityName;
+    const occTxt = (p.sankalpOccasion && p.sankalpOccasion.trim()) || 'ध्यानं पूजनं जपं च';
+
+    const fmtT = (ms) => (ms ? formatTime12(ms, tz) : '');
+    const tithiEnd = (base && base.tithi.endMs && !useSunrise) ? ` (${fmtT(base.tithi.endMs)} तक)` : '';
+    const nakEnd = (base && base.nakshatra.endMs && !useSunrise) ? ` (${fmtT(base.nakshatra.endMs)} तक)` : '';
+    const yogaEnd = (base && base.yoga.endMs && !useSunrise) ? ` (${fmtT(base.yoga.endMs)} तक)` : '';
+
+    const briefLines = [
+      `${cal.vikramSamvat} ${samName} विक्रम संवत्सरे`,
+      `${cal.shakaSamvat} ${samName} शक संवत्सरे`,
+      `${ayanaName}`,
+      `${rituName}`,
+      `${masaName} पूर्णिमान्त`,
+      `${pakshaName}पक्षे`,
+      `${tithiName}${tithiEnd} तिथौ`,
+      `${varaName}`,
+      `${nakName}${nakEnd} नक्षत्रे`,
+      `${yogaName}${yogaEnd} योगे`,
+      `${karaName} करणे`,
+      `${chRashi}राशिस्थिते चन्द्रे`,
+      `${suRashi}राशिस्थिते श्रीसूर्ये`,
+      `${guRashi}राशिस्थिते देवगुरौ बृहस्पतौ`
+    ];
+
+    const desha = `ॐ विष्णुर्विष्णुर्विष्णुः। श्रीमद्भगवतो महापुरुषस्य विष्णोराज्ञया प्रवर्तमानस्य अद्यैतस्य ब्रह्मणोऽह्नि द्वितीये परार्धे श्रीश्वेतवाराहकल्पे वैवस्वतमन्वन्तरे अष्टाविंशतितमे युगे कलियुगे कलिप्रथमचरणे भूर्लोके जम्बूद्वीपे भारतवर्षे भरतखण्डे आर्यावर्तान्तर्गतब्रह्मावर्तस्यैकदेशे भारतक्षेत्रे ${mandalTxt}-मण्डलान्तर्गते ${nagarTxt}-नगरे/ग्रामे श्री${devTxt}सन्निधौ,`;
+    const kalaLine = `देवब्राह्मणानां सन्निधौ श्रीमन्नृपतिवीरविक्रमादित्यसमयतः ${cal.vikramSamvat} संख्यापरिमिते वैक्रमाब्दे प्रवर्तमानसंवत्सरे प्रभवादिषष्टिसंवत्सराणां मध्ये ${samName}-नामसंवत्सरे ${ayanaName} ${rituName} ${masaName} ${pakshaName}पक्षे ${tithiName}तिथौ ${varaName} ${nakName}नक्षत्रे ${yogaName}योगे ${karaName}करणे ${chRashi}राशिस्थिते चन्द्रे ${suRashi}राशिस्थिते श्रीसूर्ये ${guRashi}राशिस्थिते देवगुरौ बृहस्पतौ शेषेषु ग्रहेषु यथायथा राशिस्थानस्थितेषु सत्सु एवं ग्रहगुणविशेषणविशिष्टायां शुभपुण्यतिथौ ${kala},`;
+    const endNish = `${gotraTxt}-गोत्रोत्पन्नः ${nameTxt} ${upa.prathama} अहं ममोपात्तदुरितक्षयद्वारा परमपरात्परपरिपूर्णतम-${devTxt}-परमेश्वरप्रीत्यर्थं ${occTxt} करिष्ये।`;
+    const endSak = `${gotraTxt}-गोत्रोत्पन्नस्य ${nameTxt} ${upa.shashthi} सपरिवारस्य ममात्मनः श्रुतिस्मृतिपुराणोक्तफलप्राप्त्यर्थं सकुटुम्बस्य सपरिवारस्य क्षेमस्थैर्यायुरारोग्यैश्वर्याभिवृद्ध्यर्थम् आधिभौतिकाधिदैविकाध्यात्मिकत्रिविधतापशमनार्थं धर्मार्थकाममोक्षफलप्राप्त्यर्थं नित्यकल्याणलाभाय भगवत्प्रीत्यर्थं अहं ${devTxt}-परमेश्वरस्य ${occTxt} करिष्ये।`;
+    const endLine = (p.sankalpType === 'sakama') ? endSak : endNish;
+
+    return { snap, briefLines, desha, kalaLine, endLine, cityName };
+  }
+
+  function updateVedicClockDOM(container) {
+    const scope = container || root.document;
+    if (!scope || !scope.querySelector) return;
+    const vEl = scope.querySelector('#abVedicTimeDisp');
+    const gEl = scope.querySelector('#abGregTimeDisp');
+    if (!vEl && !gEl) return;
+    const now = Date.now();
+    const snap = computePanchangSnapshot(todayIso());
+    if (snap && root.SP && root.SP.PanchangDeep) {
+      const vt = root.SP.PanchangDeep.computeVedicTime(now, snap.dp.sunTimes.sunriseMs, snap.dp.sunTimes.nextSunriseMs);
+      if (vEl) vEl.textContent = `${String(vt.ghati).padStart(2, '0')}:${String(vt.pala).padStart(2, '0')}:${String(vt.vipala).padStart(2, '0')}`;
+      if (gEl) gEl.textContent = formatHMS(now, snap.tz);
+      const srEl = scope.querySelector('#abGregSrVal');
+      const ssEl = scope.querySelector('#abGregSsVal');
+      if (srEl) srEl.textContent = formatHMS(snap.dp.sunTimes.sunriseMs, snap.tz);
+      if (ssEl) ssEl.textContent = formatHMS(snap.dp.sunTimes.sunsetMs, snap.tz);
+    } else if (gEl) {
+      const d = new Date(now);
+      gEl.textContent = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`;
+    }
+  }
+
+  function buildDailyPanchangAndSankalpHTML() {
+    const dt = state.sankalpDate || todayIso();
+    state.sankalpDate = dt;
+    const p = state.profile || DEFAULT_STATE.profile;
+    const data = buildSankalpText(dt);
+    const snap = data.snap;
+    const sr12 = snap ? formatTime12(snap.dp.sunTimes.sunriseMs, snap.tz) : '--:--';
+    const ss12 = snap ? formatTime12(snap.dp.sunTimes.sunsetMs, snap.tz) : '--:--';
+    const srSec = snap ? formatHMS(snap.dp.sunTimes.sunriseMs, snap.tz) : '--:--:--';
+    const ssSec = snap ? formatHMS(snap.dp.sunTimes.sunsetMs, snap.tz) : '--:--:--';
+    const sType = p.sankalpType === 'sakama' ? 'sakama' : 'nishkama';
+    const sBasis = p.sankalpBasis === 'sunrise' ? 'sunrise' : 'current';
+    const kalaVal = p.sankalpKala || 'auto';
+    const occTxt = p.sankalpOccasion || 'ध्यानं पूजनं जपं च';
+    const dispDate = formatLocalizedParanaDate(new Date(`${dt}T12:00:00`), state.readerLang || 'hi');
+    const lunarLine = snap && snap.dp.base ? `${data.briefLines[4].replace(' पूर्णिमान्त', '')}, ${data.briefLines[5]} ${data.briefLines[6].replace(/ \(.*\)/, '')}, ${data.briefLines[0]}` : '';
+
+    return `
+      <div class="ab-clock-card">
+        <div class="ab-clock-hdr">वैदिक समय</div>
+        <div class="ab-clock-body">
+          <div class="ab-clock-big" id="abVedicTimeDisp">--:--:--</div>
+          <div class="ab-clock-unit">घटि : पल : विपल</div>
+          <div class="ab-clock-sun">
+            <span>सूर्योदय ००:००:००</span>
+            <span>सूर्यास्त ३०:००:००</span>
+          </div>
+          <div class="ab-clock-meta">${esc(lunarLine)}</div>
+        </div>
+        <div class="ab-clock-hdr mid">ग्रेगोरियन समय</div>
+        <div class="ab-clock-body">
+          <div class="ab-clock-big greg" id="abGregTimeDisp">--:--:--</div>
+          <div class="ab-clock-unit">घण्टा : मिनट : सेकण्ड</div>
+          <div class="ab-clock-sun">
+            <span>सूर्योदय <strong id="abGregSrVal">${srSec}</strong></span>
+            <span>सूर्यास्त <strong id="abGregSsVal">${ssSec}</strong></span>
+          </div>
+          <div class="ab-clock-meta">${esc(dispDate)} • ${esc(data.cityName)}</div>
+          <div class="ab-clock-unit" style="margin-top:4px;">घटी, पल और विपल समय की वैदिक इकाइयाँ हैं जो कि घण्टे, मिनट और सेकण्ड के समान हैं।</div>
+        </div>
+      </div>
+
+      <div class="ab-card">
+        <div class="ab-toolbar-row" style="justify-content:space-between;">
+          <strong style="color:var(--ab-gold2);font-size:1.02rem;">॥ संक्षिप्त दैनिक पंचांग (${esc(dispDate)}) ॥</strong>
+          <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
+            <button type="button" class="ab-subtab-btn" id="abSkPrevBtn">◀</button>
+            <input type="date" id="abSkDateInp" class="ab-date-inp" value="${esc(dt)}"/>
+            <button type="button" class="ab-subtab-btn" id="abSkNextBtn">▶</button>
+            <button type="button" class="ab-subtab-btn" id="abSkTodayBtn">आज</button>
+          </div>
+        </div>
+        <div class="ab-katha-stuti" style="margin:0.4rem 0 0.7rem;padding:7px 12px;font-size:0.86rem;">
+          सूर्योदय: ${sr12} &nbsp;•&nbsp; सूर्यास्त: ${ss12} &nbsp;(${esc(data.cityName)})
+        </div>
+        <div class="ab-katha-stuti" style="text-align:center;line-height:1.88;">${esc(data.briefLines.join('\n'))}</div>
+      </div>
+
+      <div class="ab-card">
+        <div class="ab-toolbar-row" style="justify-content:space-between;">
+          <strong style="color:var(--ab-gold2);font-size:1.02rem;">॥ वैदिक संकल्प-मन्त्र ॥</strong>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button type="button" class="ab-subtab-btn ${sType === 'nishkama' ? 'active' : ''}" data-ab-sk="sankalpType:nishkama">(क) निष्काम संकल्प</button>
+            <button type="button" class="ab-subtab-btn ${sType === 'sakama' ? 'active' : ''}" data-ab-sk="sankalpType:sakama">(ख) सकाम संकल्प</button>
+          </div>
+        </div>
+        <div class="ab-pill-bar">
+          <button type="button" class="ab-subtab-btn ${sBasis === 'current' ? 'active' : ''}" data-ab-sk="sankalpBasis:current">वर्तमान काल (तात्कालिक)</button>
+          <button type="button" class="ab-subtab-btn ${sBasis === 'sunrise' ? 'active' : ''}" data-ab-sk="sankalpBasis:sunrise">सूर्योदयव्यापिनी</button>
+          <button type="button" class="ab-subtab-btn" id="abCopySankalpBtn">कॉपी करें</button>
+        </div>
+        <div class="ab-sankalp-grid">
+          <input type="text" class="ab-field" data-ab-prof="name" placeholder="साधक का नाम" value="${esc(p.name || '')}"/>
+          <input type="text" class="ab-field" data-ab-prof="gotra" placeholder="गोत्र" value="${esc(p.gotra || '')}"/>
+          <select class="ab-field" data-ab-prof="upapada">
+            ${Object.entries(UPAPADA_FORMS).map(([k, v]) => `<option value="${k}" ${(p.upapada || 'sharma') === k ? 'selected' : ''}>${v.label}</option>`).join('')}
+          </select>
+          <select class="ab-field" data-ab-prof="sankalpKala">
+            <option value="auto" ${kalaVal === 'auto' ? 'selected' : ''}>स्वतः काल (${detectCurrentKala()})</option>
+            <option value="प्रातःकाले" ${kalaVal === 'प्रातःकाले' ? 'selected' : ''}>प्रातःकाले</option>
+            <option value="मध्याह्नकाले" ${kalaVal === 'मध्याह्नकाले' ? 'selected' : ''}>मध्याह्नकाले</option>
+            <option value="सायङ्काले" ${kalaVal === 'सायङ्काले' ? 'selected' : ''}>सायङ्काले</option>
+          </select>
+          <input type="text" class="ab-field" data-ab-prof="pujaDev" placeholder="आराध्य देवता" value="${esc(p.pujaDev || deityLabelForSankalp())}"/>
+          <input type="text" class="ab-field" data-ab-prof="sankalpOccasion" placeholder="अवसर (व्रत/पूजन/जप)" value="${esc(occTxt)}"/>
+          <input type="text" class="ab-field" data-ab-prof="mandal" placeholder="मण्डल / जनपद" value="${esc(p.mandal || '')}"/>
+          <input type="text" class="ab-field" data-ab-prof="address" placeholder="नगर / ग्राम / भवन" value="${esc(p.address || '')}"/>
+        </div>
+        <div class="ab-pill-bar">
+          ${[
+            ['ध्यानं पूजनं जपं च', 'ध्यान-पूजन-जप'],
+            ['एकादशीव्रतम्', 'एकादशी व्रत'],
+            ['नित्यपूजनम्', 'नित्य पूजन'],
+            ['नामजपम्', 'नाम जप'],
+            ['एकादशीपारणम्', 'पारण']
+          ].map(([val, lbl]) => `<button type="button" class="ab-subtab-btn ${occTxt === val ? 'active' : ''}" data-ab-skocc="${esc(val)}">${lbl}</button>`).join('')}
+        </div>
+        <div class="ab-katha-stuti" id="abSankalpOutput" style="text-align:justify;line-height:1.95;font-size:0.95rem;">${esc(data.desha)}\n\n${esc(data.kalaLine)}\n\n${esc(data.endLine)}</div>
+      </div>`;
+  }
+
+  function buildEkadashiLogHTML(ekList, rLang) {
+    const logs = state.ekVratLog || {};
+    return `<div class="ab-card" style="padding:0.4rem 0.6rem;">
+      ${ekList.map(([id, v]) => {
+        const info = (v && (v[rLang] || v.hi || v.en)) || {};
+        const rec = logs[id] || {};
+        return `<div class="ab-rule-row" style="flex-wrap:wrap;">
+          <div class="ab-rule-text">
+            <div class="ab-ek-name" style="font-size:0.95rem;">${esc(info.name || id)}</div>
+            <div class="ab-ek-meta">${esc(info.paksha || '')}${rec.date ? ` • ${esc(rec.date)}` : ''}</div>
+          </div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">
+            ${EKADASHI_LEVELS.map((l) => `<button type="button" class="ab-subtab-btn ${rec.level === l.id ? 'active' : ''}" style="padding:4px 8px;font-size:0.74rem;" data-ab-ekrec="${esc(id)}:${l.id}">${esc(l[rLang] || l.hi)}</button>`).join('')}
+            <button type="button" class="ab-mark-btn ${rec.paranaDone ? 'sel-yes' : ''}" data-ab-ekparana="${esc(id)}" title="पारण पूर्ण">✓</button>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`;
+  }
+
+  function buildMahatmyaVidhiHTML() {
+    return `<div class="ab-card">
+      <div class="ab-kavya-sec-hdr" style="margin-top:0;">॥ शुद्ध वैष्णव एकादशी एवं पारण विधि ॥</div>
+      <div class="ab-katha-stuti" style="text-align:left;">१. दशमी को सायंकाल सात्विक अल्प भोजन एवं ब्रह्मचर्य का पालन करें।
+२. एकादशी को अरुणोदय-विद्धा रहित शुद्ध वैष्णव व्रत का संकल्प लें।
+३. दिनभर अन्न का त्याग कर यथाशक्ति निर्जला, जलाहार या फलाहार रखें और अधिकाधिक नामजप करें।
+४. रात्रि में भगवद्-भजन, स्तोत्र-पाठ एवं जागरण करें।
+५. द्वादशी को हरिवासर (प्रथम चरण) एवं मध्याह्न छोड़कर शुद्ध पारण समय में तुलसीदल व चरणामृत से व्रत खोलें।</div>
+    </div>`;
+  }
+
+  function exportEkadashiICS(safeTreasury) {
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Shriradhakrishnasharnam Informatics//Shriradhakrishna Panchangam//EN'];
+    const entries = Object.entries(safeTreasury.EKADASHI_KATHAS || {});
+    entries.forEach(([id, v]) => {
+      const info = (v && (v.en || v.hi)) || {};
+      lines.push('BEGIN:VEVENT', `UID:${id}@shriradhakrishnasharnam-informatics`, `SUMMARY:${info.name || id}`, `DESCRIPTION:${info.paksha || ''}`, 'END:VEVENT');
+    });
+    lines.push('END:VCALENDAR');
+    try {
+      const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+      const a = root.document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'shriradhakrishna-ekadashi.ics';
+      a.click();
+    } catch (_) {}
   }
 
   // ============ 7 JAAP STAGE SVG RENDERERS ============
@@ -837,13 +1359,15 @@
     if (opts && opts.sub) state.activeSub = opts.sub;
     const embedded = Boolean(opts && opts.embedded);
     const rLang = state.readerLang || 'hi';
-    const needsTreasury = ['mala', 'ekadashi', 'treasury', 'puja', 'lekhan'].includes(state.activeSub);
+    stopVaidicClock();
+    const ananya = isAnanyaDeity();
+    const needsTreasury = ['mala', 'ekadashi', 'dainandini', 'treasury', 'puja', 'lekhan'].includes(state.activeSub);
     const treasury = (treasuryCache && treasuryCache.STOTRAS && Object.keys(treasuryCache.STOTRAS).length >= 50)
       ? treasuryCache
       : ((root.SP && root.SP.BhaktiTreasury) || null);
 
     if (needsTreasury && !treasury) {
-      container.innerHTML = `<div class="ab-shell"><div class="ab-card" style="text-align:center;padding:1.6rem;"><p style="margin:0;color:var(--ab-muted);">स्तोत्र, एकादशी कथाएँ एवं मानस पूजा लोड हो रही हैं…</p></div></div>`;
+      container.innerHTML = `<div class="ab-shell"><div class="ab-card" style="text-align:center;padding:1.6rem;"><p style="margin:0;color:var(--ab-muted);">स्तोत्र, एकादशी कथाएँ, दैनन्दिनी एवं मानस पूजा लोड हो रही हैं…</p></div></div>`;
       ensureTreasuryLoaded().then(() => {
         if (container.isConnected !== false) renderUI(container, opts);
       });
@@ -857,28 +1381,41 @@
     const beads = state.todayCount % 108;
 
     const navTabs = [
-      ['mala',     'जाप माला'],
-      ['treasury', 'काव्य व स्तोत्र (55)'],
-      ['ekadashi', 'एकादशी (26 कथा)'],
-      ['puja',     'मानस पूजा (12)'],
-      ['lekhan',   'नाम लेखन'],
-      ['naad',     'ध्यान व नाद'],
-      ['offline',  'ऑफ़लाइन डाउनलोड']
+      ['mala',       'जाप माला'],
+      ['dainandini', 'दैनन्दिनी'],
+      ['sankalp',    'वैदिक समय व संकल्प'],
+      ['ekadashi',   'एकादशी (26)'],
+      ...(ananya ? [
+        ['treasury', 'काव्य व स्तोत्र (55)'],
+        ['puja',     'मानस पूजा (12)']
+      ] : []),
+      ['lekhan',     'नाम लेखन'],
+      ['naad',       'ध्यान व नाद'],
+      ...(ananya ? [['offline', 'ऑफ़लाइन डाउनलोड']] : [])
     ];
+
+    const deityGateBanner = (!ananya && !embedded)
+      ? `<div class="ab-deity-gate-note"><span>वर्तमान इष्टदेव: <strong>${esc((DEITIES.find((d) => d.id === state.deityId) || DEITIES[0]).hi)}</strong> — श्रीराधाकृष्ण स्तोत्र-संग्रह व मानस पूजा केवल अनन्य भक्ति चयन पर उपलब्ध हैं।</span><button type="button" class="ab-subtab-btn active" data-ab-deity="shriradhakrishna">श्रीराधाकृष्ण (अनन्य भक्ति)</button></div>`
+      : '';
 
     let body = '';
 
-    // 1. JAAP MALA (EXACT 3 MANTRAS + DARSHAN BANNER + 7 STYLES + STATS BAR)
+    // 1. JAAP MALA (ISHTA DEVATA BAR + 3 DEITY-SYNCED MANTRAS + DARSHAN BANNER + 7 STYLES + STATS BAR)
     if (state.activeSub === 'mala') {
       const styleObj = JAAP_STYLES.find((x) => x.id === state.jaapStyle) || JAAP_STYLES[1];
       const goalPct = Math.min(100, Math.round((state.todayCount / Math.max(1, state.dailyGoal || 1296)) * 100));
       body = `
+        <div class="ab-pill-bar scroll" style="margin-bottom:0.45rem;" aria-label="Choose Ishta Devata">
+          ${DEITIES.map((d) => `<button type="button" class="ab-subtab-btn ${state.deityId === d.id ? 'active' : ''}" data-ab-deity="${d.id}">${icon(d.iconKey, 13)} ${esc(d.id === 'shriradhakrishna' ? 'श्रीराधाकृष्ण (अनन्य)' : d.hi.split('/')[0].trim())}</button>`).join('')}
+        </div>
+        ${state.deityId === 'custom' ? `<input id="abCustomNaam" class="ab-search-input" style="width:100%;margin-bottom:0.5rem;" value="${esc(state.customNaam)}" placeholder="कस्टम मंत्र या इष्ट नाम लिखें"/>` : ''}
+
         <div class="ab-mantra-pills">
           ${mantras.map((m) => {
             const lbl = m.id === 'mahamantra'
               ? (rLang === 'en' ? 'Radhe Krishna Mahamantra' : (rLang === 'sa' ? 'राधेकृष्णमहामन्त्रः' : 'राधे कृष्ण महामंत्र'))
               : (m[rLang] || m.hi || m.en);
-            return `<button type="button" class="ab-mantra-pill ${state.mantraId === m.id && state.deityId !== 'custom' ? 'active' : ''}" data-ab-mantra="${esc(m.id)}">${esc(lbl)}</button>`;
+            return `<button type="button" class="ab-mantra-pill ${(activeMantra.obj && activeMantra.obj.id === m.id) ? 'active' : ''}" data-ab-mantra="${esc(m.id)}">${esc(lbl)}</button>`;
           }).join('')}
         </div>
 
@@ -888,14 +1425,13 @@
               <span class="ab-darshan-corner tl">✦</span><span class="ab-darshan-corner tr">✦</span>
               <span class="ab-darshan-corner bl">✦</span><span class="ab-darshan-corner br">✦</span>
               <div class="ab-darshan-orn">॥ श्रीहरिः ॥</div>
-              <div class="ab-darshan-sacred">${esc(activeMantra.text.length > 36 ? 'श्रीराधाकृष्णः शरणम्' : activeMantra.text)}</div>
+              <div class="ab-darshan-sacred">${esc(activeMantra.text.length > 36 ? deityLabelForSankalp() : activeMantra.text)}</div>
               <div style="color:var(--ab-gold);display:inline-flex;">${icon('vrat', 18)}</div>
             </div>
             <img id="abDarshanImg" class="ab-darshan-img" alt="Divya Darshan" style="display:none;"/>
             <div class="ab-darshan-actions">
               <label class="ab-darshan-btn" style="cursor:pointer;">${icon('edit', 13)} छवि जोड़ें<input type="file" id="abDarshanUpload" accept="image/*" hidden/></label>
               <button type="button" class="ab-darshan-btn" id="abResetDarshanBtn" style="display:none;">✕ मूल नाम</button>
-              <button type="button" class="ab-darshan-btn" id="abToggleDeityBtn">${icon('star', 13)} इष्टदेव</button>
             </div>
           </div>
           <div class="ab-darshan-mantra-bar">
@@ -903,11 +1439,6 @@
             ${activeMantra.sub ? `<div class="ab-darshan-mantra-sub">${esc(activeMantra.sub)}</div>` : ''}
           </div>
         </div>
-
-        ${state.showDeityPicker ? `<div class="ab-card" style="padding:0.65rem;">
-          <div class="ab-deity-grid">${DEITIES.map((d) => `<button type="button" class="ab-subtab-btn ${state.deityId === d.id ? 'active' : ''}" data-ab-deity="${d.id}">${icon(d.iconKey, 14)} ${esc(d.hi)}</button>`).join('')}</div>
-          ${state.deityId === 'custom' ? `<input id="abCustomNaam" class="ab-search-input" style="width:100%;margin-top:0.5rem;" value="${esc(state.customNaam)}" placeholder="कस्टम मंत्र या नाम लिखें"/>` : ''}
-        </div>` : ''}
 
         <div class="ab-pill-bar scroll">
           ${JAAP_STYLES.map((s) => `<button type="button" class="ab-subtab-btn ${state.jaapStyle === s.id ? 'active' : ''}" data-ab-style="${s.id}">${esc(s[rLang] || s.hi)}</button>`).join('')}
@@ -1036,39 +1567,61 @@
         <div class="ab-stotra-body" id="abStotraReaderBody" style="font-size:${state.treasuryFontPx}px;">${readerHTML}</div>`;
     }
 
-    // 3. EKADASHI (2-COL CARDS + KATHA MODAL + GRAHAN & TYAG RULES)
+    // 2B. DAINANDINI (12 GRAHAN + 16 TYAG + PRAYASHCHITTA + PROFILE)
+    else if (state.activeSub === 'dainandini') {
+      body = buildDainandiniHTML(safeTreasury, rLang);
+    }
+
+    // 2C. LIVE VEDIC CLOCK + BRIEF DAILY PANCHANG + VEDIC SANKALPA
+    else if (state.activeSub === 'sankalp') {
+      body = buildDailyPanchangAndSankalpHTML();
+    }
+
+    // 3. EKADASHI (ALL 26 / TODAY PANCHANG & SANKALP / VRAT & PARANA LOG / MAHATMYA VIDHI + .ICS)
     else if (state.activeSub === 'ekadashi') {
       const ekList = Object.entries(safeTreasury.EKADASHI_KATHAS || {});
-      const ekLog = (() => { try { return JSON.parse(root.localStorage.getItem(LS_EK_LOG) || '{}'); } catch (_) { return {}; } })();
-      const grahanRules = Array.isArray(safeTreasury.GRAHAN_RULES) ? safeTreasury.GRAHAN_RULES : [];
-      const tyagRules = Array.isArray(safeTreasury.TYAG_RULES) ? safeTreasury.TYAG_RULES : [];
-
-      body = `
-        <div class="ab-card">
-          <div class="ab-toolbar-row" style="justify-content:space-between;margin-bottom:0.45rem;">
-            <strong style="color:var(--ab-gold2);">पद्म पुराण — २६ एकादशी महात्म्य एवं सम्पूर्ण कथाएँ (${ekList.length})</strong>
-            <div style="display:flex;gap:0.35rem;">
-              ${[['hi', 'हिन्दी'], ['en', 'English'], ['sa', 'संस्कृतम्']].map(([lc, ll]) => `<button type="button" class="ab-subtab-btn ${rLang === lc ? 'active' : ''}" data-ab-rlang="${lc}">${ll}</button>`).join('')}
-            </div>
-          </div>
-          <div class="ab-pill-bar" style="margin-bottom:0;">
-            ${EKADASHI_LEVELS.map((l) => `<button type="button" class="ab-subtab-btn ${ekLog.lastLevel === l.id ? 'active' : ''}" data-ab-eklvl="${l.id}">${esc(l[rLang] || l.hi)}</button>`).join('')}
-          </div>
-        </div>
-        <div class="ab-ek-grid">
+      const ef = state.ekFilter || 'all';
+      let ekBody = '';
+      if (ef === 'today') {
+        ekBody = buildDailyPanchangAndSankalpHTML();
+      } else if (ef === 'log') {
+        ekBody = buildEkadashiLogHTML(ekList, rLang);
+      } else if (ef === 'vidhi') {
+        ekBody = buildMahatmyaVidhiHTML();
+      } else {
+        const logs = state.ekVratLog || {};
+        ekBody = `<div class="ab-ek-grid">
           ${ekList.map(([id, v]) => {
             const info = (v && (v[rLang] || v.hi || v.en)) || {};
+            const rec = logs[id];
             return `<div class="ab-ek-card">
               <div>
-                <div class="ab-ek-meta">✦ ${esc(info.paksha || '')}</div>
+                <div class="ab-ek-meta">✦ ${esc(info.paksha || '')}${rec && rec.paranaDone ? ' • ✓ पूर्ण' : ''}</div>
                 <div class="ab-ek-name">${esc(info.name || id)}</div>
               </div>
               <button type="button" class="ab-ek-katha-btn" data-ab-open-katha="${esc(id)}">${icon('bhakti', 13)} कथा पढ़ें</button>
             </div>`;
           }).join('')}
+        </div>`;
+      }
+
+      body = `
+        <div class="ab-card" style="padding:0.7rem 0.85rem;">
+          <div class="ab-toolbar-row" style="justify-content:space-between;margin-bottom:0.4rem;">
+            <strong style="color:var(--ab-gold2);">वैष्णव एकादशी एवं उत्सव पंचांग (${ekList.length} कथाएँ)</strong>
+            <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+              ${[['hi', 'हिन्दी'], ['en', 'English'], ['sa', 'संस्कृतम्']].map(([lc, ll]) => `<button type="button" class="ab-subtab-btn ${rLang === lc ? 'active' : ''}" data-ab-rlang="${lc}">${ll}</button>`).join('')}
+              <button type="button" class="ab-subtab-btn active" id="abExportIcsBtn">.ICS</button>
+            </div>
+          </div>
+          <div class="ab-pill-bar scroll" style="margin-bottom:0;">
+            <button type="button" class="ab-subtab-btn ${ef === 'all' ? 'active' : ''}" data-ab-ekf="all">सभी (${ekList.length} एकादशी)</button>
+            <button type="button" class="ab-subtab-btn ${ef === 'today' ? 'active' : ''}" data-ab-ekf="today">आज का पंचांग एवं संकल्प</button>
+            <button type="button" class="ab-subtab-btn ${ef === 'log' ? 'active' : ''}" data-ab-ekf="log">व्रत एवं पारण लॉग</button>
+            <button type="button" class="ab-subtab-btn ${ef === 'vidhi' ? 'active' : ''}" data-ab-ekf="vidhi">माहात्म्य विधि</button>
+          </div>
         </div>
-        ${grahanRules.length ? `<details class="ab-card" style="margin-top:0.75rem;"><summary style="cursor:pointer;font-weight:700;color:var(--ab-gold2);">ग्रहण नियम एवं सूतक विचार (${grahanRules.length})</summary><div style="margin-top:0.5rem;">${grahanRules.map((r) => `<div class="ab-rule-row">${esc(typeof r === 'string' ? r : (r[rLang] || r.hi || r.text || JSON.stringify(r)))}</div>`).join('')}</div></details>` : ''}
-        ${tyagRules.length ? `<details class="ab-card"><summary style="cursor:pointer;font-weight:700;color:var(--ab-gold2);">व्रत एवं साधना त्याज्य नियम (${tyagRules.length})</summary><div style="margin-top:0.5rem;">${tyagRules.map((r) => `<div class="ab-rule-row">${esc(typeof r === 'string' ? r : (r[rLang] || r.hi || r.text || JSON.stringify(r)))}</div>`).join('')}</div></details>` : ''}`;
+        ${ekBody}`;
     }
 
     // 4. MANAS PUJA (12 UPACHARAS + DIYA ALTAR + 6 FRUITS)
@@ -1183,9 +1736,19 @@
 
     const navHtml = embedded ? '' : `<div class="ab-pill-bar scroll">${navTabs.map(([k, l]) => `<button type="button" class="ab-subtab-btn ${state.activeSub === k ? 'active' : ''}" data-ab-sub="${k}">${l}</button>`).join('')}</div>`;
     const modalHtml = activeKathaModalId ? buildKathaModalHTML(safeTreasury, activeKathaModalId, rLang) : '';
-    container.innerHTML = `<div class="ab-shell">${navHtml}${body}</div>${modalHtml}`;
+    container.innerHTML = `<div class="ab-shell">${navHtml}${deityGateBanner}${body}</div>${modalHtml}`;
 
     bindUI(container, opts, safeTreasury, activeMantra);
+    if (container.querySelector('#abVedicTimeDisp')) {
+      updateVedicClockDOM(container);
+      vaidicClockTimer = setInterval(() => {
+        if (!container.isConnected || !container.querySelector('#abVedicTimeDisp')) {
+          stopVaidicClock();
+          return;
+        }
+        updateVedicClockDOM(container);
+      }, 400);
+    }
     if (state.activeSub === 'mala') {
       hydrateDarshanImg(container);
       if (state.jaapStyle === 'chakra' || state.jaapStyle === 'dual') {
@@ -1317,7 +1880,7 @@
       saveState(); rerender();
     }));
     container.querySelectorAll('[data-ab-style]').forEach((el) => el.addEventListener('click', () => { state.jaapStyle = el.dataset.abStyle; saveState(); rerender(); }));
-    container.querySelectorAll('[data-ab-deity]').forEach((el) => el.addEventListener('click', () => { state.deityId = el.dataset.abDeity; saveState(); rerender(); }));
+    container.querySelectorAll('[data-ab-deity]').forEach((el) => el.addEventListener('click', () => { setActiveDeity(el.dataset.abDeity); rerender(); }));
     container.querySelectorAll('[data-ab-dir]').forEach((el) => el.addEventListener('click', () => { setChakraDir(el.dataset.abDir); rerender(); }));
     container.querySelectorAll('[data-ab-ripple]').forEach((el) => el.addEventListener('click', () => { applyRippleScale(el.dataset.abRipple); rerender(); }));
     container.querySelectorAll('[data-ab-cat]').forEach((el) => el.addEventListener('click', () => { state.treasuryCat = el.dataset.abCat; if (state.treasuryCat === 'stotra' && state.treasurySubcat === 'all') state.treasurySubcat = 'ashtakam'; rerender(); }));
@@ -1325,10 +1888,96 @@
     container.querySelectorAll('[data-ab-stotra-pill]').forEach((el) => el.addEventListener('click', () => { state.treasuryId = el.dataset.abStotraPill; saveState(); rerender(); }));
     container.querySelectorAll('[data-ab-rlang]').forEach((el) => el.addEventListener('click', () => { state.readerLang = el.dataset.abRlang; saveState(); rerender(); }));
     container.querySelectorAll('[data-ab-lmode]').forEach((el) => el.addEventListener('click', () => { state.lekhanMode = el.dataset.abLmode; rerender(); }));
-    container.querySelectorAll('[data-ab-eklvl]').forEach((el) => el.addEventListener('click', () => {
-      try { root.localStorage.setItem(LS_EK_LOG, JSON.stringify({ lastLevel: el.dataset.abEklvl, updatedAt: todayIso() })); } catch (_) {}
-      rerender();
+
+    // Dainandini (12 Grahan + 16 Tyag + Prayashchitta + Profile)
+    const dDate = container.querySelector('#abDainDate');
+    if (dDate) dDate.addEventListener('change', () => { state.dainDate = dDate.value || todayIso(); saveState(); rerender(); });
+    container.querySelectorAll('[data-ab-dsub]').forEach((el) => el.addEventListener('click', () => { state.dainSub = el.dataset.abDsub; saveState(); rerender(); }));
+    container.querySelectorAll('[data-ab-dmark]').forEach((el) => el.addEventListener('click', () => {
+      const [tKey, idx, val] = el.dataset.abDmark.split(':');
+      const d = getDainDay(state.dainDate || todayIso());
+      d[tKey][idx] = (d[tKey][idx] === val) ? '' : val;
+      saveState(); rerender();
     }));
+    const prAdd = container.querySelector('#abPrAddBtn');
+    if (prAdd) prAdd.addEventListener('click', () => {
+      const desc = (container.querySelector('#abPrDesc') || {}).value || '';
+      const act = (container.querySelector('#abPrAct') || {}).value || '१००० नामजप';
+      if (!desc.trim()) return;
+      state.prayashchit = state.prayashchit || [];
+      state.prayashchit.unshift({ date: state.dainDate || todayIso(), desc: desc.trim(), act: act.trim(), done: false });
+      saveState(); rerender();
+    });
+    container.querySelectorAll('[data-ab-prdone]').forEach((el) => el.addEventListener('click', () => {
+      const i = Number(el.dataset.abPrdone);
+      if (state.prayashchit && state.prayashchit[i]) { state.prayashchit[i].done = !state.prayashchit[i].done; saveState(); rerender(); }
+    }));
+    container.querySelectorAll('[data-ab-prdel]').forEach((el) => el.addEventListener('click', () => {
+      const i = Number(el.dataset.abPrdel);
+      if (state.prayashchit) { state.prayashchit.splice(i, 1); saveState(); rerender(); }
+    }));
+
+    // Profile fields (shared between Dainandini & Sankalpa!)
+    container.querySelectorAll('[data-ab-prof]').forEach((el) => {
+      const ev = (el.tagName === 'SELECT') ? 'change' : 'change';
+      el.addEventListener(ev, () => {
+        state.profile = state.profile || { ...DEFAULT_STATE.profile };
+        state.profile[el.dataset.abProf] = el.value;
+        saveState();
+        if (state.activeSub === 'sankalp' || (state.activeSub === 'ekadashi' && state.ekFilter === 'today')) rerender();
+      });
+    });
+
+    // Sankalpa & Brief Panchang controls
+    const stepSk = (delta) => {
+      const cur = new Date(`${state.sankalpDate || todayIso()}T12:00:00Z`);
+      cur.setUTCDate(cur.getUTCDate() + delta);
+      state.sankalpDate = cur.toISOString().slice(0, 10);
+      saveState(); rerender();
+    };
+    const skPrev = container.querySelector('#abSkPrevBtn'); if (skPrev) skPrev.addEventListener('click', () => stepSk(-1));
+    const skNext = container.querySelector('#abSkNextBtn'); if (skNext) skNext.addEventListener('click', () => stepSk(1));
+    const skToday = container.querySelector('#abSkTodayBtn'); if (skToday) skToday.addEventListener('click', () => { state.sankalpDate = todayIso(); saveState(); rerender(); });
+    const skDate = container.querySelector('#abSkDateInp'); if (skDate) skDate.addEventListener('change', () => { if (skDate.value) { state.sankalpDate = skDate.value; saveState(); rerender(); } });
+    container.querySelectorAll('[data-ab-sk]').forEach((el) => el.addEventListener('click', () => {
+      const [k, v] = el.dataset.abSk.split(':');
+      state.profile = state.profile || { ...DEFAULT_STATE.profile };
+      state.profile[k] = v; saveState(); rerender();
+    }));
+    container.querySelectorAll('[data-ab-skocc]').forEach((el) => el.addEventListener('click', () => {
+      state.profile = state.profile || { ...DEFAULT_STATE.profile };
+      state.profile.sankalpOccasion = el.dataset.abSkocc; saveState(); rerender();
+    }));
+    const cpSk = container.querySelector('#abCopySankalpBtn');
+    if (cpSk) cpSk.addEventListener('click', () => {
+      const out = container.querySelector('#abSankalpOutput');
+      if (out && root.navigator && root.navigator.clipboard) {
+        root.navigator.clipboard.writeText(out.innerText || out.textContent || '').catch(() => {});
+        cpSk.textContent = 'कॉपी हो गया';
+        setTimeout(() => { cpSk.textContent = 'कॉपी करें'; }, 1400);
+      }
+    });
+
+    // Ekadashi filters, Vrat & Parana log, .ICS export
+    container.querySelectorAll('[data-ab-ekf]').forEach((el) => el.addEventListener('click', () => { state.ekFilter = el.dataset.abEkf; saveState(); rerender(); }));
+    container.querySelectorAll('[data-ab-ekrec]').forEach((el) => el.addEventListener('click', () => {
+      const [ekId, lvl] = el.dataset.abEkrec.split(':');
+      state.ekVratLog = state.ekVratLog || {};
+      const cur = state.ekVratLog[ekId] || {};
+      state.ekVratLog[ekId] = { ...cur, level: (cur.level === lvl ? '' : lvl), date: todayIso() };
+      try { root.localStorage.setItem(LS_EK_LOG, JSON.stringify({ lastLevel: lvl, updatedAt: todayIso() })); } catch (_) {}
+      saveState(); rerender();
+    }));
+    container.querySelectorAll('[data-ab-ekparana]').forEach((el) => el.addEventListener('click', () => {
+      const ekId = el.dataset.abEkparana;
+      state.ekVratLog = state.ekVratLog || {};
+      const cur = state.ekVratLog[ekId] || {};
+      state.ekVratLog[ekId] = { ...cur, paranaDone: !cur.paranaDone, date: todayIso() };
+      saveState(); rerender();
+    }));
+    const icsBtn = container.querySelector('#abExportIcsBtn');
+    if (icsBtn) icsBtn.addEventListener('click', () => exportEkadashiICS(safeTreasury));
+
     container.querySelectorAll('[data-ab-open-katha]').forEach((el) => el.addEventListener('click', () => { activeKathaModalId = el.dataset.abOpenKatha; rerender(); }));
     const closeKatha = container.querySelector('#abCloseKathaModal');
     if (closeKatha) closeKatha.addEventListener('click', () => { activeKathaModalId = null; rerender(); });
@@ -1396,7 +2045,8 @@
     const rpRng = container.querySelector('#abRippleRng'); if (rpRng) rpRng.addEventListener('input', () => { applyRippleScale(rpRng.value); });
     const undo = container.querySelector('#abUndoBtn'); if (undo) undo.addEventListener('click', () => { if (state.todayCount > 0) { state.todayCount--; state.totalCount--; saveState(); rerender(); } });
     const rst = container.querySelector('#abResetBtn'); if (rst) rst.addEventListener('click', () => { state.todayCount = 0; saveState(); rerender(); });
-    const cn = container.querySelector('#abCustomNaam'); if (cn) cn.addEventListener('input', () => { state.customNaam = cn.value; saveState(); });
+    const cn = container.querySelector('#abCustomNaam');
+    if (cn) cn.addEventListener('change', () => { state.customNaam = cn.value; state.profile.pujaDev = cn.value || 'श्रीराधाकृष्ण'; saveState(); rerender(); });
 
     // Lekhan
     const lAdd = container.querySelector('#abLekhanAddBtn');
@@ -1486,9 +2136,11 @@
   }
 
   const api = {
-    DEITIES, EKADASHI_LEVELS, JAAP_STYLES, STOTRA_FILES, PURE_SANSKRIT_KAVYA_KEYS,
+    DEITIES, DEITY_MANTRAS, UPAPADA_FORMS, EKADASHI_LEVELS, JAAP_STYLES, STOTRA_FILES, PURE_SANSKRIT_KAVYA_KEYS,
     clampChakraLayers, clampRippleScale, checkDailyRollover,
     applyRippleScale, setChakraLayers, setChakraDir, applyLekhanLinesUI,
+    isAnanyaDeity, getMantras, getActiveMantra, setActiveDeity,
+    getDainandiniCounts, buildSankalpText,
     normalizeDevaFingerprint, buildExistingStotraDedupIndex, isDuplicateStotraCandidate,
     formatLocalizedParanaDate, computeVaishnavaParana,
     isKavyaHeaderLine, isHindiProseLine, formatSangrahOriginalHTML, formatKavyaRichHTML,

@@ -839,14 +839,162 @@
 }
 
 .ab-rule-row {
-  padding: 0.55rem 0.65rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.6rem 0.7rem;
   border-bottom: 1px solid var(--ab-border);
-  line-height: 1.72;
-  font-size: 0.92rem;
+  line-height: 1.68;
+  font-size: 0.91rem;
 }
 .ab-rule-row:last-child { border-bottom: none; }
+.ab-rule-text { flex: 1; min-width: 0; }
+.ab-rule-num { color: var(--ab-gold); font-weight: 800; margin-right: 4px; }
+.ab-rule-title { color: var(--ab-gold2); font-weight: 800; }
+
+.ab-mark-group {
+  display: flex;
+  gap: 5px;
+  flex-shrink: 0;
+}
+.ab-mark-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid var(--ab-border);
+  background: var(--ab-inset-bg);
+  color: var(--ab-muted);
+  font-weight: 800;
+  font-size: 0.95rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.ab-mark-btn:active { transform: scale(0.92); }
+.ab-mark-btn.sel-yes {
+  background: rgba(66, 199, 114, 0.24);
+  border-color: #5CE085;
+  color: #C9F9D6;
+  box-shadow: 0 0 10px rgba(92, 224, 133, 0.28);
+}
+.ab-mark-btn.sel-part {
+  background: rgba(242, 188, 72, 0.24);
+  border-color: #F2BC48;
+  color: #FFF0B8;
+  box-shadow: 0 0 10px rgba(242, 188, 72, 0.28);
+}
+.ab-mark-btn.sel-no {
+  background: rgba(224, 78, 78, 0.24);
+  border-color: #F06C6C;
+  color: #FFD0D0;
+  box-shadow: 0 0 10px rgba(240, 108, 108, 0.28);
+}
+[data-theme="light"] .ab-mark-btn.sel-yes { color: #0B5A28; }
+[data-theme="light"] .ab-mark-btn.sel-part { color: #7C4F00; }
+[data-theme="light"] .ab-mark-btn.sel-no { color: #8A1515; }
+
+/* Live Vedic & Gregorian Clocks (Exact Maroon-Gold Bands) */
+.ab-clock-card {
+  border: 1px solid var(--ab-border);
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 0.75rem;
+  background: var(--ab-inset-bg);
+}
+.ab-clock-hdr {
+  background: linear-gradient(90deg, rgba(122, 30, 30, 0.62), rgba(184, 122, 36, 0.48), rgba(122, 30, 30, 0.62));
+  padding: 6px 12px;
+  text-align: center;
+  font-weight: 800;
+  color: var(--ab-gold2);
+  font-size: 0.9rem;
+  border-bottom: 1px solid var(--ab-border);
+}
+.ab-clock-hdr.mid { border-top: 1px solid var(--ab-border); }
+[data-theme="light"] .ab-clock-hdr {
+  background: linear-gradient(90deg, #8B2B20, #B56E18, #8B2B20);
+  color: #FFFDF7;
+}
+.ab-clock-body { padding: 12px 14px; text-align: center; }
+.ab-clock-big {
+  font-family: var(--ab-font-en);
+  font-variant-numeric: tabular-nums;
+  font-size: 2.25rem;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  line-height: 1.15;
+  color: #FFCF75;
+}
+[data-theme="light"] .ab-clock-big { color: #A04E08; }
+.ab-clock-big.greg { font-size: 1.95rem; color: var(--ab-text); }
+.ab-clock-unit { font-size: 0.76rem; color: var(--ab-muted); margin-top: 3px; }
+.ab-clock-sun {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 9px;
+  padding-top: 7px;
+  border-top: 1px solid rgba(228, 183, 90, 0.22);
+  font-size: 0.78rem;
+  color: var(--ab-gold2);
+}
+.ab-clock-meta {
+  font-size: 0.82rem;
+  color: var(--ab-text);
+  margin-top: 7px;
+  line-height: 1.52;
+}
+
+/* Sankalpa 8-field form */
+.ab-sankalp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 7px;
+  margin: 0.65rem 0;
+}
+.ab-field {
+  width: 100%;
+  padding: 0.45rem 0.65rem;
+  border-radius: 9px;
+  border: 1px solid var(--ab-border);
+  background: var(--ab-inset-bg);
+  color: var(--ab-text);
+  font-family: inherit;
+  font-size: 0.86rem;
+}
+.ab-field:focus {
+  outline: none;
+  border-color: var(--ab-gold);
+}
 .ab-deity-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
   gap: 0.45rem;
+}
+.ab-date-inp {
+  padding: 0.36rem 0.6rem;
+  border-radius: 9px;
+  border: 1px solid var(--ab-border);
+  background: var(--ab-inset-bg);
+  color: var(--ab-text);
+  font-family: inherit;
+  font-size: 0.84rem;
+}
+.ab-deity-gate-note {
+  padding: 0.65rem 0.85rem;
+  border-radius: 12px;
+  border: 1px dashed var(--ab-gold);
+  background: var(--ab-stuti-bg);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+  font-size: 0.84rem;
 }
