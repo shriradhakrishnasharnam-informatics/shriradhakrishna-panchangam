@@ -55,21 +55,21 @@
     ctx.restore();
   }
 
-  let cachedOrgLogoPromise = null;
+  const cachedOrgLogos = {};
 
-  function loadOrgLogo() {
-    if (cachedOrgLogoPromise) return cachedOrgLogoPromise;
-    cachedOrgLogoPromise = new Promise((resolve) => {
-      const src = global.SP && global.SP.ORG_LOGO_DATA_URI
-        ? global.SP.ORG_LOGO_DATA_URI
-        : './assets/icons/org-logo-128.png';
+  function loadOrgLogo(variant) {
+    const key = variant || 'parchment';
+    if (cachedOrgLogos[key]) return cachedOrgLogos[key];
+    cachedOrgLogos[key] = new Promise((resolve) => {
+      const map = (global.SP && global.SP.ORG_LOGOS) || {};
+      const src = map[key] || `./assets/org/org-logo-${key === 'monoDark' ? 'mono-dark' : key}.png`;
       const img = new Image();
       img.decoding = 'async';
       img.onload = () => resolve(img);
       img.onerror = () => resolve(null);
       img.src = src;
     });
-    return cachedOrgLogoPromise;
+    return cachedOrgLogos[key];
   }
 
   function drawPanchangamEmblem(ctx, cx, cy, size) {
@@ -320,54 +320,55 @@
       y += 58;
     }
 
-    // Footer branding (official organization logo + exact credit + live GitHub Pages URL)
-    const orgLogo = await loadOrgLogo();
-    const logoSize = format === 'square' ? 56 : 64;
-    const footerCenterY = H - (format === 'square' ? 76 : 82);
-    const dividerY = footerCenterY - (logoSize / 2) - 18;
+    // Footer branding (theme-matched org logo + 3-line unwrapped attribution stack — NEVER truncated)
+    const logoVariant = isNight ? 'dark' : 'parchment';
+    const orgLogo = await loadOrgLogo(logoVariant);
+    const logoSize = format === 'square' ? 84 : 92;
+    const footerCenterY = H - (format === 'square' ? 78 : 88);
+    const dividerY = footerCenterY - (logoSize / 2) - 22;
 
     ctx.beginPath();
     ctx.moveTo(76, dividerY);
     ctx.lineTo(W - 76, dividerY);
     ctx.strokeStyle = panelBorder;
-    ctx.lineWidth = 1.8;
+    ctx.lineWidth = 1.6;
     ctx.stroke();
 
-    const creditFont = `700 ${format === 'square' ? 21 : 23}px ${serifFont}`;
-    const urlFont = `500 ${format === 'square' ? 15 : 17}px ${sansFont}`;
-    const gap = 18;
-    const maxTextW = W - 160 - logoSize - gap;
+    const line1 = 'Shriradhakrishna Panchangam';
+    const line2 = 'Shriradhakrishnasharnam Informatics';
+    const line3 = LIVE_URL;
+    const gap = 22;
+    const maxTextW = W - 152 - (orgLogo ? (logoSize + gap) : 0);
 
-    ctx.font = creditFont;
-    const creditText = fitText(ctx, FOOTER_CREDIT, maxTextW);
-    const creditW = ctx.measureText(creditText).width;
-    ctx.font = urlFont;
-    const urlText = fitText(ctx, LIVE_URL, maxTextW);
-    const urlW = ctx.measureText(urlText).width;
-    const textBlockW = Math.max(creditW, urlW);
+    // Dynamically pick font sizes that fit cleanly WITHOUT any ellipsis truncation
+    function fitFontSize(text, weight, startPx, minPx, family) {
+      let px = startPx;
+      while (px > minPx) {
+        ctx.font = `${weight} ${px}px ${family}`;
+        if (ctx.measureText(text).width <= maxTextW) break;
+        px -= 1;
+      }
+      return `${weight} ${px}px ${family}`;
+    }
+
+    const font1 = fitFontSize(line1, '700', format === 'square' ? 23 : 26, 16, serifFont);
+    const font2 = fitFontSize(line2, '600', format === 'square' ? 20 : 22, 15, sansFont);
+    const font3 = fitFontSize(line3, '500', format === 'square' ? 14 : 15, 11, sansFont);
+
+    ctx.font = font1; const w1 = ctx.measureText(line1).width;
+    ctx.font = font2; const w2 = ctx.measureText(line2).width;
+    ctx.font = font3; const w3 = ctx.measureText(line3).width;
+    const textBlockW = Math.max(w1, w2, w3);
 
     const groupW = (orgLogo ? (logoSize + gap) : 0) + textBlockW;
-    const groupX = (W - groupW) / 2;
+    const groupX = Math.max(64, (W - groupW) / 2);
     let textX = groupX;
 
     if (orgLogo) {
       const lx = groupX;
       const ly = footerCenterY - logoSize / 2;
-      ctx.save();
-      roundRectPath(ctx, lx, ly, logoSize, logoSize, logoSize * 0.24);
-      ctx.fillStyle = isNight ? '#1E1412' : '#FFFFFF';
-      ctx.fill();
-      ctx.clip();
+      // Seamless blended draw — NO rectangular box or double border!
       ctx.drawImage(orgLogo, lx, ly, logoSize, logoSize);
-      ctx.restore();
-
-      // Subtle contrast ring for both Light Parchment & Dark Night themes
-      ctx.save();
-      roundRectPath(ctx, lx, ly, logoSize, logoSize, logoSize * 0.24);
-      ctx.lineWidth = 2.5;
-      ctx.strokeStyle = isNight ? '#FFD54F' : '#B73212';
-      ctx.stroke();
-      ctx.restore();
       textX = lx + logoSize + gap;
     }
 
@@ -375,13 +376,18 @@
     ctx.textBaseline = 'middle';
     const anchorX = orgLogo ? textX : W / 2;
 
+    const lineStep = format === 'square' ? 24 : 27;
     ctx.fillStyle = accent;
-    ctx.font = creditFont;
-    ctx.fillText(creditText, anchorX, footerCenterY - (format === 'square' ? 12 : 14));
+    ctx.font = font1;
+    ctx.fillText(line1, anchorX, footerCenterY - lineStep);
+
+    ctx.fillStyle = isNight ? '#F8E3B5' : '#4A1F12';
+    ctx.font = font2;
+    ctx.fillText(line2, anchorX, footerCenterY + 1);
 
     ctx.fillStyle = textMuted;
-    ctx.font = urlFont;
-    ctx.fillText(urlText, anchorX, footerCenterY + (format === 'square' ? 14 : 16));
+    ctx.font = font3;
+    ctx.fillText(line3, anchorX, footerCenterY + lineStep);
   }
 
   function downloadCanvasPNG(canvas, dateStr) {

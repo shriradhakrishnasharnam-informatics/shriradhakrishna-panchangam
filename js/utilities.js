@@ -15,42 +15,42 @@
 
   const MY_TITHI_KEY = 'srk_panchangam_my_tithi';
 
-  // 12 Multi-Day Utsav Sangrah Hubs
+  // 12 Multi-Day Utsav Sangrah Hubs (zero raw emojis)
   const UTSAV_HUBS = [
-    { id: 'deepawali', icon: '🪔', hi: 'दीपावली (५ दिवसीय)', en: 'Deepawali (5 Days)', sa: 'दीपावली-महोत्सवः', days: ['धनतेरस (त्रयोदशी)', 'नरक चतुर्दशी (छोटी दीपावली)', 'लक्ष्मी पूजन (दीपावली)', 'गोवर्धन पूजा / अन्नकूट', 'भाई दूज (यम द्वितीया)'] },
-    { id: 'sharadiya', icon: '🔱', hi: 'शारदीय नवरात्रि (९ रंग)', en: 'Sharadiya Navratri (9 Colours)', sa: 'शारदीय-नवरात्रम्', days: ['प्रतिपदा — शैलपुत्री (श्वेत/पीत)', 'द्वितीया — ब्रह्मचारिणी (हरा)', 'तृतीया — चन्द्रघण्टा (स्लेटी)', 'चतुर्थी — कूष्माण्डा (नारंगी)', 'पञ्चमी — स्कन्दमाता (श्वेत)', 'षष्ठी — कात्यायनी (लाल)', 'सप्तमी — कालरात्रि (नीला)', 'अष्टमी — महागौरी (गुलाबी)', 'नवमी — सिद्धिदात्री (बैंगनी)'] },
-    { id: 'chaitra', icon: '🌸', hi: 'चैत्र (वासन्तिक) नवरात्रि', en: 'Chaitra Navratri', sa: 'वासन्तिक-नवरात्रम्', days: ['घटस्थापना व गुड़ी पड़वा', 'दुर्गा महाअष्टमी', 'श्रीराम नवमी महापर्व'] },
-    { id: 'durgaPuja', icon: '🌺', hi: 'दुर्गा पूजा', en: 'Durga Puja', sa: 'दुर्गापूजा', days: ['महालया अमावस्या', 'महाषष्ठी (बोधन)', 'महासप्तमी', 'महाअष्टमी (सन्धि पूजा)', 'महानवमी', 'विजयादशमी (सिन्दूर खेला)'] },
-    { id: 'ashadhaGupt', icon: '🕯', hi: 'आषाढ़ गुप्त नवरात्रि', en: 'Ashadha Gupt Navratri', sa: 'आषाढगुप्तनवरात्रम्', days: ['प्रतिपदा साधना आरम्भ', 'महाअष्टमी तन्त्र उपासना', 'नवमी पूर्णाहुति'] },
-    { id: 'maghaGupt', icon: '✨', hi: 'माघ गुप्त नवरात्रि', en: 'Magha Gupt Navratri', sa: 'माघगुप्तनवरात्रम्', days: ['प्रतिपदा कलश स्थापना', 'वसन्त पञ्चमी (माघ शुक्ल ५)', 'अष्टमी व नवमी'] },
-    { id: 'saraswati', icon: '🎵', hi: 'सरस्वती पूजा', en: 'Saraswati Puja', sa: 'सरस्वतीपूजा', days: ['वसन्त पञ्चमी प्रातः पूजन', 'अक्षरारम्भ व विद्यारम्भ संस्कार'] },
-    { id: 'chhath', icon: '🌅', hi: 'छठ महापर्व (४ दिवसीय)', en: 'Chhath Puja (4 Days)', sa: 'सूर्यषष्ठी-महोत्सवः', days: ['नहाय-खाय (चतुर्थी)', 'खरना / लोहण्डा (पञ्चमी)', 'सन्ध्या अर्घ्य (षष्ठी)', 'उषा अर्घ्य व पारण (सप्तमी)'] },
-    { id: 'sankranti', icon: '🪁', hi: 'मकर संक्रान्ति', en: 'Makar Sankranti', sa: 'मकरसङ्क्रान्तिः', days: ['लोहड़ी / भोगी', 'मकर संक्रान्ति व उत्तरायण पुण्यकाल', 'पोंगल / खिचड़ी पर्व'] },
-    { id: 'dasara', icon: '👑', hi: 'मैसूर दसरा', en: 'Mysuru Dasara', sa: 'महिषूर-दशहरा', days: ['चामुण्डेश्वरी उद्घाटन', 'सरस्वती पूजन', 'आयुध पूजा', 'जम्बो सवारी (विजयादशमी)'] },
-    { id: 'onam', icon: '🛶', hi: 'ओणम (तिरुओणम)', en: 'Onam', sa: 'ओणम्-महोत्सवः', days: ['अथम् पूक्कलम् आरम्भ', 'उथ्रादम्', 'तिरुओणम् महाभोज (सद्य)'] },
-    { id: 'purnima', icon: '🌕', hi: 'पूर्णिमा संग्रह (१२ मास)', en: 'Purnima Sangrah', sa: 'पूर्णिमा-सङ्ग्रहः', days: ['बुद्ध पूर्णिमा', 'गुरु पूर्णिमा', 'रक्षाबन्धन', 'शरद पूर्णिमा (कोजागरी)', 'कार्तिक पूर्णिमा (देव दीपावली)', 'माघ पूर्णिमा'] }
+    { id: 'deepawali', iconKey: 'festivals', hi: 'दीपावली (५ दिवसीय)', en: 'Deepawali (5 Days)', sa: 'दीपावली-महोत्सवः', days: ['धनतेरस (त्रयोदशी)', 'नरक चतुर्दशी (छोटी दीपावली)', 'लक्ष्मी पूजन (दीपावली)', 'गोवर्धन पूजा / अन्नकूट', 'भाई दूज (यम द्वितीया)'] },
+    { id: 'sharadiya', iconKey: 'utsav', hi: 'शारदीय नवरात्रि (९ रंग)', en: 'Sharadiya Navratri (9 Colours)', sa: 'शारदीय-नवरात्रम्', days: ['प्रतिपदा — शैलपुत्री (श्वेत/पीत)', 'द्वितीया — ब्रह्मचारिणी (हरा)', 'तृतीया — चन्द्रघण्टा (स्लेटी)', 'चतुर्थी — कूष्माण्डा (नारंगी)', 'पञ्चमी — स्कन्दमाता (श्वेत)', 'षष्ठी — कात्यायनी (लाल)', 'सप्तमी — कालरात्रि (नीला)', 'अष्टमी — महागौरी (गुलाबी)', 'नवमी — सिद्धिदात्री (बैंगनी)'] },
+    { id: 'chaitra', iconKey: 'utsav', hi: 'चैत्र (वासन्तिक) नवरात्रि', en: 'Chaitra Navratri', sa: 'वासन्तिक-नवरात्रम्', days: ['घटस्थापना व गुड़ी पड़वा', 'दुर्गा महाअष्टमी', 'श्रीराम नवमी महापर्व'] },
+    { id: 'durgaPuja', iconKey: 'utsav', hi: 'दुर्गा पूजा', en: 'Durga Puja', sa: 'दुर्गापूजा', days: ['महालया अमावस्या', 'महाषष्ठी (बोधन)', 'महासप्तमी', 'महाअष्टमी (सन्धि पूजा)', 'महानवमी', 'विजयादशमी (सिन्दूर खेला)'] },
+    { id: 'ashadhaGupt', iconKey: 'festivals', hi: 'आषाढ़ गुप्त नवरात्रि', en: 'Ashadha Gupt Navratri', sa: 'आषाढगुप्तनवरात्रम्', days: ['प्रतिपदा साधना आरम्भ', 'महाअष्टमी तन्त्र उपासना', 'नवमी पूर्णाहुति'] },
+    { id: 'maghaGupt', iconKey: 'festivals', hi: 'माघ गुप्त नवरात्रि', en: 'Magha Gupt Navratri', sa: 'माघगुप्तनवरात्रम्', days: ['प्रतिपदा कलश स्थापना', 'वसन्त पञ्चमी (माघ शुक्ल ५)', 'अष्टमी व नवमी'] },
+    { id: 'saraswati', iconKey: 'bhakti', hi: 'सरस्वती पूजा', en: 'Saraswati Puja', sa: 'सरस्वतीपूजा', days: ['वसन्त पञ्चमी प्रातः पूजन', 'अक्षरारम्भ व विद्यारम्भ संस्कार'] },
+    { id: 'chhath', iconKey: 'sunrise', hi: 'छठ महापर्व (४ दिवसीय)', en: 'Chhath Puja (4 Days)', sa: 'सूर्यषष्ठी-महोत्सवः', days: ['नहाय-खाय (चतुर्थी)', 'खरना / लोहण्डा (पञ्चमी)', 'सन्ध्या अर्घ्य (षष्ठी)', 'उषा अर्घ्य व पारण (सप्तमी)'] },
+    { id: 'sankranti', iconKey: 'deepPanchang', hi: 'मकर संक्रान्ति', en: 'Makar Sankranti', sa: 'मकरसङ्क्रान्तिः', days: ['लोहड़ी / भोगी', 'मकर संक्रान्ति व उत्तरायण पुण्यकाल', 'पोंगल / खिचड़ी पर्व'] },
+    { id: 'dasara', iconKey: 'star', hi: 'मैसूर दसरा', en: 'Mysuru Dasara', sa: 'महिषूर-दशहरा', days: ['चामुण्डेश्वरी उद्घाटन', 'सरस्वती पूजन', 'आयुध पूजा', 'जम्बो सवारी (विजयादशमी)'] },
+    { id: 'onam', iconKey: 'utsav', hi: 'ओणम (तिरुओणम)', en: 'Onam', sa: 'ओणम्-महोत्सवः', days: ['अथम् पूक्कलम् आरम्भ', 'उथ्रादम्', 'तिरुओणम् महाभोज (सद्य)'] },
+    { id: 'purnima', iconKey: 'moon', hi: 'पूर्णिमा संग्रह (१२ मास)', en: 'Purnima Sangrah', sa: 'पूर्णिमा-सङ्ग्रहः', days: ['बुद्ध पूर्णिमा', 'गुरु पूर्णिमा', 'रक्षाबन्धन', 'शरद पूर्णिमा (कोजागरी)', 'कार्तिक पूर्णिमा (देव दीपावली)', 'माघ पूर्णिमा'] }
   ];
 
-  // 18+ Vrat Categories Icon Grid
+  // 18+ Vrat Categories Icon Grid (vector iconKey mapped to SP.Icons — zero raw emojis)
   const VRAT_CATEGORIES = [
-    { id: 'all', icon: '✦', hi: 'सभी व्रत', en: 'All Vrats' },
-    { id: 'ekadashi', icon: '🪷', hi: 'एकादशी (२४+)', en: 'Ekadashi' },
-    { id: 'pradosh', icon: '🔱', hi: 'प्रदोष व्रत', en: 'Pradosh' },
-    { id: 'purnima', icon: '🌕', hi: 'पूर्णिमा', en: 'Purnima' },
-    { id: 'amavasya', icon: '🌑', hi: 'अमावस्या', en: 'Amavasya' },
-    { id: 'chaturthi', icon: '🐘', hi: 'संकष्टी / विनायक चतुर्थी', en: 'Chaturthi' },
-    { id: 'karwa', icon: '🌙', hi: 'करवा चौथ', en: 'Karwa Chauth' },
-    { id: 'navratri', icon: '🌺', hi: 'नवरात्रि (४)', en: 'Navratri' },
-    { id: 'shivaratri', icon: '🕉', hi: 'शिवरात्रि (मासिक व महा)', en: 'Shivaratri' },
-    { id: 'ashtami', icon: '⚔', hi: 'दुर्गाष्टमी / कालाष्टमी', en: 'Ashtami' },
-    { id: 'sankranti', icon: '☀', hi: 'संक्रान्ति', en: 'Sankranti' },
-    { id: 'eclipse', icon: '◐', hi: 'सूर्य / चन्द्र ग्रहण', en: 'Eclipses' },
-    { id: 'somvar', icon: '🥛', hi: 'सोमवार व्रत', en: 'Somvar Vrat' },
-    { id: 'mangalwar', icon: '🚩', hi: 'मंगलवार / गौरी', en: 'Mangalwar' },
-    { id: 'guruwar', icon: '💛', hi: 'बृहस्पतिवार', en: 'Guruwar' },
-    { id: 'shaniwar', icon: '🪔', hi: 'शनिवार / शनि प्रदोष', en: 'Shaniwar' },
-    { id: 'rohinivrat', icon: '⭐', hi: 'रोहिणी व्रत (जैन)', en: 'Rohini Vrat' },
-    { id: 'satyanarayan', icon: '📜', hi: 'सत्यनारायण व्रत', en: 'Satyanarayan' }
+    { id: 'all', iconKey: 'hubGrid', hi: 'सभी व्रत', en: 'All Vrats' },
+    { id: 'ekadashi', iconKey: 'vrat', hi: 'एकादशी (२४+)', en: 'Ekadashi' },
+    { id: 'pradosh', iconKey: 'deepPanchang', hi: 'प्रदोष व्रत', en: 'Pradosh' },
+    { id: 'purnima', iconKey: 'moon', hi: 'पूर्णिमा', en: 'Purnima' },
+    { id: 'amavasya', iconKey: 'rashifal', hi: 'अमावस्या', en: 'Amavasya' },
+    { id: 'chaturthi', iconKey: 'utsav', hi: 'संकष्टी / विनायक चतुर्थी', en: 'Chaturthi' },
+    { id: 'karwa', iconKey: 'moonrise', hi: 'करवा चौथ', en: 'Karwa Chauth' },
+    { id: 'navratri', iconKey: 'festivals', hi: 'नवरात्रि (४)', en: 'Navratri' },
+    { id: 'shivaratri', iconKey: 'jyotish', hi: 'शिवरात्रि (मासिक व महा)', en: 'Shivaratri' },
+    { id: 'ashtami', iconKey: 'shield', hi: 'दुर्गाष्टमी / कालाष्टमी', en: 'Ashtami' },
+    { id: 'sankranti', iconKey: 'sun', hi: 'संक्रान्ति', en: 'Sankranti' },
+    { id: 'eclipse', iconKey: 'sunrise', hi: 'सूर्य / चन्द्र ग्रहण', en: 'Eclipses' },
+    { id: 'somvar', iconKey: 'moon', hi: 'सोमवार व्रत', en: 'Somvar Vrat' },
+    { id: 'mangalwar', iconKey: 'festivals', hi: 'मंगलवार / गौरी', en: 'Mangalwar' },
+    { id: 'guruwar', iconKey: 'star', hi: 'बृहस्पतिवार', en: 'Guruwar' },
+    { id: 'shaniwar', iconKey: 'vedicTime', hi: 'शनिवार / शनि प्रदोष', en: 'Shaniwar' },
+    { id: 'rohinivrat', iconKey: 'star', hi: 'रोहिणी व्रत (जैन)', en: 'Rohini Vrat' },
+    { id: 'satyanarayan', iconKey: 'sankalpa', hi: 'सत्यनारायण व्रत', en: 'Satyanarayan' }
   ];
 
   // Trilingual Panchang Encyclopedia

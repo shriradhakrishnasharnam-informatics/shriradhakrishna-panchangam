@@ -12,7 +12,7 @@
  */
 'use strict';
 
-const CACHE_VERSION = 'shriradhakrishna-panchangam-v4.0.0';
+const CACHE_VERSION = 'shriradhakrishna-panchangam-v5.0.0';
 const FONT_CACHE = 'shriradhakrishna-panchangam-fonts-v1';
 const DATA_CACHE = 'shriradhakrishna-panchangam-live-v1';
 
@@ -29,8 +29,16 @@ const APP_SHELL = [
   './assets/icons/panchangam-icon.svg',
   './assets/icons/panchangam-192.png',
   './assets/icons/panchangam-512.png',
-  './assets/icons/org-logo-128.png',
-  './assets/icons/org-logo-192.png',
+  './assets/org/shriradhakrishnasharnam-informatics-logo-dark.svg',
+  './assets/org/shriradhakrishnasharnam-informatics-logo-light.svg',
+  './assets/org/shriradhakrishnasharnam-informatics-logo-parchment.svg',
+  './assets/org/shriradhakrishnasharnam-informatics-logo-mono.svg',
+  './assets/org/shriradhakrishnasharnam-informatics-logo-mono-dark.svg',
+  './assets/org/org-logo-dark.png',
+  './assets/org/org-logo-light.png',
+  './assets/org/org-logo-parchment.png',
+  './assets/org/org-logo-mono.png',
+  './assets/org/org-logo-mono-dark.png',
   './css/styles.css',
   './css/upgrades.css',
   './css/suite.css',
@@ -49,6 +57,7 @@ const APP_SHELL = [
   './js/panchang-upgrades-ui.js',
   './js/sadhana-ui.js',
   './js/app.js',
+  './js/panchang-icons.js',
   './js/panchang-deep.js',
   './js/muhurta-deep.js',
   './js/calendars-13.js',

@@ -487,3 +487,134 @@
 .print-org-footer {
   display: none;
 }
+
+/* === Unified Rounded-Square Vector SVG Icon System (Zero Emojis) === */
+.pi-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  color: #FFFDF7;
+  background: linear-gradient(145deg, var(--pi-bg1, #C2410C), var(--pi-bg2, #8A2D06));
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 3px 10px rgba(30, 14, 6, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  flex-shrink: 0;
+}
+.pi-glyph {
+  display: inline-block;
+  vertical-align: -0.18em;
+  flex-shrink: 0;
+}
+.pi-moon {
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+[data-theme="grayscale"] .pi-badge {
+  background: #1A1A1A !important;
+  color: #FFFFFF !important;
+  border-color: #FFFFFF !important;
+}
+.hub-tile {
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 0.85rem !important;
+  padding: 0.95rem 1rem !important;
+}
+.hub-tile-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.16rem;
+  min-width: 0;
+  flex: 1;
+}
+
+/* === Anti-Truncation & Seamless Theme-Matched Org Logo === */
+.footer-org-logo,
+.org-logo-seamless {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 50% !important;
+  object-fit: contain !important;
+}
+.footer-brand,
+.brand-text,
+.suite-subhead strong {
+  overflow-wrap: break-word;
+  white-space: normal !important;
+}
+
+/* === Rise & Set 2x2 Summary Grid === */
+.riseset-grid-2x2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+  margin-bottom: 0.9rem;
+}
+.riseset-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+}
+.riseset-label {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+.riseset-val {
+  font-size: 1.08rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+/* === 24-Hour Visual Ahoratra Timeline Bar === */
+.ahoratra-wrap {
+  width: 100%;
+  overflow-x: auto;
+  padding: 0.4rem 0;
+}
+.ahoratra-svg {
+  width: 100%;
+  min-width: 680px;
+  height: auto;
+  display: block;
+}
+.ahoratra-svg text {
+  font-family: var(--font-sans);
+}
+.quick-jump-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.7rem;
+}
+.moon-banner-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 0.9rem 1.05rem;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--surface-tint), var(--surface));
+  border: 1.5px solid var(--border-strong);
+  margin-bottom: 0.9rem;
+}
+.moon-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.bhadra-row {
+  background: var(--bad-bg);
+}
+.suite-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
