@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="./css/styles.css">
   <link rel="stylesheet" href="./css/upgrades.css">
   <link rel="stylesheet" href="./css/suite.css">
+  <link rel="stylesheet" href="./css/ananya-bhakti.css">
   <script>
     (function () {
       try {
@@ -86,6 +87,9 @@
       </button>
       <button type="button" class="tab-btn" role="tab" id="tabBtn-sadhana" data-tab="sadhana" aria-selected="false" aria-controls="panel-sadhana">
         <svg class="pi-glyph" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="7.6"/><circle cx="12" cy="4.4" r="1.4" fill="currentColor" stroke="none"/><circle cx="18.6" cy="8.2" r="1.4" fill="currentColor" stroke="none"/><circle cx="18.6" cy="15.8" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="19.6" r="1.4" fill="currentColor" stroke="none"/><circle cx="5.4" cy="15.8" r="1.4" fill="currentColor" stroke="none"/><circle cx="5.4" cy="8.2" r="1.4" fill="currentColor" stroke="none"/></svg> <span data-u-i18n="tabSadhana">श्रीराधाकृष्ण साधना</span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" id="tabBtn-ananya" data-tab="ananya" aria-selected="false" aria-controls="panel-ananya">
+        <svg class="pi-glyph" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 4.2c2.2 2.9 3.1 6 3.1 8.7A3.1 3.1 0 0 1 12 16a3.1 3.1 0 0 1-3.1-3.1c0-2.7.9-5.8 3.1-8.7z"/><path d="M8.9 14.5C6.2 13.6 4.4 11.4 4.1 8.6c2.8.5 4.9 1.8 6 4"/><path d="M15.1 14.5c2.7-.9 4.5-3.1 4.8-5.9-2.8.5-4.9 1.8-6 4"/></svg> <span>अनन्य भक्ति (v30)</span>
       </button>
       <button type="button" class="tab-btn" role="tab" id="tabBtn-muhurta" data-tab="muhurta" aria-selected="false" aria-controls="panel-muhurta">
         <svg class="pi-glyph" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3h11M6.5 21h11M8 3v3.5l4 4.2 4-4.2V3M8 21v-3.5l4-4.2 4 4.2V21"/></svg> <span data-i18n="tabMuhurta">मुहूर्त व व्रत</span>
@@ -204,6 +208,7 @@
 
       <!-- ============ TAB: SHRI SADHANA (6 FULL MODULES) ============ -->
       <section id="panel-sadhana" class="tab-panel" role="tabpanel" aria-labelledby="tabBtn-sadhana"></section>
+      <section id="panel-ananya" class="tab-panel" role="tabpanel" aria-labelledby="tabBtn-ananya"></section>
 
       <!-- ============ TAB 2: MUHURTA & SANSKAR GUIDE + 60-DAY VRAT RADAR + REMINDERS ============ -->
       <section id="panel-muhurta" class="tab-panel" role="tabpanel" aria-labelledby="tabBtn-muhurta">
@@ -594,6 +599,8 @@
   <script defer src="./js/bhakti-library.js"></script>
   <script defer src="./js/utilities.js"></script>
   <script defer src="./js/hub-ui.js"></script>
+  <script defer src="./js/v30-treasury.js"></script>
+  <script defer src="./js/ananya-bhakti.js"></script>
 
 <script>
   (function () {

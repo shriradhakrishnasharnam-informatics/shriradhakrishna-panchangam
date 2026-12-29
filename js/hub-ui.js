@@ -289,6 +289,7 @@
         <strong>${c.isEn ? 'Quick Companions:' : 'त्वरित साथी मॉड्यूल:'}</strong>
         <div style="display:flex;flex-wrap:wrap;gap:0.45rem;">
           <button type="button" class="suite-chip" data-jump-tab="sadhana">${icon('sadhana', 16)} ${c.isEn ? 'Shriradhakrishna Sadhana' : 'श्रीराधाकृष्ण साधना'}</button>
+          <button type="button" class="suite-chip" data-jump-tab="ananya">${icon('vrat', 16)} ${c.isEn ? 'Ananya Bhakti (v30)' : 'अनन्य भक्ति (v30)'}</button>
           <button type="button" class="suite-chip" data-jump-tab="sankalpa">${icon('sankalpa', 16)} ${c.isEn ? '1-Tap Sankalpa' : 'सङ्कल्प'}</button>
           <button type="button" class="suite-chip" data-jump-tab="share">${icon('shareCard', 16)} ${c.isEn ? 'Share Card PNG' : 'शेयर कार्ड'}</button>
           <button type="button" class="suite-chip" data-suite-go="deepPanchang">${icon('deepPanchang', 16)} ${c.isEn ? 'Daily Panchang' : 'दैनिक पञ्चाङ्ग'}</button>

@@ -12,7 +12,7 @@
  */
 'use strict';
 
-const CACHE_VERSION = 'shriradhakrishna-panchangam-v5.0.0';
+const CACHE_VERSION = 'shriradhakrishna-panchangam-v6.0.0';
 const FONT_CACHE = 'shriradhakrishna-panchangam-fonts-v1';
 const DATA_CACHE = 'shriradhakrishna-panchangam-live-v1';
 
@@ -42,6 +42,7 @@ const APP_SHELL = [
   './css/styles.css',
   './css/upgrades.css',
   './css/suite.css',
+  './css/ananya-bhakti.css',
   './js/org-logo-data.js',
   './js/data.js',
   './js/sadhana-data.js',
@@ -65,7 +66,9 @@ const APP_SHELL = [
   './js/prashnavali.js',
   './js/bhakti-library.js',
   './js/utilities.js',
-  './js/hub-ui.js'
+  './js/hub-ui.js',
+  './js/v30-treasury.js',
+  './js/ananya-bhakti.js'
 ];
 
 self.addEventListener('install', (event) => {

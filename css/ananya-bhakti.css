@@ -1,0 +1,208 @@
+/*
+ * Shriradhakrishnasharnam Informatics — Shriradhakrishna Software Ecosystem
+ * Copyright (C) 2026 Shriradhakrishnasharnam Informatics
+ * Founder: B. R. Shriradhakrishnasharnam
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ * See LICENSE for full AGPLv3 terms and NOTICE for trademark & commercial licensing.
+ */
+
+/* Shriradhakrishna Panchangam — Ananya Bhakti & Complete v30 Sadhana Engine Styles */
+
+:root {
+  --ripple-size: 84px;
+}
+
+.ab-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 310px;
+  padding: 1.25rem;
+  border-radius: var(--radius-lg);
+  background: radial-gradient(circle at 50% 45%, var(--surface-elev), var(--surface-tint));
+  border: 1.5px solid var(--border-strong);
+  overflow: hidden;
+  user-select: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.ab-tap-ripple {
+  position: absolute;
+  pointer-events: none;
+  z-index: 9;
+  width: var(--ripple-size, 84px);
+  height: var(--ripple-size, 84px);
+  border-radius: 50%;
+  border: 2px solid var(--gold-ring, #E09F1F);
+  background: radial-gradient(circle, rgba(247, 219, 160, 0.30), transparent 70%);
+  transform: translate3d(-50%, -50%, 0) scale(0.2);
+  animation: abRippleOut 0.58s ease-out forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes abRippleOut {
+  0%   { transform: translate3d(-50%, -50%, 0) scale(0.2); opacity: 0.8; }
+  100% { transform: translate3d(-50%, -50%, 0) scale(2.4); opacity: 0; }
+}
+
+.ab-chakra-wrap {
+  position: relative;
+  width: 248px;
+  height: 248px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ab-chakra-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ab-chakra-ring-cw {
+  transform-origin: 120px 120px;
+  animation: abSpinCW var(--spin-dur, 48s) linear infinite;
+}
+
+.ab-chakra-ring-ccw {
+  transform-origin: 120px 120px;
+  animation: abSpinCCW var(--spin-dur, 48s) linear infinite;
+}
+
+@keyframes abSpinCW { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes abSpinCCW { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+
+.ab-chakra-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  text-align: center;
+}
+
+.ab-count-big {
+  font-family: var(--font-serif);
+  font-size: 2.3rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--accent);
+}
+
+.ab-naam-pill {
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-top: 0.25rem;
+}
+
+.ab-wave-bars {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4px;
+  height: 44px;
+  margin: 0.7rem auto;
+}
+
+.ab-wave-bar {
+  width: 5px;
+  height: 8px;
+  border-radius: 3px;
+  background: var(--accent);
+  transition: height 0.16s ease;
+}
+
+.ab-wave-bars.playing .ab-wave-bar {
+  animation: abWaveBounce 1.1s ease-in-out infinite;
+}
+
+@keyframes abWaveBounce {
+  0%, 100% { height: 8px; opacity: 0.5; }
+  50% { height: 38px; opacity: 1; }
+}
+
+.ab-lekhan-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  max-height: 280px;
+  overflow-y: auto;
+  padding: 0.6rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-tint);
+}
+
+.ab-lekhan-line {
+  padding: 0.4rem 0.6rem;
+  border-bottom: 1px dashed var(--border-strong);
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  color: var(--accent);
+}
+
+.ab-progress-bar {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--surface-tint);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.ab-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--gold-ring, #E09F1F));
+  transition: width 0.2s ease;
+}
+
+.ab-darshan-frame {
+  width: 168px;
+  height: 168px;
+  border-radius: 18px;
+  border: 3px solid var(--gold-ring, #E09F1F);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-tint);
+  margin: 0 auto 0.6rem;
+}
+
+.ab-darshan-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ab-stotra-reader {
+  font-family: var(--font-serif);
+  line-height: 1.95;
+  white-space: pre-wrap;
+  padding: 1.15rem;
+  border-radius: var(--radius-md);
+  background: var(--surface-tint);
+  border: 1px solid var(--border);
+  min-height: 220px;
+}
+
+.ab-kavya-hdr {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  color: var(--accent);
+  margin: 0.9rem 0 0.4rem;
+}
+
+.ab-deity-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 0.5rem;
+}

@@ -226,4 +226,23 @@ test('Clean-room attribution & unbreakable compound scan across new JS modules',
   }
 });
 
+test('Ananya Bhakti v30 — Treasury, 26 Ekadashi Kathas, Divya Chakra, Ripple, Dedup, Deity Selector & Parana', () => {
+  loadScript('js/v30-treasury.js');
+  loadScript('js/ananya-bhakti.js');
+  assert.equal(Object.keys(SP.V30Treasury.EKADASHI_KATHAS).length, 26, 'Expected 26 Ekadashi Kathas');
+  assert.equal(Object.keys(SP.V30Treasury.STOTRAS).length, 55, 'Expected 55 built-in v30 stotras');
+  assert.equal(SP.AnanyaBhakti.clampChakraLayers(1), 2);
+  assert.equal(SP.AnanyaBhakti.clampChakraLayers(15), 9);
+  assert.equal(SP.AnanyaBhakti.clampRippleScale(20), 50);
+  assert.equal(SP.AnanyaBhakti.clampRippleScale(250), 180);
+  assert.equal(SP.AnanyaBhakti.DEITIES.length, 9);
+  assert.equal(SP.AnanyaBhakti.EKADASHI_LEVELS.length, 5);
+  const dedup = SP.AnanyaBhakti.buildExistingStotraDedupIndex([{ title: 'श्री मधुराष्टकम्', body: 'अधरं मधुरं वदनं मधुरं नयनं मधुरं हसितं मधुरम्' }]);
+  assert.equal(SP.AnanyaBhakti.isDuplicateStotraCandidate({ title: 'श्री मधुराष्टकम्।' }, dedup), true);
+  assert.equal(SP.AnanyaBhakti.isDuplicateStotraCandidate({ title: 'अन्यत् स्तोत्रम्', body: 'नूतनं श्लोकं सर्वथा भिन्नम् अस्ति पाठाय' }, dedup), false);
+  const par = SP.AnanyaBhakti.computeVaishnavaParana(1000000, 1000000 + 24*3600000, 1000000 + 8*3600000, 1000000 + 18*3600000, 'hi');
+  assert.ok(par.startMs >= par.hariVasaraEndMs);
+  assert.ok(par.dateLabel.includes('(') && par.dateLabel.includes(')'));
+});
+
 console.log(`\nALL ${passed} TESTS PASSED!`);

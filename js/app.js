@@ -806,7 +806,7 @@
   }
 
   function switchTab(tabName) {
-    const allowed = ['hub', 'dashboard', 'sadhana', 'muhurta', 'sankalpa', 'share', 'notes'];
+    const allowed = ['hub', 'dashboard', 'sadhana', 'ananya', 'muhurta', 'sankalpa', 'share', 'notes'];
     if (!allowed.includes(tabName)) tabName = 'hub';
     state.tab = tabName;
 
@@ -823,6 +823,9 @@
 
     if (tabName === 'hub' && window.SP.HubUI) {
       window.SP.HubUI.render();
+    } else if (tabName === 'ananya' && window.SP.AnanyaBhakti) {
+      if (window.SP.HubUI && window.SP.HubUI.stopLiveTimer) window.SP.HubUI.stopLiveTimer();
+      window.SP.AnanyaBhakti.renderUI(document.getElementById('panel-ananya'));
     } else {
       if (window.SP.HubUI && window.SP.HubUI.stopLiveTimer) window.SP.HubUI.stopLiveTimer();
       if (tabName === 'sadhana' && window.SP.SadhanaUI) {
