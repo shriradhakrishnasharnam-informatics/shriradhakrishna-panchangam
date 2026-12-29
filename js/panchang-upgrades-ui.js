@@ -1,12 +1,12 @@
 /*
  * Shriradhakrishnasharnam Informatics — Shriradhakrishna Software Ecosystem
- * Copyright (C) 2026 B. R. Shriradhakrishnasharnam & Shriradhakrishnasharnam Informatics
+ * Copyright (C) 2026 Shriradhakrishnasharnam Informatics
  *
  * SPDX-License-Identifier: AGPL-3.0-or-later
  * See LICENSE for full AGPLv3 terms and NOTICE for trademark & commercial licensing.
  */
 
-/* Shri Panchangam — Modular UI for Panchangam Upgrades
+/* Shriradhakrishna Panchangam — Modular UI for Panchangam Upgrades
  *   - Kshaur Karma Shastric Decision Card + 9th-day log + 30-day preview
  *   - Surya & Chandra Grahan (2025–2035) section + 7-day dashboard banner
  *   - Vrat & Parva Reminder Settings (.ics export + Notifications + In-app banner)
@@ -482,13 +482,13 @@
       renderRemindersPanel();
     });
     document.getElementById('testNotifBtn').addEventListener('click', async () => {
-      let ok = await R.sendNotification('Shri Panchangam', UT('testNotifSent'));
+      let ok = await R.sendNotification('Shriradhakrishna Panchangam', UT('testNotifSent'));
       if (!ok) {
         const permRes = await R.requestNotificationPermission();
         if (permRes === 'granted') {
           settings.notificationsEnabled = true;
           R.saveSettings(settings);
-          ok = await R.sendNotification('Shri Panchangam', UT('testNotifSent'));
+          ok = await R.sendNotification('Shriradhakrishna Panchangam', UT('testNotifSent'));
         }
       }
       ctx().showToast(ok ? UT('testNotifSent') : UT('notifDenied'));

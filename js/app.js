@@ -1,12 +1,12 @@
 /*
  * Shriradhakrishnasharnam Informatics — Shriradhakrishna Software Ecosystem
- * Copyright (C) 2026 B. R. Shriradhakrishnasharnam & Shriradhakrishnasharnam Informatics
+ * Copyright (C) 2026 Shriradhakrishnasharnam Informatics
  *
  * SPDX-License-Identifier: AGPL-3.0-or-later
  * See LICENSE for full AGPLv3 terms and NOTICE for trademark & commercial licensing.
  */
 
-/* Shri Panchangam — Main UI Controller
+/* Shriradhakrishna Panchangam — Main UI Controller
  * Trilingual (hi | en | sa), Light/Dark, Offline-First PWA
  * A Shriradhakrishnasharnam Informatics Initiative
  */
@@ -959,7 +959,7 @@
       const canvas = document.getElementById('shareCanvas');
       const blob = await SC.canvasToBlob(canvas);
       if (blob && navigator.canShare) {
-        const file = new File([blob], `shri-panchangam-${isoDate(state.date)}.png`, { type: 'image/png' });
+        const file = new File([blob], `shriradhakrishna-panchangam-${isoDate(state.date)}.png`, { type: 'image/png' });
         if (navigator.canShare({ files: [file] })) {
           try {
             await navigator.share({
@@ -1143,7 +1143,7 @@
       }
     }, 60000);
 
-    // Shri Sarvam parent postMessage sync (theme & language)
+    // Shriradhakrishna Sarvam parent postMessage sync (theme & language)
     window.addEventListener('message', (e) => {
       const data = e.data;
       if (!data || typeof data !== 'object') return;

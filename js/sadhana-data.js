@@ -1,12 +1,12 @@
 /*
  * Shriradhakrishnasharnam Informatics — Shriradhakrishna Software Ecosystem
- * Copyright (C) 2026 B. R. Shriradhakrishnasharnam & Shriradhakrishnasharnam Informatics
+ * Copyright (C) 2026 Shriradhakrishnasharnam Informatics
  *
  * SPDX-License-Identifier: AGPL-3.0-or-later
  * See LICENSE for full AGPLv3 terms and NOTICE for trademark & commercial licensing.
  */
 
-/* Shri Panchangam — Shri Sadhana Presets, Starter Stotra Sangrah & Trilingual Lexicon
+/* Shriradhakrishna Panchangam — Shri Sadhana Presets, Starter Stotra Sangrah & Trilingual Lexicon
  * Covers all Panchangam upgrades (Tithi Start/End, Kshaur Karma, Grahan, Reminders, Weather/Quake)
  * and all 6 Shri Sadhana modules in hi (हिन्दी), en (English), and sa (संस्कृतम्).
  */
@@ -15,7 +15,7 @@
 
   // 9 Universal Ishta Devata & Mantra Starter Presets
   const ISHTA_PRESETS = [
-    { id: 'preset_srk', devata: 'श्री राधा कृष्ण', mantra: 'श्री राधा कृष्ण शरणम्', beads: 108, dailyTargetMalas: 1, builtIn: true },
+    { id: 'preset_srk', devata: 'श्रीराधाकृष्ण', mantra: 'श्रीराधाकृष्ण शरणम्', beads: 108, dailyTargetMalas: 1, builtIn: true },
     { id: 'preset_radha', devata: 'श्री राधा', mantra: 'श्री राधा', beads: 108, dailyTargetMalas: 1, builtIn: true },
     { id: 'preset_vasudeva', devata: 'श्री विष्णु / कृष्ण', mantra: 'ॐ नमो भगवते वासुदेवाय', beads: 108, dailyTargetMalas: 1, builtIn: true },
     { id: 'preset_shiva', devata: 'भगवान शिव', mantra: 'ॐ नमः शिवाय', beads: 108, dailyTargetMalas: 1, builtIn: true },
@@ -48,8 +48,8 @@
     },
     {
       id: 'stotra_radhakrishna_dhyan',
-      title: 'श्री राधाकृष्ण युगल ध्यानम्',
-      deity: 'श्री राधा कृष्ण',
+      title: 'श्रीराधाकृष्ण युगल ध्यानम्',
+      deity: 'श्रीराधाकृष्ण',
       category: 'dhyana',
       builtIn: true,
       text:
@@ -417,7 +417,7 @@
       sImportFullBtn: 'बैकअप आयात / मर्ज करें',
       sFullExportedToast: 'पूर्ण पञ्चाङ्ग एवं साधना बैकअप डाउनलोड हो गया!',
       sFullImportedToast: 'बैकअप सफलतापूर्वक मर्ज हो गया!',
-      sSarvamStatus: 'श्री सर्वम् सिंक: postMessage सुन रहा है (थीम व भाषा स्वतः समन्वयित)।'
+      sSarvamStatus: 'श्रीराधाकृष्ण सर्वम् सिंक: postMessage सुन रहा है (थीम व भाषा स्वतः समन्वयित)।'
     },
     en: {
       tabSadhana: 'Shri Sadhana',
@@ -649,7 +649,7 @@
       sImportFullBtn: 'Import / Merge Backup',
       sFullExportedToast: 'Full Panchang & Sadhana backup exported!',
       sFullImportedToast: 'Backup imported and merged cleanly!',
-      sSarvamStatus: 'Shri Sarvam Sync: listening for parent postMessage (theme & language).'
+      sSarvamStatus: 'Shriradhakrishna Sarvam Sync: listening for parent postMessage (theme & language).'
     },
     sa: {
       tabSadhana: 'श्रीसाधना',

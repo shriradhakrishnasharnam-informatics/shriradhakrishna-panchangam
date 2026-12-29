@@ -1,12 +1,12 @@
 /*
  * Shriradhakrishnasharnam Informatics — Shriradhakrishna Software Ecosystem
- * Copyright (C) 2026 B. R. Shriradhakrishnasharnam & Shriradhakrishnasharnam Informatics
+ * Copyright (C) 2026 Shriradhakrishnasharnam Informatics
  *
  * SPDX-License-Identifier: AGPL-3.0-or-later
  * See LICENSE for full AGPLv3 terms and NOTICE for trademark & commercial licensing.
  */
 
-/* Shri Panchangam — IndexedDB Local Storage (SRK_Panchangam_DB)
+/* Shriradhakrishna Panchangam — IndexedDB Local Storage (SRK_Panchangam_DB)
  * Personal Vrat & Sankalpa notes + 1-tap JSON Export/Import Backup.
  * 100% local, zero cloud, zero tracking.
  * A Shriradhakrishnasharnam Informatics Initiative
@@ -111,7 +111,7 @@
   async function exportBackup(prefs) {
     const notes = await getAllNotes();
     const payload = {
-      app: 'Shri Panchangam',
+      app: 'Shriradhakrishna Panchangam',
       publisher: 'Shriradhakrishnasharnam Informatics',
       schemaVersion: 1,
       dbName: DB_NAME,
@@ -124,7 +124,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `shri-panchangam-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `shriradhakrishna-panchangam-backup-${new Date().toISOString().slice(0, 10)}.json`;
     document.body.appendChild(a);
     a.click();
     a.remove();

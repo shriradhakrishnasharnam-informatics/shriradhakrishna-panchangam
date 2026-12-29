@@ -1,12 +1,12 @@
 /*
  * Shriradhakrishnasharnam Informatics — Shriradhakrishna Software Ecosystem
- * Copyright (C) 2026 B. R. Shriradhakrishnasharnam & Shriradhakrishnasharnam Informatics
+ * Copyright (C) 2026 Shriradhakrishnasharnam Informatics
  *
  * SPDX-License-Identifier: AGPL-3.0-or-later
  * See LICENSE for full AGPLv3 terms and NOTICE for trademark & commercial licensing.
  */
 
-/* Shri Panchangam — Opt-In Weather, Rain, Storm & Earthquake Alerts
+/* Shriradhakrishna Panchangam — Opt-In Weather, Rain, Storm & Earthquake Alerts
  * Free, zero-API-key open endpoints:
  *   - Weather: Open-Meteo (https://api.open-meteo.com/v1/forecast)
  *   - Earthquakes: USGS GeoJSON Feed (https://earthquake.usgs.gov/fdsnws/event/1/query)

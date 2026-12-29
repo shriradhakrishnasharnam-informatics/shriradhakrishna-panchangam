@@ -1,12 +1,12 @@
 /*
  * Shriradhakrishnasharnam Informatics — Shriradhakrishna Software Ecosystem
- * Copyright (C) 2026 B. R. Shriradhakrishnasharnam & Shriradhakrishnasharnam Informatics
+ * Copyright (C) 2026 Shriradhakrishnasharnam Informatics
  *
  * SPDX-License-Identifier: AGPL-3.0-or-later
  * See LICENSE for full AGPLv3 terms and NOTICE for trademark & commercial licensing.
  */
 
-/* Shri Panchangam — Offline Astronomical Engine
+/* Shriradhakrishna Panchangam — Offline Astronomical Engine
  * Jean Meeus (Astronomical Algorithms, 2nd ed., Ch. 25 & Ch. 47)
  * + Lahiri (Chitra Paksha) Ayanamsa
  * Zero external dependencies — 100% offline.

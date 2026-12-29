@@ -1,12 +1,12 @@
 /*
  * Shriradhakrishnasharnam Informatics — Shriradhakrishna Software Ecosystem
- * Copyright (C) 2026 B. R. Shriradhakrishnasharnam & Shriradhakrishnasharnam Informatics
+ * Copyright (C) 2026 Shriradhakrishnasharnam Informatics
  *
  * SPDX-License-Identifier: AGPL-3.0-or-later
  * See LICENSE for full AGPLv3 terms and NOTICE for trademark & commercial licensing.
  */
 
-/* Shri Panchangam — Complete Trilingual Data & Classical Sanskrit Lexicon
+/* Shriradhakrishna Panchangam — Complete Trilingual Data & Classical Sanskrit Lexicon
  * Languages: hi (हिन्दी), en (English), sa (संस्कृतम् — Classical Sanskrit)
  * A Shriradhakrishnasharnam Informatics Initiative
  */
@@ -462,9 +462,9 @@
   // Complete Trilingual UI Dictionary
   const I18N = {
     hi: {
-      appTitle: 'श्री पञ्चाङ्गम्',
+      appTitle: 'श्रीराधाकृष्ण पञ्चाङ्गम्',
       appSubtitle: 'शुद्धं • सुलभम् • अन्तर्जालरहितम्',
-      docTitle: 'श्री पञ्चाङ्गम् | Shri Panchangam',
+      docTitle: 'श्रीराधाकृष्ण पञ्चाङ्गम् | Shriradhakrishna Panchangam',
       tabDashboard: 'पञ्चाङ्गम्',
       tabMuhurta: 'मुहूर्त व व्रत',
       tabSankalpa: 'सङ्कल्प',
@@ -623,7 +623,7 @@
       confirmClearAll: 'क्या आप सभी स्थानीय नोट्स हटाना चाहते हैं? पहले बैकअप लेना उचित है।',
       exportSuccess: 'JSON बैकअप डाउनलोड हो गया।',
       importSuccess: 'बैकअप सफलतापूर्वक आयात हुआ! जोड़े गए नोट्स:',
-      importError: 'अमान्य बैकअप फ़ाइल। कृपया सही Shri Panchangam JSON फ़ाइल चुनें।',
+      importError: 'अमान्य बैकअप फ़ाइल। कृपया सही Shriradhakrishna Panchangam JSON फ़ाइल चुनें।',
       swStatusLabel: 'ऑफ़लाइन PWA स्थिति:',
       swReady: 'सक्रिय — पूर्णतः ऑफ़लाइन उपलब्ध',
       swPending: 'कैश तैयार हो रहा है…',
@@ -643,8 +643,8 @@
       invalidCoords: 'कृपया मान्य अक्षांश (-66.5 से 66.5) एवं देशान्तर (-180 से 180) दर्ज करें।',
       cityUpdated: 'स्थान अपडेट किया गया:',
       // About Modal
-      aboutTitle: 'श्री पञ्चाङ्गम् के विषय में',
-      aboutBody: 'श्री पञ्चाङ्गम् एक निःशुल्क, विज्ञापन-रहित, ट्रैकर-रहित एवं १००% ऑफ़लाइन-प्रथम वेब ऐप है। सभी खगोलीय गणनाएँ, सङ्कल्प निर्माण और व्यक्तिगत नोट्स केवल आपके डिवाइस पर निष्पादित व सुरक्षित होते हैं। किसी भी लॉगिन या खाते की आवश्यकता नहीं है।',
+      aboutTitle: 'श्रीराधाकृष्ण पञ्चाङ्गम् के विषय में',
+      aboutBody: 'श्रीराधाकृष्ण पञ्चाङ्गम् एक निःशुल्क, विज्ञापन-रहित, ट्रैकर-रहित एवं १००% ऑफ़लाइन-प्रथम वेब ऐप है। सभी खगोलीय गणनाएँ, सङ्कल्प निर्माण और व्यक्तिगत नोट्स केवल आपके डिवाइस पर निष्पादित व सुरक्षित होते हैं। किसी भी लॉगिन या खाते की आवश्यकता नहीं है।',
       closeBtn: 'बन्द करें',
       liveUrlLabel: 'लाइव वेबसाइट:',
       privacyBadge: 'शून्य विज्ञापन • शून्य ट्रैकर • १००% निजी',
@@ -654,9 +654,9 @@
       noticeLinkLabel: 'ट्रेडमार्क व कानूनी सूचना (NOTICE.md)'
     },
     en: {
-      appTitle: 'Shri Panchangam',
+      appTitle: 'Shriradhakrishna Panchangam',
       appSubtitle: 'Pure • Accessible • Offline-First',
-      docTitle: 'Shri Panchangam | श्री पञ्चाङ्गम्',
+      docTitle: 'Shriradhakrishna Panchangam | श्रीराधाकृष्ण पञ्चाङ्गम्',
       tabDashboard: 'Panchang',
       tabMuhurta: 'Muhurta & Vrat',
       tabSankalpa: 'Sankalpa',
@@ -815,7 +815,7 @@
       confirmClearAll: 'Delete all locally stored notes? Exporting a JSON backup first is recommended.',
       exportSuccess: 'JSON backup downloaded.',
       importSuccess: 'Backup imported successfully! Notes added:',
-      importError: 'Invalid backup file. Please choose a valid Shri Panchangam JSON file.',
+      importError: 'Invalid backup file. Please choose a valid Shriradhakrishna Panchangam JSON file.',
       swStatusLabel: 'Offline PWA Status:',
       swReady: 'Active — Ready 100% Offline',
       swPending: 'Preparing offline cache…',
@@ -835,8 +835,8 @@
       invalidCoords: 'Please enter valid Latitude (-66.5 to 66.5) and Longitude (-180 to 180).',
       cityUpdated: 'Location updated:',
       // About Modal
-      aboutTitle: 'About Shri Panchangam',
-      aboutBody: 'Shri Panchangam is a free, zero-ad, zero-tracker, 100% offline-first Progressive Web App. All astronomical calculations, Sankalpa generation, and personal notes run strictly on your own device without logins or external servers.',
+      aboutTitle: 'About Shriradhakrishna Panchangam',
+      aboutBody: 'Shriradhakrishna Panchangam is a free, zero-ad, zero-tracker, 100% offline-first Progressive Web App. All astronomical calculations, Sankalpa generation, and personal notes run strictly on your own device without logins or external servers.',
       closeBtn: 'Close',
       liveUrlLabel: 'Live App URL:',
       privacyBadge: 'Zero Ads • Zero Trackers • 100% Local',
@@ -848,7 +848,7 @@
     sa: {
       appTitle: 'श्रीपञ्चाङ्गम्',
       appSubtitle: 'शुद्धं • सुलभम् • अन्तर्जालरहितम्',
-      docTitle: 'श्रीपञ्चाङ्गम् | Shri Panchangam',
+      docTitle: 'श्रीपञ्चाङ्गम् | Shriradhakrishna Panchangam',
       tabDashboard: 'पञ्चाङ्गम्',
       tabMuhurta: 'मुहूर्तं व्रतं च',
       tabSankalpa: 'सङ्कल्पः',
@@ -1007,7 +1007,7 @@
       confirmClearAll: 'किं सर्वाणि टिप्पण्यानि निष्कासयितुम् इच्छति? पूर्वं प्रतिलिपिं रक्षेत्।',
       exportSuccess: 'JSON प्रतिलिपिः अवतारिता।',
       importSuccess: 'प्रतिलिपिः सफलतापूर्वकम् आयाता! योजितानि टिप्पण्यानि:',
-      importError: 'अमान्या सञ्चिका। कृपया शुद्धा Shri Panchangam JSON सञ्चिका चीयताम्।',
+      importError: 'अमान्या सञ्चिका। कृपया शुद्धा Shriradhakrishna Panchangam JSON सञ्चिका चीयताम्।',
       swStatusLabel: 'अन्तर्जालरहिता स्थितिः:',
       swReady: 'सक्रिया — पूर्णतः अन्तर्जालरहिता',
       swPending: 'सज्जीक्रियते…',

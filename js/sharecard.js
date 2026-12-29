@@ -1,21 +1,21 @@
 /*
  * Shriradhakrishnasharnam Informatics — Shriradhakrishna Software Ecosystem
- * Copyright (C) 2026 B. R. Shriradhakrishnasharnam & Shriradhakrishnasharnam Informatics
+ * Copyright (C) 2026 Shriradhakrishnasharnam Informatics
  *
  * SPDX-License-Identifier: AGPL-3.0-or-later
  * See LICENSE for full AGPLv3 terms and NOTICE for trademark & commercial licensing.
  */
 
-/* Shri Panchangam — High-Resolution HTML5 Canvas Share Card Generator
+/* Shriradhakrishna Panchangam — High-Resolution HTML5 Canvas Share Card Generator
  * Produces WhatsApp-ready PNG cards (1080x1350 portrait / 1080x1080 square)
- * Footer: Shri Panchangam • Shriradhakrishnasharnam Informatics
- * Live URL: https://shriradhakrishnasharnam-informatics.github.io/shri-panchangam/
+ * Footer: Shriradhakrishna Panchangam • Shriradhakrishnasharnam Informatics
+ * Live URL: https://shriradhakrishnasharnam-informatics.github.io/shriradhakrishna-panchangam/
  */
 (function (global) {
   'use strict';
 
-  const LIVE_URL = 'https://shriradhakrishnasharnam-informatics.github.io/shri-panchangam/';
-  const FOOTER_CREDIT = 'Shri Panchangam • Shriradhakrishnasharnam Informatics';
+  const LIVE_URL = 'https://shriradhakrishnasharnam-informatics.github.io/shriradhakrishna-panchangam/';
+  const FOOTER_CREDIT = 'Shriradhakrishna Panchangam • Shriradhakrishnasharnam Informatics';
 
   function roundRectPath(ctx, x, y, w, h, r) {
     ctx.beginPath();
@@ -313,7 +313,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `shri-panchangam-${dateStr}.png`;
+        a.download = `shriradhakrishna-panchangam-${dateStr}.png`;
         document.body.appendChild(a);
         a.click();
         a.remove();

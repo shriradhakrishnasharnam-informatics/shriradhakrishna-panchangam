@@ -1,12 +1,12 @@
 /*
  * Shriradhakrishnasharnam Informatics — Shriradhakrishna Software Ecosystem
- * Copyright (C) 2026 B. R. Shriradhakrishnasharnam & Shriradhakrishnasharnam Informatics
+ * Copyright (C) 2026 Shriradhakrishnasharnam Informatics
  *
  * SPDX-License-Identifier: AGPL-3.0-or-later
  * See LICENSE for full AGPLv3 terms and NOTICE for trademark & commercial licensing.
  */
 
-/* Shri Panchangam — Shri Sadhana IndexedDB (SRK_Sadhana_DB)
+/* Shriradhakrishna Panchangam — Shri Sadhana IndexedDB (SRK_Sadhana_DB)
  * Isolated database so existing SRK_Panchangam_DB notes are NEVER wiped or altered.
  * Stores: profiles, logs, sankalpas, stotras, meta (incl. Kshaur Karma completion log).
  * Supports deduplicating Devanagari Stotra JSON import & unified full backup export/merge.
@@ -234,7 +234,7 @@
     ]);
 
     const payload = {
-      app: 'Shri Panchangam + Shri Sadhana',
+      app: 'Shriradhakrishna Panchangam + Shri Sadhana',
       publisher: 'Shriradhakrishnasharnam Informatics',
       license: 'GNU AGPLv3',
       schemaVersion: 2,
@@ -257,7 +257,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `shri-panchangam-sadhana-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `shriradhakrishna-panchangam-sadhana-backup-${new Date().toISOString().slice(0, 10)}.json`;
     document.body.appendChild(a);
     a.click();
     a.remove();

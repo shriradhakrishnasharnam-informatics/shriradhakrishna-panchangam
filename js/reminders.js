@@ -1,12 +1,12 @@
 /*
  * Shriradhakrishnasharnam Informatics — Shriradhakrishna Software Ecosystem
- * Copyright (C) 2026 B. R. Shriradhakrishnasharnam & Shriradhakrishnasharnam Informatics
+ * Copyright (C) 2026 Shriradhakrishnasharnam Informatics
  *
  * SPDX-License-Identifier: AGPL-3.0-or-later
  * See LICENSE for full AGPLv3 terms and NOTICE for trademark & commercial licensing.
  */
 
-/* Shri Panchangam — Customizable Vrat & Parva Reminders
+/* Shriradhakrishna Panchangam — Customizable Vrat & Parva Reminders
  * Triple-Reliability:
  *   1. Browser / PWA Notifications API (with permission & test trigger)
  *   2. Prominent In-App Upcoming Vrat Banner (today & tomorrow)
@@ -196,18 +196,18 @@
     const lines = [
       'BEGIN:VCALENDAR',
       'VERSION:2.0',
-      'PRODID:-//Shriradhakrishnasharnam Informatics//Shri Panchangam//EN',
+      'PRODID:-//Shriradhakrishnasharnam Informatics//Shriradhakrishna Panchangam//EN',
       'CALSCALE:GREGORIAN',
       'METHOD:PUBLISH',
-      'X-WR-CALNAME:Shri Panchangam Vrat Reminders',
-      'X-WR-CALDESC:Offline Vrat, Ekadashi, Pradosh, Sankranti and Grahan reminders by Shri Panchangam (GNU AGPLv3)'
+      'X-WR-CALNAME:Shriradhakrishna Panchangam Vrat Reminders',
+      'X-WR-CALDESC:Offline Vrat, Ekadashi, Pradosh, Sankranti and Grahan reminders by Shriradhakrishna Panchangam (GNU AGPLv3)'
     ];
 
     events.forEach((ev, idx) => {
       const ds = fmtIcsDate(ev.date);
       const de = fmtIcsDate(nextDayDate(ev.date));
-      const uid = `srk-vrat-${ev.type}-${ds}-${idx}@shri-panchangam`;
-      const desc = `Shri Panchangam reminder (${city.custom ? city.label : city.name.en}). Computed offline with Lahiri Ayanamsa. https://shriradhakrishnasharnam-informatics.github.io/shri-panchangam/`;
+      const uid = `srk-vrat-${ev.type}-${ds}-${idx}@shriradhakrishna-panchangam`;
+      const desc = `Shriradhakrishna Panchangam reminder (${city.custom ? city.label : city.name.en}). Computed offline with Lahiri Ayanamsa. https://shriradhakrishnasharnam-informatics.github.io/shriradhakrishna-panchangam/`;
 
       lines.push('BEGIN:VEVENT');
       lines.push(`UID:${uid}`);
@@ -250,7 +250,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `shri-panchangam-vrats-${startDate.year}-${String(startDate.month + 1).padStart(2, '0')}.ics`;
+    a.download = `shriradhakrishna-panchangam-vrats-${startDate.year}-${String(startDate.month + 1).padStart(2, '0')}.ics`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -302,7 +302,7 @@
     const relevant = upcoming.filter((e) => e.daysFromStart === 0 || (e.daysFromStart === 1 && (settings.leadMode === 'eve' || settings.leadMode === 'both')));
     if (relevant.length === 0) return;
     const body = relevant.map((e) => `${e.daysFromStart === 0 ? '• ' : '→ '}${e.title}`).join('\n');
-    const ok = await sendNotification('Shri Panchangam • Vrat Reminder', body);
+    const ok = await sendNotification('Shriradhakrishna Panchangam • Vrat Reminder', body);
     if (ok) {
       settings.lastNotifiedKey = key;
       saveSettings(settings);

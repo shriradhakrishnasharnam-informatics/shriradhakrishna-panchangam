@@ -1,19 +1,19 @@
 /*
  * Shriradhakrishnasharnam Informatics — Shriradhakrishna Software Ecosystem
- * Copyright (C) 2026 B. R. Shriradhakrishnasharnam & Shriradhakrishnasharnam Informatics
+ * Copyright (C) 2026 Shriradhakrishnasharnam Informatics
  *
  * SPDX-License-Identifier: AGPL-3.0-or-later
  * See LICENSE for full AGPLv3 terms and NOTICE for trademark & commercial licensing.
  */
 
-/* Shri Panchangam — "Shri Sadhana" (श्री साधना) Full Workspace UI
+/* Shriradhakrishna Panchangam — "Shri Sadhana" (श्री साधना) Full Workspace UI
  * Implements all 6 modules:
  *   1. Custom Ishta Devata & Multi-Mantra Profile Manager
  *   2. Tactile Digital 108-Bead Mala Ring & Likhit Naam Jaap Counter
  *   3. Sankalpa Tracker, Live Panchang Synergy & 90-Day Streak Heatmap
  *   4. Stotra, Path & Mantra Sangrah (Auto-Scroll + Deduplicating JSON Import)
  *   5. Dhyana & Guided Pranayama Timer (Web Audio API Singing Bowl / Gong)
- *   6. Unified Full Panchang & Sadhana Backup (.json) + Shri Sarvam Sync
+ *   6. Unified Full Panchang & Sadhana Backup (.json) + Shriradhakrishna Sarvam Sync
  */
 (function (global) {
   'use strict';
@@ -998,7 +998,7 @@
           <input type="file" id="importFullFile" accept="application/json,.json" hidden>
         </div>
         <div class="disclaimer-box" style="margin-top:16px">
-          <strong>Shri Sarvam:</strong> ${esc(UT('sSarvamStatus'))}
+          <strong>Shriradhakrishna Sarvam:</strong> ${esc(UT('sSarvamStatus'))}
         </div>
       </div>
     `;

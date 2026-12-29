@@ -1,20 +1,20 @@
 /*
  * Shriradhakrishnasharnam Informatics — Shriradhakrishna Software Ecosystem
- * Copyright (C) 2026 B. R. Shriradhakrishnasharnam & Shriradhakrishnasharnam Informatics
+ * Copyright (C) 2026 Shriradhakrishnasharnam Informatics
  *
  * SPDX-License-Identifier: AGPL-3.0-or-later
  * See LICENSE for full AGPLv3 terms and NOTICE for trademark & commercial licensing.
  */
 
-/* Shri Panchangam — Offline-First Service Worker (v2.0.0)
+/* Shriradhakrishna Panchangam — Offline-First Service Worker (v2.0.0)
  * Relative paths (./) for GitHub Pages subpath deployment.
  * A Shriradhakrishnasharnam Informatics Initiative
  */
 'use strict';
 
-const CACHE_VERSION = 'shri-panchangam-v2.0.0';
-const FONT_CACHE = 'shri-panchangam-fonts-v1';
-const DATA_CACHE = 'shri-panchangam-live-v1';
+const CACHE_VERSION = 'shriradhakrishna-panchangam-v2.0.0';
+const FONT_CACHE = 'shriradhakrishna-panchangam-fonts-v1';
+const DATA_CACHE = 'shriradhakrishna-panchangam-live-v1';
 
 const APP_SHELL = [
   './',

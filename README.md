@@ -1,19 +1,15 @@
-<p align="center">
-  <img src="assets/icons/shriradhakrishnasharnam-informatics-logo.svg" width="180" alt="Shriradhakrishnasharnam Informatics" />
-</p>
-
-# श्री पञ्चाङ्गम् | Shri Panchangam
+# श्रीराधाकृष्ण पञ्चाङ्गम् | Shriradhakrishna Panchangam
 
 **शुद्धं, सुलभं, अन्तर्जालरहितम् — 100% Offline-First Hindu Almanac, Shri Sadhana & Environmental Awareness PWA**
 
-[![Live App](https://img.shields.io/badge/Live_App-GitHub_Pages-D84315?style=for-the-badge)](https://shriradhakrishnasharnam-informatics.github.io/shri-panchangam/)
+[![Live App](https://img.shields.io/badge/Live_App-GitHub_Pages-D84315?style=for-the-badge)](https://shriradhakrishnasharnam-informatics.github.io/shriradhakrishna-panchangam/)
 [![License: GNU AGPLv3](https://img.shields.io/badge/License-GNU_AGPLv3-1E3A8A?style=for-the-badge)](./LICENSE)
 [![Offline First](https://img.shields.io/badge/PWA-100%25_Offline-2E7D32?style=for-the-badge)](#privacy--offline-architecture)
 [![Languages](https://img.shields.io/badge/UI-हिन्दी_%7C_English_%7C_संस्कृतम्-6A1B9A?style=for-the-badge)](#trilingual-support)
 
-**Shri Panchangam** is a fast, ad-free, privacy-respecting Progressive Web App (PWA) for daily Hindu Panchang calculations, **Shri Sadhana** practice, Shastric Muhurta guidance, eclipse tracking, Vrat reminders, Classical Sanskrit Sankalpa generation, and opt-in weather & earthquake awareness. Built to run smoothly on Smartphone, Tablet, Chromebook, Googlebook, Laptop, Desktop & Cloud without requiring an account sign-in.
+**Shriradhakrishna Panchangam** is a fast, ad-free, privacy-respecting Progressive Web App (PWA) for daily Hindu Panchang calculations, **Shri Sadhana** practice, Shastric Muhurta guidance, eclipse tracking, Vrat reminders, Classical Sanskrit Sankalpa generation, and opt-in weather & earthquake awareness. Built to run smoothly on Smartphone, Tablet, Chromebook, Googlebook, Laptop, Desktop & Cloud without requiring an account sign-in.
 
-👉 **Launch Live App:** [https://shriradhakrishnasharnam-informatics.github.io/shri-panchangam/](https://shriradhakrishnasharnam-informatics.github.io/shri-panchangam/)
+👉 **Launch Live App:** [https://shriradhakrishnasharnam-informatics.github.io/shriradhakrishna-panchangam/](https://shriradhakrishnasharnam-informatics.github.io/shriradhakrishna-panchangam/)
 
 ---
 
@@ -53,13 +49,13 @@
 * **Offline-First Caching:** Cached locally with *Last updated* timestamp and graceful offline fallback (zero uncaught errors).
 
 ### 6. Shri Sadhana (श्री साधना) Workspace (`#sadhana`)
-All 6 modules integrated directly inside Shri Panchangam:
-1. **Custom Ishta Devata & Multi-Mantra Manager:** 9 universal starter presets (*Shri Radha Krishna Sharanam, Shri Radha, Om Namo Bhagavate Vasudevaya, Om Namah Shivaya, Shri Ram Jai Ram, Ganesha, Hanuman, Durga, Gayatri*) plus unlimited custom profiles (`27`, `54`, `108`, or custom beads).
+All 6 modules integrated directly inside Shriradhakrishna Panchangam:
+1. **Custom Ishta Devata & Multi-Mantra Manager:** 9 universal starter presets (*Shriradhakrishna Sharanam, Shri Radha, Om Namo Bhagavate Vasudevaya, Om Namah Shivaya, Shri Ram Jai Ram, Ganesha, Hanuman, Durga, Gayatri*) plus unlimited custom profiles (`27`, `54`, `108`, or custom beads).
 2. **Tactile Digital 108-Bead Mala & Likhit Naam Jaap:** Interactive SVG 108-bead ring (*Tulsi, Rudraksha, Sandalwood, Grayscale*), Sumeru completion chime, **Likhit Naam Jaap** writing mode syncing the exact same count, offline **Web Audio API** sound, haptics, **Spacebar / Volume-key** counting, **Screen Wake Lock**, Undo (`-1`), and Accidental-Reset Lock.
 3. **Sankalpa Tracker & Analytics:** Long-term vows with daily pace calculator, live Panchang synergy header, current/longest streak, monthly/lifetime totals, **90-day streak heatmap**, per-Ishta breakdown, and print-friendly summary.
 4. **Stotra, Path & Mantra Sangrah:** Authentic starter Devanagari stotras, font size & line spacing sliders, auto-scroll play/pause, Custom Stotra Creator, and **Deduplicating Devanagari JSON Importer/Exporter**.
 5. **Dhyana & Guided Pranayama Timer:** Offline Web Audio API start/interval/end bells with guided breathing cadences (*Anulom-Vilom, 4-4-4-4 Sama Vritti, 4-7-8 Calm, Custom*) legible in Grayscale mode.
-6. **Unified Backup & Shri Sarvam Sync:** Dedicated **`SRK_Sadhana_DB`** (leaving `SRK_Panchangam_DB` untouched), 1-tap **Export / Merge Full Panchang & Sadhana Backup (`.json`)**, and `postMessage` theme/language sync from parent **Shri Sarvam**.
+6. **Unified Backup & Shriradhakrishna Sarvam Sync:** Dedicated **`SRK_Sadhana_DB`** (leaving `SRK_Panchangam_DB` untouched), 1-tap **Export / Merge Full Panchang & Sadhana Backup (`.json`)**, and `postMessage` theme/language sync from parent **Shriradhakrishna Sarvam**.
 
 ### 7. Additional Core Features
 * **1-Tap Classical Sanskrit Sankalpa Generator (`#sankalpa`)** with Purnimanta/Amanta toggle, gender-inflected Gotra/Name suffixes, word-by-word breakdown, and 1-tap Copy.
@@ -88,8 +84,8 @@ Every visible label, rule, badge, button, tab, date, month, weekday, and toast s
 No build step or backend server is required:
 
 ```bash
-git clone https://github.com/Shriradhakrishnasharnam-Informatics/shri-panchangam.git
-cd shri-panchangam
+git clone https://github.com/Shriradhakrishnasharnam-Informatics/shriradhakrishna-panchangam.git
+cd shriradhakrishna-panchangam
 # Serve with any static server (e.g., Python)
 python3 -m http.server 8000
 ```
@@ -108,7 +104,7 @@ Under the GNU AGPLv3, you are free to use, study, share, and modify this softwar
 
 ## Trademark Notice (AGPLv3 Section 7(e))
 
-Pursuant to **Section 7(e)** of the GNU Affero General Public License v3.0, **Shriradhakrishnasharnam Informatics**, **Shri Panchangam** (**श्री पञ्चाङ्गम्**), **Shri Sadhana** (**श्री साधना**), all other **Shri** ecosystem product names (including *Shri Pratispardha*, *Shri Karyalaya*, *Shri Vittam*, *Shri Aarogyam*, *Shri Anveshaka*, and *Shri Sarvam*), and the **श्री** favicon/emblem badge ([`favicon.svg`](./favicon.svg)) remain the exclusive trademarks and brand identifiers of **B. R. Shriradhakrishnasharnam & Shriradhakrishnasharnam Informatics**.
+Pursuant to **Section 7(e)** of the GNU Affero General Public License v3.0, **Shriradhakrishnasharnam Informatics**, **Shriradhakrishna Panchangam** (**श्रीराधाकृष्ण पञ्चाङ्गम्**), **Shri Sadhana** (**श्री साधना**), all other **Shri** ecosystem product names (including *Shriradhakrishna Pratispardha*, *Shriradhakrishna Karyalaya*, *Shriradhakrishna Vittam*, *Shriradhakrishna Aarogyam*, *Shriradhakrishna Anveshaka*, and *Shriradhakrishna Sarvam*), and the **श्री** favicon/emblem badge ([`favicon.svg`](./favicon.svg)) remain the exclusive trademarks and brand identifiers of **Shriradhakrishnasharnam Informatics**.
 
 While the source code is licensed under GNU AGPLv3, that license does **not** grant permission to use these names or visual brand assets to endorse, rebrand, or imply official affiliation with forked, modified, or derivative versions without prior written permission. See [NOTICE.md](./NOTICE.md) for details.
 
@@ -121,4 +117,13 @@ Contributions (bug fixes, astronomical refinements, documentation, stotra collec
 * **English:** A Shriradhakrishnasharnam Informatics Initiative
 * **हिन्दी:** श्रीराधाकृष्णशरणम् इन्फॉर्मेटिक्स का एक उपक्रम
 * **संस्कृतम्:** श्रीराधाकृष्णशरणम् इन्फॉर्मेटिक्स इत्यस्य उपक्रमः
-* **Source Code:** [Source Code (GNU AGPLv3)](https://github.com/Shriradhakrishnasharnam-Informatics/shri-panchangam)
+* **Source Code:** [Source Code (GNU AGPLv3)](https://github.com/Shriradhakrishnasharnam-Informatics/shriradhakrishna-panchangam)
+
+---
+
+<div align="center">
+  <img src="https://raw.githubusercontent.com/shriradhakrishnasharnam-informatics/.github/main/assets/shriradhakrishnasharnam-informatics-logo.svg" width="72" alt="Shriradhakrishnasharnam Informatics" />
+  <p><strong>An Initiative of Shriradhakrishnasharnam Informatics — Shriradhakrishna Software Ecosystem</strong><br/>
+  <span>श्रीराधाकृष्णशरणम् इन्फॉर्मेटिक्स का एक उपक्रम • श्रीराधाकृष्णशरणम् इन्फॉर्मेटिक्स इत्यस्य उपक्रमः</span><br/>
+  <strong>Jai Shriradhakrishna • जय श्रीराधाकृष्णः</strong></p>
+</div>
