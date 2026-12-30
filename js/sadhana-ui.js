@@ -294,8 +294,21 @@
   }
 
   function setSubTab(sub) {
-    const valid = ['ananya', 'puja', 'stotra', 'ekadashi', 'mala', 'dhyana', 'sankalpa', 'data'];
-    sadhana.subTab = valid.includes(sub) ? sub : 'ananya';
+    // Route legacy subtab names directly to the right view inside the unified Ananya Upasana sanctuary (zero duplicate tabs!)
+    const routeToAnanya = {
+      puja: 'puja', ekadashi: 'ekadashi', stotra: 'treasury',
+      dhyana: 'naad', sankalpa: 'sankalp', mala: 'mala', dainandini: 'dainandini'
+    };
+    if (routeToAnanya[sub] && global.SP && global.SP.AnanyaBhakti) {
+      sadhana.subTab = 'ananya';
+      sadhana.initialAnanyaSub = routeToAnanya[sub];
+    } else if (['ananya', 'custom_stotra', 'data'].includes(sub)) {
+      sadhana.subTab = sub;
+      if (sub === 'ananya') sadhana.initialAnanyaSub = sadhana.initialAnanyaSub || 'mala';
+    } else {
+      sadhana.subTab = 'ananya';
+      sadhana.initialAnanyaSub = 'mala';
+    }
     render();
   }
 
@@ -306,11 +319,12 @@
     if (!sadhana.initialized) await loadAllData();
     const isEn = ctx().getLang() === 'en';
     const isSa = ctx().getLang() === 'sa';
+    if (!['ananya', 'custom_stotra', 'data'].includes(sadhana.subTab)) sadhana.subTab = 'ananya';
 
     root.innerHTML = `
       <div class="section-head" style="margin-top:0">
         <div>
-          <h2>ॐ ${esc(UT('sadhanaTitle'))}</h2>
+          <h2>${sIcon('sadhana', 20)} ${esc(UT('sadhanaTitle'))}</h2>
           <p class="section-sub">${esc(UT('sadhanaSubtitle'))}</p>
         </div>
       </div>
@@ -318,14 +332,9 @@
       ${buildPanchangSynergyHTML()}
 
       <div class="sadhana-subtabs" role="tablist" aria-label="Shriradhakrishna Sadhana sections">
-        <button type="button" class="chip-btn" data-ssub="ananya" aria-pressed="${sadhana.subTab === 'ananya'}">${sIcon('vrat', 15)} ${isEn ? 'Ananya Bhakti & Jaap' : (isSa ? 'अनन्यभक्तिः जपश्च' : 'अनन्य भक्ति एवं जप')}</button>
-        <button type="button" class="chip-btn" data-ssub="stotra" aria-pressed="${sadhana.subTab === 'stotra'}">${sIcon('bhakti', 15)} ${isEn ? 'Stotra, Aarti, Chalisa & Pujan (55)' : (isSa ? 'स्तोत्र-पूजन-कोशः (५५)' : 'स्तोत्र, आरती, चालीसा व पूजन (५५)')}</button>
-        <button type="button" class="chip-btn" data-ssub="ekadashi" aria-pressed="${sadhana.subTab === 'ekadashi'}">${sIcon('utsav', 15)} ${isEn ? '26 Ekadashi Kathas & Rules' : (isSa ? '२६ एकादशीकथाः नियमाश्च' : '२६ एकादशी कथा व नियम')}</button>
-        <button type="button" class="chip-btn" data-ssub="puja" aria-pressed="${sadhana.subTab === 'puja'}">${sIcon('festivals', 15)} ${isEn ? 'Manas Puja (12 Upacharas)' : (isSa ? 'मानसपूजा (१२ उपचाराः)' : 'मानस पूजा (१२ उपचार)')}</button>
-        <button type="button" class="chip-btn" data-ssub="mala" aria-pressed="${sadhana.subTab === 'mala'}">${sIcon('sadhana', 15)} ${esc(UT('sSubMala'))}</button>
-        <button type="button" class="chip-btn" data-ssub="dhyana" aria-pressed="${sadhana.subTab === 'dhyana'}">${sIcon('vedicTime', 15)} ${isEn ? 'Dhyana, Timer & Naad' : (isSa ? 'ध्यानं नादश्च' : 'ध्यान, टाइमर एवं नाद')}</button>
-        <button type="button" class="chip-btn" data-ssub="sankalpa" aria-pressed="${sadhana.subTab === 'sankalpa'}">${sIcon('sankalpa', 15)} ${esc(UT('sSubSankalpa'))}</button>
-        <button type="button" class="chip-btn" data-ssub="data" aria-pressed="${sadhana.subTab === 'data'}">${sIcon('download', 15)} ${isEn ? 'Offline & Backup' : (isSa ? 'ऑफ़लाइन-सुरक्षा' : 'ऑफ़लाइन एवं बैकअप')}</button>
+        <button type="button" class="chip-btn" data-ssub="ananya" aria-pressed="${sadhana.subTab === 'ananya'}">${sIcon('vrat', 15)} ${isEn ? 'Ananya Upasana' : (isSa ? 'अनन्य-उपासना' : 'अनन्य उपासना')}</button>
+        <button type="button" class="chip-btn" data-ssub="custom_stotra" aria-pressed="${sadhana.subTab === 'custom_stotra'}">${sIcon('bhakti', 15)} ${isEn ? 'My Custom Stotras' : (isSa ? 'स्वकीयस्तोत्रकोशः' : 'निजी स्तोत्र संग्रह')}</button>
+        <button type="button" class="chip-btn" data-ssub="data" aria-pressed="${sadhana.subTab === 'data'}">${sIcon('save', 15)} ${isEn ? 'Backup & Vault' : (isSa ? 'दत्तांश-सुरक्षा' : 'बैकअप एवं डेटा')}</button>
       </div>
 
       <div id="sadhanaPaneHost"></div>
@@ -339,52 +348,24 @@
       btn.addEventListener('click', () => {
         if (global.SP.AnanyaBhakti && global.SP.AnanyaBhakti.stopTimers) global.SP.AnanyaBhakti.stopTimers();
         sadhana.subTab = btn.dataset.ssub;
+        if (btn.dataset.ssub === 'ananya') sadhana.initialAnanyaSub = null;
         render();
       });
     });
 
-    if (sadhana.subTab !== 'stotra') exitFocusMode();
+    if (sadhana.subTab !== 'custom_stotra') exitFocusMode();
     const extra = document.getElementById('sadhanaExtraHost');
     const host = document.getElementById('sadhanaPaneHost');
     if (extra) extra.innerHTML = '';
 
     if (sadhana.subTab === 'ananya' && global.SP.AnanyaBhakti) {
-      global.SP.AnanyaBhakti.renderUI(host, { sub: 'mala' });
-    } else if (sadhana.subTab === 'puja' && global.SP.AnanyaBhakti) {
-      global.SP.AnanyaBhakti.renderEmbedded(host, 'puja');
-    } else if (sadhana.subTab === 'ekadashi' && global.SP.AnanyaBhakti) {
-      global.SP.AnanyaBhakti.renderEmbedded(host, 'ekadashi');
-    } else if (sadhana.subTab === 'mala') {
-      renderMalaPane();
-    } else if (sadhana.subTab === 'sankalpa') {
-      renderSankalpaPane();
-    } else if (sadhana.subTab === 'stotra') {
-      // Show FULL 55-text Ananya Bhakti Treasury FIRST (Pratah, Stotra, Kavach, Chalisa, Aarti, Pujan)!
-      if (global.SP.AnanyaBhakti) {
-        host.innerHTML = `<div id="sadhanaTreasuryMount"></div>`;
-        global.SP.AnanyaBhakti.renderEmbedded(document.getElementById('sadhanaTreasuryMount'), 'treasury');
-        if (extra) {
-          extra.innerHTML = `<details class="suite-card" style="margin-top:0.85rem;"><summary style="cursor:pointer;font-weight:700;">${isEn ? 'My Custom / Imported Stotra Library' : 'मेरा निजी / आयातित स्तोत्र संग्रह'}</summary><div id="sadhanaCustomStotraHost" style="margin-top:0.8rem;"></div></details>`;
-          const customHost = document.getElementById('sadhanaCustomStotraHost');
-          if (customHost) {
-            renderStotraPane(customHost);
-          }
-        }
-      } else {
-        renderStotraPane();
-      }
-    } else if (sadhana.subTab === 'dhyana') {
-      renderDhyanaPane();
-      if (extra && global.SP.AnanyaBhakti) {
-        extra.innerHTML = `<div class="suite-card"><h3 style="margin-top:0;">${isEn ? 'Offline Tanpura / Om Naad Engine' : 'ऑफ़लाइन तानपुरा / ॐ नाद इंजन'}</h3><div id="sadhanaNaadMount"></div></div>`;
-        global.SP.AnanyaBhakti.renderEmbedded(document.getElementById('sadhanaNaadMount'), 'naad');
-      }
+      const targetSub = sadhana.initialAnanyaSub || undefined;
+      sadhana.initialAnanyaSub = null;
+      global.SP.AnanyaBhakti.renderUI(host, targetSub ? { sub: targetSub } : {});
+    } else if (sadhana.subTab === 'custom_stotra') {
+      renderStotraPane(host);
     } else if (sadhana.subTab === 'data') {
       renderDataPane();
-      if (extra && global.SP.AnanyaBhakti) {
-        extra.innerHTML = `<div id="sadhanaOfflineDlMount"></div>`;
-        global.SP.AnanyaBhakti.renderEmbedded(document.getElementById('sadhanaOfflineDlMount'), 'offline');
-      }
     }
 
     syncWakeLock();
@@ -421,8 +402,8 @@
       </div>
 
       <div class="segmented" style="max-width:380px;margin:12px auto">
-        <button type="button" class="seg-btn" id="modeTapBtn" aria-pressed="${sadhana.mode === 'tap'}">📿 ${esc(UT('sModeTap'))}</button>
-        <button type="button" class="seg-btn" id="modeLikhitBtn" aria-pressed="${sadhana.mode === 'likhit'}">✍ ${esc(UT('sModeLikhit'))}</button>
+        <button type="button" class="seg-btn" id="modeTapBtn" aria-pressed="${sadhana.mode === 'tap'}">${sIcon('sadhana', 14)} ${esc(UT('sModeTap'))}</button>
+        <button type="button" class="seg-btn" id="modeLikhitBtn" aria-pressed="${sadhana.mode === 'likhit'}">${sIcon('edit', 14)} ${esc(UT('sModeLikhit'))}</button>
       </div>
 
       ${sadhana.mode === 'tap' ? `
@@ -459,11 +440,11 @@
             <option value="gray" ${mp.theme === 'gray' ? 'selected' : ''}>${esc(UT('themeGray'))}</option>
           </select>
         </label>
-        <button type="button" class="btn btn-sm" id="toggleSoundBtn">${mp.sound ? '🔊' : '🔇'} ${esc(mp.sound ? UT('sSoundOn') : UT('sSoundOff'))}</button>
-        <button type="button" class="btn btn-sm" id="toggleHapticBtn">${mp.haptics ? '📳' : '○'} ${esc(mp.haptics ? UT('sHapticOn') : UT('sHapticOff'))}</button>
-        <button type="button" class="btn btn-sm" id="toggleWakeBtn">${mp.wakeLock ? '☀' : '☾'} ${esc(mp.wakeLock ? UT('sWakeOn') : UT('sWakeOff'))}</button>
+        <button type="button" class="btn btn-sm" id="toggleSoundBtn">${sIcon(mp.sound ? 'sound' : 'mute', 14)} ${esc(mp.sound ? UT('sSoundOn') : UT('sSoundOff'))}</button>
+        <button type="button" class="btn btn-sm" id="toggleHapticBtn">${sIcon('vibrate', 14)} ${esc(mp.haptics ? UT('sHapticOn') : UT('sHapticOff'))}</button>
+        <button type="button" class="btn btn-sm" id="toggleWakeBtn">${sIcon(mp.wakeLock ? 'sun' : 'moon', 14)} ${esc(mp.wakeLock ? UT('sWakeOn') : UT('sWakeOff'))}</button>
         <button type="button" class="btn btn-sm" id="undoJaapBtn">↶ ${esc(UT('sUndoBtn'))}</button>
-        <button type="button" class="btn btn-sm" id="toggleLockBtn">${mp.resetLocked ? '🔒' : '🔓'} ${esc(mp.resetLocked ? UT('sLockOn') : UT('sLockOff'))}</button>
+        <button type="button" class="btn btn-sm" id="toggleLockBtn">${sIcon(mp.resetLocked ? 'lock' : 'unlock', 14)} ${esc(mp.resetLocked ? UT('sLockOn') : UT('sLockOff'))}</button>
         <button type="button" class="btn btn-danger btn-sm" id="resetTodayJaapBtn" ${mp.resetLocked ? 'disabled' : ''}>${esc(UT('sResetTodayBtn'))}</button>
       </div>
     `;
@@ -544,7 +525,7 @@
       <div class="modal-dialog">
         <div class="modal-header">
           <h3>${esc(UT('sCustomModalTitle'))}</h3>
-          <button type="button" class="btn btn-sm" id="closeIshtaModal">✕</button>
+          <button type="button" class="btn btn-sm" id="closeIshtaModal">${sIcon('close', 14)}</button>
         </div>
         <form id="customIshtaForm" class="form-grid">
           <div class="field"><label>${esc(UT('sDevataInput'))}</label><input type="text" id="ciDevata" class="text-input" required placeholder="उदा. श्री सीताराम"></div>
@@ -653,12 +634,12 @@
         <article class="card-panel vow-card">
           <div class="guide-head">
             <h4>${esc(sk.title)} <small style="color:var(--text-muted)">(${esc(profName)})</small></h4>
-            <button type="button" class="btn btn-sm btn-danger" data-del-vow="${esc(sk.id)}">✕</button>
+            <button type="button" class="btn btn-sm btn-danger" data-del-vow="${esc(sk.id)}">${sIcon('close', 14)}</button>
           </div>
           <div class="progress-track" style="height:10px"><div class="progress-fill" style="width:${pct}%"></div></div>
           <div class="section-sub" style="margin-top:6px">
             <strong>${locNum(done)} / ${locNum(sk.targetCount)} (${locNum(pct)}%)</strong> •
-            ${rem > 0 ? `${esc(UT('sRemaining'))} ${locNum(rem)} • ${esc(UT('sDaysLeft'))} ${locNum(daysLeft)} • ${esc(UT('sDailyPace'))} <strong>${locNum(pace)} ${esc(UT('sPerDay'))}</strong>` : `✓ <strong>${esc(UT('sCompleted'))}</strong>`}
+            ${rem > 0 ? `${esc(UT('sRemaining'))} ${locNum(rem)} • ${esc(UT('sDaysLeft'))} ${locNum(daysLeft)} • ${esc(UT('sDailyPace'))} <strong>${locNum(pace)} ${esc(UT('sPerDay'))}</strong>` : `${sIcon('check', 14)} <strong>${esc(UT('sCompleted'))}</strong>`}
           </div>
         </article>
       `;
@@ -692,7 +673,7 @@
       <div class="card-panel" style="margin-top:14px">
         <div class="guide-head">
           <h4>${esc(UT('sHeatmapTitle'))}</h4>
-          <button type="button" class="btn btn-sm" id="printSadhanaBtn">🖨 ${esc(UT('sPrintSummaryBtn'))}</button>
+          <button type="button" class="btn btn-sm" id="printSadhanaBtn">${sIcon('print', 14)} ${esc(UT('sPrintSummaryBtn'))}</button>
         </div>
         <div class="heatmap-grid">${heatCells.join('')}</div>
       </div>
@@ -805,7 +786,7 @@
               <strong>${esc(s.title)}</strong>
               <small>${esc(s.deity || (s.builtIn ? '' : (lang === 'en' ? 'Custom' : 'कस्टम')))}</small>
             </div>
-            ${isAct ? '<span class="stotra-check" aria-label="Selected">✓</span>' : ''}
+            ${isAct ? '<span class="stotra-check" aria-label="Selected">' + sIcon('check', 14) + '</span>' : ''}
           </button>
         `;
       }).join('');
@@ -828,8 +809,8 @@
     modal.innerHTML = `
       <div class="modal-dialog stotra-picker-sheet">
         <div class="modal-header">
-          <h3>📜 ${esc(titleTxt)} (${locNum(sadhana.stotras.length)})</h3>
-          <button type="button" class="btn btn-sm" id="closeStotraPickerBtn" aria-label="Close">✕</button>
+          <h3>${sIcon('scroll', 16)} ${esc(titleTxt)} (${locNum(sadhana.stotras.length)})</h3>
+          <button type="button" class="btn btn-sm" id="closeStotraPickerBtn" aria-label="Close">${sIcon('close', 14)}</button>
         </div>
         <input type="search" id="stotraModalSearch" class="text-input" value="${esc(sadhana.stotraQuery)}" placeholder="${esc(searchPH)}" autocomplete="off">
         <div class="filter-chips stotra-deity-chips" role="group" aria-label="Deity filter">
@@ -901,7 +882,7 @@
         </button>
         <button type="button" class="btn btn-sm stotra-step-btn" id="stotraNextBtn" aria-label="Next stotra" ${list.length < 2 ? 'disabled' : ''}>›</button>
         <div class="stotra-manage-wrap">
-          <button type="button" class="btn btn-sm stotra-manage-btn" id="stotraManageBtn" aria-haspopup="menu" aria-expanded="false">⚙ <span class="hide-compact">${esc(manageLabel)}</span></button>
+          <button type="button" class="btn btn-sm stotra-manage-btn" id="stotraManageBtn" aria-haspopup="menu" aria-expanded="false">${sIcon('settings', 14)} <span class="hide-compact">${esc(manageLabel)}</span></button>
           <div class="stotra-manage-menu" id="stotraManageMenu" role="menu" hidden>
             <button type="button" class="stotra-menu-item" id="addCustomStotraBtn">＋ ${esc(UT('stAddCustomBtn'))}</button>
             <button type="button" class="stotra-menu-item" id="importStotraBtn">⬆ ${esc(UT('stImportJsonBtn'))}</button>
@@ -920,7 +901,7 @@
             </div>
             <div class="stotra-head-actions">
               <button type="button" class="btn btn-sm btn-primary" id="stFocusModeBtn">${sadhana.stotraFocusMode ? '⤡' : '⤢'} ${esc(focusLabel)}</button>
-              ${!active.builtIn ? `<button type="button" class="btn btn-sm btn-danger" id="delStotraBtn" aria-label="Delete custom stotra">✕</button>` : ''}
+              ${!active.builtIn ? `<button type="button" class="btn btn-sm btn-danger" id="delStotraBtn" aria-label="Delete custom stotra">${sIcon('close', 14)}</button>` : ''}
             </div>
           </div>
 
@@ -1002,7 +983,7 @@
           sadhana.scrollTimer = setInterval(() => {
             window.scrollBy(0, sadhana.stotraScrollSpeed);
           }, 42);
-          sBtn.textContent = `❚❚ ${UT('stAutoScroll')}: ${UT('stScrollPause')}`;
+          sBtn.textContent = `${UT('stAutoScroll')}: ${UT('stScrollPause')}`;
         }
       };
     }
@@ -1058,7 +1039,7 @@
     }
     modal.innerHTML = `
       <div class="modal-dialog">
-        <div class="modal-header"><h3>${esc(UT('stAddCustomBtn'))}</h3><button type="button" class="btn btn-sm" id="closeStModal">✕</button></div>
+        <div class="modal-header"><h3>${esc(UT('stAddCustomBtn'))}</h3><button type="button" class="btn btn-sm" id="closeStModal">${sIcon('close', 14)}</button></div>
         <form id="customStForm" class="form-grid">
           <div class="field"><label>${esc(UT('stTitleLabel'))}</label><input type="text" id="csTitle" class="text-input" required></div>
           <div class="field"><label>${esc(UT('stDeityLabel'))}</label><input type="text" id="csDeity" class="text-input"></div>

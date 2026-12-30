@@ -196,7 +196,7 @@
 
     document.getElementById('themeToggleBtn').setAttribute('title', t('themeToggle'));
     document.getElementById('themeToggleBtn').setAttribute('aria-label', t('themeToggle'));
-    document.getElementById('themeIcon').textContent = state.theme === 'dark' ? '☀' : '☾';
+    document.getElementById('themeIcon').innerHTML = (window.SP && window.SP.Icons) ? window.SP.Icons.inlineSVG(state.theme === 'dark' ? 'sun' : 'moon', 16) : '';
 
     document.getElementById('openCityBtn').setAttribute('title', t('cityLabel'));
     document.getElementById('prevDayBtn').setAttribute('aria-label', t('prevDay'));
@@ -261,7 +261,7 @@
     const coordLat = `${Math.abs(state.city.lat).toFixed(4)}° ${state.city.lat >= 0 ? 'N' : 'S'}`;
     const coordLon = `${Math.abs(state.city.lon).toFixed(4)}° ${state.city.lon >= 0 ? 'E' : 'W'}`;
     document.getElementById('dashDateMeta').innerHTML = `
-      <span>📍 ${escapeHtml(cityDisplayName(state.city))}</span>
+      <span>${escapeHtml(cityDisplayName(state.city))}</span>
       <span>(${coordLat}, ${coordLon}, UTC${tzSign}${tz})</span>
       <span>${t('ayanamsa')}: ${A.formatDMS(p.ayanamsaDeg)}</span>
     `;
@@ -312,7 +312,7 @@
       tithiExtraBadges.push(`<span class="tithi-kv-badge">● ${escapeHtml(uT('vriddhiBadge'))}</span>`);
     }
     if (p.sankranti && p.sankranti.isToday) {
-      tithiExtraBadges.push(`<span class="tithi-kv-badge">☀ ${escapeHtml(uT('sankrantiBadge'))}: ${escapeHtml(N.rashi[state.lang][p.sankranti.toRashiIdx])} (${escapeHtml(A.formatTimeInTZ(p.sankranti.ms, tz, use24h))})</span>`);
+      tithiExtraBadges.push(`<span class="tithi-kv-badge">${escapeHtml(uT('sankrantiBadge'))}: ${escapeHtml(N.rashi[state.lang][p.sankranti.toRashiIdx])} (${escapeHtml(A.formatTimeInTZ(p.sankranti.ms, tz, use24h))})</span>`);
     }
 
     const nakName = N.nakshatra[state.lang][p.nakshatra.idx];
@@ -387,22 +387,22 @@
     const abhijitTag = p.abhijit.isWednesday ? `▲ ${t('cautionTag')}` : `✓ ${t('auspiciousTag')}`;
     document.getElementById('sunMuhurtaGrid').innerHTML = `
       <div class="timing-card">
-        <div class="timing-head"><span>☀ ${t('sunrise')}</span><span>${t('dayLength')}: ${formatDuration(p.dayDurationMs)}</span></div>
+        <div class="timing-head"><span>${t('sunrise')}</span><span>${t('dayLength')}: ${formatDuration(p.dayDurationMs)}</span></div>
         <div class="timing-val">${fmt(p.sunriseMs)}</div>
         <div class="timing-note">${t('solarNoon')}: ${fmt(p.solarNoonMs)}</div>
       </div>
       <div class="timing-card">
-        <div class="timing-head"><span>☾ ${t('sunset')}</span></div>
+        <div class="timing-head"><span>${t('sunset')}</span></div>
         <div class="timing-val">${fmt(p.sunsetMs)}</div>
         <div class="timing-note">${t('brahmaMuhurta')}: ${fmt(p.brahmaMuhurta.startMs)} – ${fmt(p.brahmaMuhurta.endMs)}</div>
       </div>
       <div class="timing-card ${abhijitClass}">
-        <div class="timing-head"><span>✦ ${t('abhijitMuhurta')}</span><span class="status-tag">${abhijitTag}</span></div>
+        <div class="timing-head"><span>${t('abhijitMuhurta')}</span><span class="status-tag">${abhijitTag}</span></div>
         <div class="timing-val">${fmt(p.abhijit.startMs)} – ${fmt(p.abhijit.endMs)}</div>
         ${p.abhijit.isWednesday ? `<div class="timing-note">${escapeHtml(t('abhijitWedNote'))}</div>` : ''}
       </div>
       <div class="timing-card bad">
-        <div class="timing-head"><span>⚠ ${t('rahuKaal')}</span><span class="status-tag">✕ ${t('avoidTag')}</span></div>
+        <div class="timing-head"><span>${t('rahuKaal')}</span><span class="status-tag">✕ ${t('avoidTag')}</span></div>
         <div class="timing-val">${fmt(p.rahuKaal.startMs)} – ${fmt(p.rahuKaal.endMs)}</div>
       </div>
       <div class="timing-card bad">
@@ -419,7 +419,8 @@
     const renderChog = (list, elId) => {
       document.getElementById(elId).innerHTML = list.map((slot) => {
         const q = N.chogQuality[slot.chogIdx];
-        const icon = q.code === 'best' ? '★' : (q.code === 'good' ? '✓' : (q.code === 'bad' ? '✕' : '◐'));
+        const qIconKey = q.code === 'best' ? 'star' : (q.code === 'good' ? 'check' : (q.code === 'bad' ? 'close' : 'pradosh'));
+        const icon = (window.SP && window.SP.Icons) ? window.SP.Icons.inlineSVG(qIconKey, 13) : '';
         const isNow = viewingToday && nowMs >= slot.startMs && nowMs < slot.endMs;
         return `
           <div class="chog-row q-${q.code} ${isNow ? 'is-now' : ''}">
@@ -471,7 +472,7 @@
         return `
           <article class="guide-card ${g.featured ? 'featured' : ''}">
             <div class="guide-head">
-              <h4 class="guide-title"><span aria-hidden="true">${g.icon}</span> ${escapeHtml(g.title[state.lang])}</h4>
+              <h4 class="guide-title"><span aria-hidden="true">${window.SP.Icons ? window.SP.Icons.inlineSVG(g.icon, 16) : ""}</span> ${escapeHtml(g.title[state.lang])}</h4>
               <span class="verdict-badge verdict-${ev.status}">${badgeIcon} ${escapeHtml(badgeText)}</span>
             </div>
             <p class="guide-summary">${escapeHtml(g.summary[state.lang])}</p>
@@ -549,7 +550,10 @@
       const mIdx = state.convention === 'amanta' ? ev.amantaIdx : ev.purnimantaIdx;
       const masaTxt = ev.eclipse ? '' : ((ev.isAdhika ? t('adhikaPrefix') + ' ' : '') + (N.masa[state.lang][mIdx] || ''));
       const title = (ev.title && (ev.title[state.lang] || ev.title.hi)) || String(ev.title || '');
-      const icon = ev.icon || '✦';
+      const iconKey = ev.icon || 'sparkles';
+      const iconHtml = (window.SP && window.SP.Icons)
+        ? `<span class="radar-title-icon">${window.SP.Icons.badgeSVG(iconKey, 28)}</span>`
+        : '';
       const catLabel = (catMeta[ev.type] && catMeta[ev.type][state.lang]) || '';
       const diffToday = A.civilDayDiff(ev.date, tdToday);
       const rel = diffToday === 0
@@ -571,13 +575,15 @@
         extraLines.push(`<strong>${niLbl}:</strong> ${A.formatTimeInTZ(ev.nishita.startMs, state.city.tz, state.use24h)}–${A.formatTimeInTZ(ev.nishita.endMs, state.city.tz, state.use24h)}`);
       }
       const noteTxt = ev.note ? (ev.note[state.lang] || ev.note.hi) : '';
-      const icsLbl = state.lang === 'en' ? '.ics' : '.ics';
+      const icsLbl = '.ics';
+      const editSvg = (window.SP && window.SP.Icons) ? window.SP.Icons.inlineSVG('edit', 14) : '';
+      const calSvg = (window.SP && window.SP.Icons) ? window.SP.Icons.inlineSVG('calendar', 14) : '';
 
       return `
         <article class="radar-row ${ev.isMajor ? 'radar-major' : ''}">
           <div class="radar-top">
             <div>
-              <div class="radar-title">${icon} ${escapeHtml(title)}</div>
+              <div class="radar-title">${iconHtml}<span>${escapeHtml(title)}</span></div>
               <div class="radar-meta">${escapeHtml(N.vara[state.lang][ev.weekday])}, ${escapeHtml(formatGregDate(ev.date))}${catLabel ? ` • <span class="radar-cat-badge">${escapeHtml(catLabel)}</span>` : ''}</div>
             </div>
             <span class="status-tag">${escapeHtml(rel)}</span>
@@ -587,8 +593,8 @@
           ${noteTxt ? `<div class="radar-note">${escapeHtml(noteTxt)}</div>` : ''}
           <div class="radar-actions">
             <button type="button" class="btn btn-sm" data-jump-date="${dIso}">${escapeHtml(t('viewDayBtn'))}</button>
-            <button type="button" class="btn btn-sm" data-add-vrat-date="${dIso}" data-add-vrat-title="${escapeHtml(title)}">✎ ${escapeHtml(t('addVratNoteBtn'))}</button>
-            <button type="button" class="btn btn-sm" data-ics-idx="${filtered.indexOf(ev)}">📅 ${icsLbl}</button>
+            <button type="button" class="btn btn-sm" data-add-vrat-date="${dIso}" data-add-vrat-title="${escapeHtml(title)}">${editSvg} ${escapeHtml(t('addVratNoteBtn'))}</button>
+            <button type="button" class="btn btn-sm" data-ics-idx="${filtered.indexOf(ev)}">${calSvg} ${icsLbl}</button>
           </div>
         </article>
       `;
@@ -729,8 +735,8 @@
         </div>
         ${note.body ? `<div class="note-item-body">${escapeHtml(note.body)}</div>` : ''}
         <div class="note-item-actions">
-          <button type="button" class="btn btn-sm" data-edit-note="${escapeHtml(note.id)}">✎ ${escapeHtml(t('editNoteBtn'))}</button>
-          <button type="button" class="btn btn-sm btn-danger" data-del-note="${escapeHtml(note.id)}">✕ ${escapeHtml(t('deleteNoteBtn'))}</button>
+          <button type="button" class="btn btn-sm" data-edit-note="${escapeHtml(note.id)}">${window.SP.Icons ? window.SP.Icons.inlineSVG('edit', 13) : ''} ${escapeHtml(t('editNoteBtn'))}</button>
+          <button type="button" class="btn btn-sm btn-danger" data-del-note="${escapeHtml(note.id)}">${window.SP.Icons ? window.SP.Icons.inlineSVG('close', 13) : ''} ${escapeHtml(t('deleteNoteBtn'))}</button>
         </div>
       </article>
     `).join('');
@@ -786,7 +792,10 @@
     computeCurrent();
     applyStaticI18N();
     renderDashboard();
-    if (window.SP.HubUI && (!state.tab || state.tab === 'hub')) window.SP.HubUI.render();
+    if (window.SP.HubUI) {
+      if (!state.tab || state.tab === 'hub') window.SP.HubUI.render();
+      else if (window.SP.HubUI.renderReminderBanner) window.SP.HubUI.renderReminderBanner();
+    }
     if (state.tab === 'sadhana' && window.SP.SadhanaUI) window.SP.SadhanaUI.render();
     if (state.tab === 'muhurta') renderMuhurtaTab();
     if (state.tab === 'sankalpa') renderSankalpa();
@@ -941,7 +950,7 @@
       state.theme = state.theme === 'dark' ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', state.theme);
       localStorage.setItem(LS_THEME, state.theme);
-      document.getElementById('themeIcon').textContent = state.theme === 'dark' ? '☀' : '☾';
+      document.getElementById('themeIcon').innerHTML = (window.SP && window.SP.Icons) ? window.SP.Icons.inlineSVG(state.theme === 'dark' ? 'sun' : 'moon', 16) : '';
     });
 
     // Tabs

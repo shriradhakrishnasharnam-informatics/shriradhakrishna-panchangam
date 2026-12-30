@@ -8,49 +8,458 @@
 
 /* Shriradhakrishna Panchangam v4.0.0 — 16-Module Suite & Deep Views Styles */
 
-.hub-hero-strip {
+/* ============ MESMERIZING HOME HUB ALL-DETAILS GLANCE CARD ============ */
+.hub-glance-card {
+  position: relative;
+  border-radius: 18px;
+  border: 1.5px solid rgba(228, 183, 90, 0.42);
+  background: linear-gradient(155deg, #27160F 0%, #190F0B 56%, #130B08 100%);
+  color: #F9EFE0;
+  margin-bottom: 0.95rem;
+  overflow: hidden;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 240, 198, 0.14);
+}
+
+[data-theme="light"] .hub-glance-card {
+  background: linear-gradient(155deg, #FFFDF8 0%, #FAF0DD 60%, #F4E4C6 100%);
+  color: #2A1910;
+  border-color: rgba(168, 106, 20, 0.45);
+  box-shadow: 0 6px 20px rgba(80, 46, 16, 0.10);
+}
+
+.hub-glance-top {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.9rem 1.1rem;
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  border: 1.5px solid var(--border);
-  margin-bottom: 1rem;
-  box-shadow: var(--shadow-sm);
+  justify-content: center;
+  gap: 0.4rem 0.95rem;
+  padding: 0.5rem 0.9rem;
+  background: linear-gradient(90deg, rgba(122, 30, 30, 0.45), rgba(184, 122, 36, 0.30), rgba(122, 30, 30, 0.45));
+  border-bottom: 1px solid rgba(228, 183, 90, 0.26);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #F7D98C;
 }
 
-.hub-hero-main {
-  min-width: 220px;
+[data-theme="light"] .hub-glance-top {
+  background: linear-gradient(90deg, rgba(168, 70, 22, 0.12), rgba(202, 138, 22, 0.18), rgba(168, 70, 22, 0.12));
+  color: #6B3608;
+  border-bottom-color: rgba(168, 106, 20, 0.25);
 }
 
-.hub-hero-greeting {
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--accent);
+.hub-glance-top-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
   white-space: nowrap;
 }
 
-.hub-hero-tithi {
-  font-family: var(--font-serif);
-  font-size: 1.25rem;
-  font-weight: 700;
-  line-height: 1.4;
-  color: var(--text);
+.hub-glance-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 0.85rem 1.2rem;
+  padding: 0.95rem 1.15rem;
+  align-items: center;
+  cursor: pointer;
 }
 
-.hub-hero-clock {
+@media (max-width: 600px) {
+  .hub-glance-body {
+    grid-template-columns: 1fr;
+    text-align: left;
+  }
+}
+
+.hub-glance-left {
+  display: flex;
+  align-items: center;
+  gap: 0.95rem;
+  min-width: 0;
+}
+
+.hub-glance-moon-wrap {
+  flex-shrink: 0;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle, rgba(246, 230, 169, 0.18), rgba(0, 0, 0, 0.25));
+  border: 1.5px solid rgba(228, 183, 90, 0.45);
+  box-shadow: 0 0 18px rgba(246, 230, 169, 0.18);
+}
+
+.hub-glance-greet {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #E4B75A;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+[data-theme="light"] .hub-glance-greet {
+  color: #9C4E0C;
+}
+
+.hub-glance-masa {
+  font-family: var(--font-serif);
+  font-size: 1.48rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #FFF4D4;
+}
+
+[data-theme="light"] .hub-glance-masa {
+  color: #3D1F0D;
+}
+
+.hub-glance-tithi-line {
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: #F7D98C;
+  margin-top: 2px;
+}
+
+[data-theme="light"] .hub-glance-tithi-line {
+  color: #8A4608;
+}
+
+.hub-glance-samvat {
+  font-size: 0.8rem;
+  color: #C9B296;
+  margin-top: 2px;
+}
+
+[data-theme="light"] .hub-glance-samvat {
+  color: #6B513E;
+}
+
+.hub-glance-sun-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.75rem;
+  margin-top: 6px;
+  font-size: 0.79rem;
+  color: #D8C3A8;
+}
+
+[data-theme="light"] .hub-glance-sun-line {
+  color: #5C4432;
+}
+
+.hub-glance-sun-line span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+}
+
+.hub-glance-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0.45rem;
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
+@media (max-width: 600px) {
+  .hub-glance-right {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+    border-top: 1px dashed rgba(228, 183, 90, 0.24);
+    padding-top: 0.65rem;
+  }
+}
+
+.hub-glance-civil-day {
+  font-family: var(--font-serif);
+  font-size: 2.35rem;
+  font-weight: 800;
+  line-height: 1;
+  color: #F7D98C;
+}
+
+[data-theme="light"] .hub-glance-civil-day {
+  color: #9C420A;
+}
+
+.hub-glance-civil-my {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #F9EFE0;
+}
+
+[data-theme="light"] .hub-glance-civil-my {
+  color: #3A2213;
+}
+
+.hub-glance-civil-wd {
+  font-size: 0.82rem;
+  color: #C9B296;
+}
+
+[data-theme="light"] .hub-glance-civil-wd {
+  color: #6B513E;
+}
+
+.hub-vedic-box {
+  padding: 0.36rem 0.7rem;
+  border-radius: 10px;
+  background: rgba(228, 183, 90, 0.12);
+  border: 1px solid rgba(228, 183, 90, 0.35);
+}
+
+.hub-vedic-label {
+  font-size: 0.68rem;
+  color: #C9B296;
+  line-height: 1.2;
+}
+
+[data-theme="light"] .hub-vedic-label {
+  color: #6B513E;
+}
+
 .hub-vedic-readout {
   font-family: var(--font-serif);
-  font-size: 1.35rem;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #FFCF75;
+  line-height: 1.25;
+}
+
+[data-theme="light"] .hub-vedic-readout {
+  color: #A04E08;
+}
+
+.hub-glance-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem 0.6rem;
+  padding: 0.55rem 0.9rem;
+  border-top: 1px solid rgba(228, 183, 90, 0.22);
+  background: rgba(0, 0, 0, 0.22);
+}
+
+[data-theme="light"] .hub-glance-foot {
+  background: rgba(168, 106, 20, 0.07);
+  border-top-color: rgba(168, 106, 20, 0.22);
+}
+
+.hub-glance-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.62rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
   font-weight: 700;
-  color: var(--accent);
+  background: rgba(228, 183, 90, 0.14);
+  border: 1px solid rgba(228, 183, 90, 0.32);
+  color: #F7D98C;
+}
+
+[data-theme="light"] .hub-glance-pill {
+  background: rgba(168, 106, 20, 0.12);
+  color: #6B3608;
+}
+
+.hub-glance-pill.good {
+  background: rgba(66, 199, 114, 0.18);
+  border-color: rgba(92, 224, 133, 0.48);
+  color: #C9F9D6;
+}
+
+[data-theme="light"] .hub-glance-pill.good {
+  background: rgba(24, 130, 62, 0.12);
+  color: #0E5A28;
+}
+
+.hub-glance-pill.warn {
+  background: rgba(224, 88, 70, 0.20);
+  border-color: rgba(240, 120, 102, 0.48);
+  color: #FFD4CC;
+}
+
+[data-theme="light"] .hub-glance-pill.warn {
+  background: rgba(180, 48, 32, 0.12);
+  color: #821D12;
+}
+
+.hub-glance-pill.fest {
+  background: linear-gradient(135deg, rgba(217, 107, 39, 0.32), rgba(228, 183, 90, 0.24));
+  border-color: rgba(247, 217, 140, 0.62);
+  color: #FFF4D4;
+  cursor: pointer;
+}
+
+[data-theme="light"] .hub-glance-pill.fest {
+  color: #642A06;
+  background: rgba(217, 107, 39, 0.16);
+}
+
+/* ============ EKADASHI & CUSTOM VRAT COUNTDOWN REMINDER BAR ============ */
+.vrat-countdown-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem 0.75rem;
+  padding: 0.58rem 0.85rem;
+  margin-bottom: 0.85rem;
+  border-radius: 14px;
+  border: 1.5px solid rgba(228, 183, 90, 0.48);
+  background: linear-gradient(90deg, rgba(72, 24, 16, 0.92), rgba(38, 22, 14, 0.95), rgba(58, 28, 16, 0.92));
+  color: #F9EFE0;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+}
+
+[data-theme="light"] .vrat-countdown-bar {
+  background: linear-gradient(90deg, #FFF5E2, #FBEBD0, #FFF3DC);
+  color: #2E1B10;
+  border-color: rgba(168, 106, 20, 0.48);
+}
+
+.vrat-cd-left {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+  flex: 1 1 240px;
+}
+
+.vrat-cd-badge {
+  flex-shrink: 0;
+  padding: 0.26rem 0.72rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #F7D98C, #DFAC47);
+  color: #1A0E08;
+  font-weight: 800;
+  font-size: 0.82rem;
+  white-space: nowrap;
+  box-shadow: 0 0 12px rgba(247, 217, 140, 0.35);
+}
+
+.vrat-cd-title {
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: #FFF4D4;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+[data-theme="light"] .vrat-cd-title {
+  color: #3D1F0D;
+}
+
+.vrat-cd-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.vrat-cd-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.28rem 0.72rem;
+  border-radius: 999px;
+  border: 1px solid rgba(228, 183, 90, 0.62);
+  background: rgba(228, 183, 90, 0.16);
+  color: #F7D98C;
+  font-weight: 700;
+  font-size: 0.78rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+[data-theme="light"] .vrat-cd-btn {
+  color: #7A3D08;
+  background: rgba(184, 114, 18, 0.14);
+}
+
+.vrat-cd-btn:hover {
+  background: rgba(228, 183, 90, 0.28);
+}
+
+/* Festival mini badge inside Radar cards */
+.radar-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.radar-title-icon {
+  flex-shrink: 0;
+  display: inline-flex;
+}
+
+/* Reminder Picker Modal */
+.vr-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(10, 6, 4, 0.74);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.vr-modal-card {
+  width: min(680px, 100%);
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  overflow: hidden;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.5);
+}
+
+.vr-modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-tint);
+}
+
+.vr-modal-body {
+  padding: 0.9rem 1rem;
+  overflow-y: auto;
+}
+
+.vr-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 0.42rem;
+  cursor: pointer;
+  background: var(--surface-tint);
+}
+
+.vr-list-item.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
 }
 
 .hub-grid-16 {

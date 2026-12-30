@@ -85,45 +85,19 @@
     if (ec.localVis === 'visible') return { cls: 'verdict-avoid', icon: '●', text: UT('visIndiaYes') };
     if (ec.localVis === 'partial_edge') return { cls: 'verdict-neutral', icon: '◐', text: UT('visIndiaEdge') };
     if (ec.localVis === 'penumbral' || ec.localVis === 'penumbral_global') return { cls: 'verdict-neutral', icon: '○', text: UT('visPenumbral') };
-    if (ec.localVis === 'not_visible') return { cls: 'verdict-good', icon: '✓', text: UT('visIndiaNo') };
+    if (ec.localVis === 'not_visible') return { cls: 'verdict-good', icon: '•', text: UT('visIndiaNo') };
     return { cls: 'verdict-neutral', icon: '◐', text: UT('visCheckLocal') };
   }
 
-  // ============ 1. IN-APP UPCOMING VRAT BANNER ============
+  // ============ 1. IN-APP UPCOMING VRAT BANNER (UNIFIED WITH HUB COUNTDOWN BAR) ============
   function renderUpcomingVratBanner() {
-    const el = document.getElementById('vratAlertBanner');
-    if (!el || !global.SP.Reminders) return;
-    const st = ctx().getState();
-    const settings = global.SP.Reminders.loadSettings();
-    const today = ctx().getTodayLocal();
-    const upcoming = global.SP.Reminders.getUpcomingEnabledEvents(settings, today, st.city, st.lang, st.convention, 2);
-    if (upcoming.length === 0) {
-      el.hidden = true;
+    if (global.SP && global.SP.HubUI && global.SP.HubUI.renderReminderBanner) {
+      global.SP.HubUI.renderReminderBanner();
       return;
     }
-    const itemsHtml = upcoming.map((ev) => {
-      const when = ev.daysFromStart === 0 ? T('todayLabel') : T('tomorrowLabel');
-      return `<span class="banner-chip"><strong>${esc(when)}:</strong> ${esc(ev.title)}</span>`;
-    }).join(' ');
-    el.innerHTML = `
-      <span aria-hidden="true">🔔</span>
-      <div class="banner-body">
-        <strong>${esc(UT('remUpcomingBannerTitle'))}</strong> ${itemsHtml}
-      </div>
-      <button type="button" class="btn btn-sm" id="bannerOpenRemBtn">${esc(T('editNoteBtn').replace(/संपादित करें|Edit|सम्पाद्यताम्/, UT('remindersTitle').split(' ')[0]))}</button>
-    `;
-    el.hidden = false;
-    const openBtn = document.getElementById('bannerOpenRemBtn');
-    if (openBtn) {
-      openBtn.textContent = st.lang === 'en' ? 'Settings' : (st.lang === 'sa' ? 'विन्यासः' : 'सेटिंग्स');
-      openBtn.onclick = () => {
-        ctx().switchTab('muhurta');
-        setTimeout(() => {
-          const sec = document.getElementById('remindersSection');
-          if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }, 60);
-      };
-    }
+    const el = document.getElementById('vratAlertBanner');
+    if (!el || !global.SP.Reminders) return;
+    el.hidden = true;
   }
 
   // ============ 2. 7-DAY GRAHAN BANNER ON DASHBOARD ============
@@ -174,11 +148,11 @@
     });
 
     let badgeCls = 'verdict-avoid';
-    let badgeIcon = '✕';
+    let badgeIcon = '';
     let badgeText = UT('kshaurProhibitedBadge');
     if (ev.dayAllowed && !ev.timeWarnings.length) {
       badgeCls = 'verdict-good';
-      badgeIcon = '✓';
+      badgeIcon = '';
       badgeText = UT('kshaurAllowedBadge');
     } else if (ev.dayAllowed && ev.timeWarnings.length) {
       badgeCls = 'verdict-neutral';
@@ -187,9 +161,9 @@
     }
 
     const reasonItems = [
-      ...ev.dayReasons.map((r) => `<li class="kr-bad">✕ ${esc(reasonLabel(r.code))}</li>`),
+      ...ev.dayReasons.map((r) => `<li class="kr-bad">${esc(reasonLabel(r.code))}</li>`),
       ...ev.timeWarnings.map((r) => `<li class="kr-warn">▲ ${esc(reasonLabel(r.code))}</li>`),
-      ...ev.passedReasons.map((r) => `<li class="kr-good">✓ ${esc(reasonLabel(r.code))}</li>`)
+      ...ev.passedReasons.map((r) => `<li class="kr-good">${esc(reasonLabel(r.code))}</li>`)
     ].join('');
 
     let lastTxt = UT('kshaurNoneLogged');
@@ -215,7 +189,7 @@
             const tName = item.tithiIdx === 29 ? global.SP.Data.NAMES.amavasya[st.lang] : global.SP.Data.NAMES.tithi15[st.lang][item.tithiIdx % 15];
             return `
               <button type="button" class="kshaur-day-chip" data-jump-kshaur="${dIso}">
-                <strong>✓ ${esc(global.SP.Data.NAMES.vara[st.lang][item.weekday])}, ${esc(formatGregDate(item.date))}</strong>
+                <strong>${esc(global.SP.Data.NAMES.vara[st.lang][item.weekday])}, ${esc(formatGregDate(item.date))}</strong>
                 <span>${esc(rel)} • ${esc(tName)} • ${esc(fmtTime(item.daytimeWindow.startMs))}–${esc(fmtTime(item.daytimeWindow.endMs))}</span>
               </button>
             `;
@@ -226,7 +200,7 @@
       <div class="card-panel kshaur-card ${ev.dayAllowed ? 'kshaur-ok' : 'kshaur-no'}">
         <div class="guide-head">
           <div>
-            <h4>✂ ${esc(UT('kshaurCardTitle'))}</h4>
+            <h4>${global.SP.Icons ? global.SP.Icons.inlineSVG('scissors', 16) : ''} ${esc(UT('kshaurCardTitle'))}</h4>
             <p class="section-sub">${esc(UT('sandhyaMorning'))}: ${fmtTime(p.sandhya.morning.startMs)}–${fmtTime(p.sandhya.morning.endMs)} • ${esc(UT('sandhyaEvening'))}: ${fmtTime(p.sandhya.evening.startMs)}–${fmtTime(p.sandhya.evening.endMs)}</p>
           </div>
           <span class="verdict-badge ${badgeCls}">${badgeIcon} ${esc(badgeText)}</span>
@@ -239,7 +213,7 @@
             <strong>${esc(UT('kshaurLastLogged'))}</strong> <span>${esc(lastTxt)}</span>
           </div>
           <div class="kshaur-log-btns">
-            <button type="button" class="btn btn-primary btn-sm" id="logKshaurTodayBtn">✓ ${esc(UT('kshaurLogBtn'))}</button>
+            <button type="button" class="btn btn-primary btn-sm" id="logKshaurTodayBtn">${global.SP.Icons ? global.SP.Icons.inlineSVG('check', 14) : ''} ${esc(UT('kshaurLogBtn'))}</button>
             ${lastIso ? `<button type="button" class="btn btn-sm" id="clearKshaurLogBtn">${esc(UT('kshaurClearLogBtn'))}</button>` : ''}
           </div>
         </div>
@@ -410,7 +384,7 @@
               ${settings.customVrats.map((cv) => `
                 <div class="custom-vrat-item">
                   <span><strong>${esc(cv.title)}</strong> • ${esc(cv.date)} ${cv.repeatYearly ? '↻' : ''}</span>
-                  <button type="button" class="btn btn-sm btn-danger" data-del-cv="${esc(cv.id)}">✕</button>
+                  <button type="button" class="btn btn-sm btn-danger" data-del-cv="${esc(cv.id)}">${global.SP.Icons ? global.SP.Icons.inlineSVG('close', 14) : 'x'}</button>
                 </div>
               `).join('')}
             </div>
@@ -425,8 +399,8 @@
               <option value="12" ${Number(settings.exportMonths) !== 6 ? 'selected' : ''}>${esc(UT('months12'))}</option>
             </select>
           </div>
-          <button type="button" class="btn btn-primary" id="exportIcsBtn">📅 ${esc(UT('exportIcsBtn'))}</button>
-          <button type="button" class="btn" id="enableNotifBtn">🔔 ${esc(UT('enableNotifBtn'))}</button>
+          <button type="button" class="btn btn-primary" id="exportIcsBtn">${global.SP.Icons ? global.SP.Icons.inlineSVG('calendar', 14) : ''} ${esc(UT('exportIcsBtn'))}</button>
+          <button type="button" class="btn" id="enableNotifBtn">${global.SP.Icons ? global.SP.Icons.inlineSVG('bell', 14) : ''} ${esc(UT('enableNotifBtn'))}</button>
           <button type="button" class="btn" id="testNotifBtn">${esc(UT('testNotifBtn'))}</button>
           <span class="status-tag">${esc(permLabel)}</span>
         </div>
@@ -600,13 +574,13 @@
 
       if (alerts.length > 0) {
         bodyHtml += `<div class="env-alerts-row">
-          ${alerts.map((al) => `<span class="verdict-badge ${al.level === 'high' ? 'verdict-avoid' : 'verdict-neutral'}">${al.level === 'high' ? '⚠' : '▲'} ${esc(alertTextMap[al.code] || al.code)}</span>`).join('')}
+          ${alerts.map((al) => `<span class="verdict-badge ${al.level === 'high' ? 'verdict-avoid' : 'verdict-neutral'}">${global.SP.Icons ? global.SP.Icons.inlineSVG('warning', 13) : '!'} ${esc(alertTextMap[al.code] || al.code)}</span>`).join('')}
         </div>`;
       }
 
       bodyHtml += `
         <div class="env-metrics-grid">
-          <div class="samvat-item"><span class="label">${wmo.icon} ${esc(wmo.label)}</span><span class="val">${locNum(Math.round(c.temperature_2m))}°C</span></div>
+          <div class="samvat-item"><span class="label">${global.SP.Icons ? global.SP.Icons.inlineSVG(wmo.icon, 15) : ""} ${esc(wmo.label)}</span><span class="val">${locNum(Math.round(c.temperature_2m))}°C</span></div>
           <div class="samvat-item"><span class="label">${esc(UT('envFeels'))}</span><span class="val">${locNum(Math.round(c.apparent_temperature))}°C</span></div>
           <div class="samvat-item"><span class="label">${esc(UT('envHumidity'))}</span><span class="val">${locNum(Math.round(c.relative_humidity_2m))}%</span></div>
           <div class="samvat-item"><span class="label">${esc(UT('envRain'))}</span><span class="val">${locNum((c.precipitation || 0).toFixed(1))} mm</span></div>
@@ -635,7 +609,7 @@
         slots.push(`
           <div class="rain-slot ${storm ? 'is-storm' : (prob >= 60 ? 'is-rain' : '')}">
             <span class="rs-time">${esc(hh)}</span>
-            <span aria-hidden="true">${info.icon}</span>
+            <span aria-hidden="true">${global.SP.Icons ? global.SP.Icons.inlineSVG(info.icon, 18) : ""}</span>
             <div class="rs-bar-wrap"><div class="rs-bar" style="height:${Math.max(4, Math.min(100, prob))}%"></div></div>
             <span class="rs-prob">${locNum(prob)}%</span>
             <span class="rs-mm">${rain > 0 ? locNum(rain.toFixed(1)) + 'mm' : '—'}</span>
@@ -656,7 +630,7 @@
     bodyHtml += `
       <h5 style="margin:16px 0 8px;display:flex;flex-wrap:wrap;align-items:center;gap:8px">
         <span>${esc(UT('envQuakeTitle'))}</span>
-        ${majorNearby ? `<span class="verdict-badge verdict-avoid">⚠ ${esc(UT('envQuakeNearbyAlert'))}</span>` : ''}
+        ${majorNearby ? `<span class="verdict-badge verdict-avoid">${global.SP.Icons ? global.SP.Icons.inlineSVG('warning', 13) : '!'} ${esc(UT('envQuakeNearbyAlert'))}</span>` : ''}
       </h5>
     `;
     if (quakes.length === 0) {

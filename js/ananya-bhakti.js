@@ -6,7 +6,7 @@
  * See LICENSE for full AGPLv3 terms and NOTICE for trademark & commercial licensing.
  */
 
-/* Shriradhakrishna Panchangam — Ananya Bhakti & Sadhana Sanctuary Engine
+/* Shriradhakrishna Panchangam — Ananya Upasana & Sadhana Sanctuary Engine
  * Native, offline-first devotional engine inside Shriradhakrishna Sadhana:
  * - 3 Mantra Selector Pills, Banner Darshan Card (IndexedDB 960px JPEG 0.82)
  * - 7 Jaap Styles: Tulsi Mala, Divya Chakra (2-9 rings, real textPath fit),
@@ -37,7 +37,7 @@
   const LS_EK_LOG = 'srk_ekadashi_vrat_log';
 
   const DEITIES = [
-    { id: 'shriradhakrishna', hi: 'श्रीराधाकृष्ण (अनन्य भक्ति)', en: 'Shriradhakrishna (Default)', naam: 'श्रीराधाकृष्णः शरणम्', iconKey: 'sadhana' },
+    { id: 'shriradhakrishna', hi: 'श्रीराधाकृष्ण (अनन्य उपासना)', en: 'Shriradhakrishna (Default)', naam: 'श्रीराधाकृष्णः शरणम्', iconKey: 'sadhana' },
     { id: 'ram_vishnu',       hi: 'श्रीराम / श्रीविष्णु / नारायण', en: 'Shri Rama / Vishnu / Narayana', naam: 'ॐ नमो भगवते वासुदेवाय', iconKey: 'star' },
     { id: 'shiva',            hi: 'भगवान शिव (महादेव)', en: 'Bhagawan Shiva (Mahadeva)', naam: 'ॐ नमः शिवाय', iconKey: 'rashifal' },
     { id: 'devi',             hi: 'माँ दुर्गा / शक्ति / लक्ष्मी / सरस्वती', en: 'Maa Durga / Shakti / Lakshmi / Saraswati', naam: 'ॐ ऐं ह्रीं क्लीं चामुण्डायै विच्चे', iconKey: 'utsav' },
@@ -1395,7 +1395,7 @@
     ];
 
     const deityGateBanner = (!ananya && !embedded)
-      ? `<div class="ab-deity-gate-note"><span>वर्तमान इष्टदेव: <strong>${esc((DEITIES.find((d) => d.id === state.deityId) || DEITIES[0]).hi)}</strong> — श्रीराधाकृष्ण स्तोत्र-संग्रह व मानस पूजा केवल अनन्य भक्ति चयन पर उपलब्ध हैं।</span><button type="button" class="ab-subtab-btn active" data-ab-deity="shriradhakrishna">श्रीराधाकृष्ण (अनन्य भक्ति)</button></div>`
+      ? `<div class="ab-deity-gate-note"><span>वर्तमान इष्टदेव: <strong>${esc((DEITIES.find((d) => d.id === state.deityId) || DEITIES[0]).hi)}</strong> — श्रीराधाकृष्ण स्तोत्र-संग्रह व मानस पूजा केवल अनन्य उपासना चयन पर उपलब्ध हैं।</span><button type="button" class="ab-subtab-btn active" data-ab-deity="shriradhakrishna">श्रीराधाकृष्ण (अनन्य उपासना)</button></div>`
       : '';
 
     let body = '';
@@ -1406,7 +1406,7 @@
       const goalPct = Math.min(100, Math.round((state.todayCount / Math.max(1, state.dailyGoal || 1296)) * 100));
       body = `
         <div class="ab-pill-bar scroll" style="margin-bottom:0.45rem;" aria-label="Choose Ishta Devata">
-          ${DEITIES.map((d) => `<button type="button" class="ab-subtab-btn ${state.deityId === d.id ? 'active' : ''}" data-ab-deity="${d.id}">${icon(d.iconKey, 13)} ${esc(d.id === 'shriradhakrishna' ? 'श्रीराधाकृष्ण (अनन्य)' : d.hi.split('/')[0].trim())}</button>`).join('')}
+          ${DEITIES.map((d) => `<button type="button" class="ab-subtab-btn ${state.deityId === d.id ? 'active' : ''}" data-ab-deity="${d.id}">${icon(d.iconKey, 13)} ${esc(d.id === 'shriradhakrishna' ? 'श्रीराधाकृष्ण (अनन्य उपासना)' : d.hi.split('/')[0].trim())}</button>`).join('')}
         </div>
         ${state.deityId === 'custom' ? `<input id="abCustomNaam" class="ab-search-input" style="width:100%;margin-bottom:0.5rem;" value="${esc(state.customNaam)}" placeholder="कस्टम मंत्र या इष्ट नाम लिखें"/>` : ''}
 
@@ -1422,8 +1422,8 @@
         <div class="ab-darshan-card">
           <div class="ab-darshan-wrap" id="abDarshanWrap">
             <div class="ab-darshan-default" id="abDarshanDefault">
-              <span class="ab-darshan-corner tl">✦</span><span class="ab-darshan-corner tr">✦</span>
-              <span class="ab-darshan-corner bl">✦</span><span class="ab-darshan-corner br">✦</span>
+              <span class="ab-darshan-corner tl">${icon('sparkles', 13)}</span><span class="ab-darshan-corner tr">${icon('sparkles', 13)}</span>
+              <span class="ab-darshan-corner bl">${icon('sparkles', 13)}</span><span class="ab-darshan-corner br">${icon('sparkles', 13)}</span>
               <div class="ab-darshan-orn">॥ श्रीहरिः ॥</div>
               <div class="ab-darshan-sacred">${esc(activeMantra.text.length > 36 ? deityLabelForSankalp() : activeMantra.text)}</div>
               <div style="color:var(--ab-gold);display:inline-flex;">${icon('vrat', 18)}</div>
@@ -1431,7 +1431,7 @@
             <img id="abDarshanImg" class="ab-darshan-img" alt="Divya Darshan" style="display:none;"/>
             <div class="ab-darshan-actions">
               <label class="ab-darshan-btn" style="cursor:pointer;">${icon('edit', 13)} छवि जोड़ें<input type="file" id="abDarshanUpload" accept="image/*" hidden/></label>
-              <button type="button" class="ab-darshan-btn" id="abResetDarshanBtn" style="display:none;">✕ मूल नाम</button>
+              <button type="button" class="ab-darshan-btn" id="abResetDarshanBtn" style="display:none;">${icon('close', 12)} मूल नाम</button>
             </div>
           </div>
           <div class="ab-darshan-mantra-bar">
@@ -1445,7 +1445,7 @@
         </div>
 
         <div class="ab-stage" id="abTapStage" role="button" tabindex="0" aria-label="Tap to count Naam Jaap">
-          <div class="ab-stage-badge">✦ ${esc(styleObj[rLang] || styleObj.hi)}</div>
+          <div class="ab-stage-badge">${icon('sparkles', 13)} ${esc(styleObj[rLang] || styleObj.hi)}</div>
           <div class="ab-stage-tools">
             <button type="button" class="ab-icon-pill ${state.sound ? '' : 'off'}" id="abSoundBtn" title="Sound">${icon('bell', 15)}</button>
             <button type="button" class="ab-icon-pill ${state.haptic ? '' : 'off'}" id="abHapticBtn" title="Haptic">${icon('settings', 15)}</button>
@@ -1596,7 +1596,7 @@
             const rec = logs[id];
             return `<div class="ab-ek-card">
               <div>
-                <div class="ab-ek-meta">✦ ${esc(info.paksha || '')}${rec && rec.paranaDone ? ' • ✓ पूर्ण' : ''}</div>
+                <div class="ab-ek-meta">${esc(info.paksha || '')}${rec && rec.paranaDone ? ' • पूर्ण' : ''}</div>
                 <div class="ab-ek-name">${esc(info.name || id)}</div>
               </div>
               <button type="button" class="ab-ek-katha-btn" data-ab-open-katha="${esc(id)}">${icon('bhakti', 13)} कथा पढ़ें</button>
@@ -1690,7 +1690,7 @@
           <div class="ab-toolbar-row" style="justify-content:space-between;">
             <strong style="color:var(--ab-gold2);">पुस्तिका लेखन: ${state.lekhanTotal}</strong>
             <div style="display:flex;gap:0.4rem;">
-              <button type="button" class="ab-subtab-btn active" id="abLekhanAddBtn">✦ नाम लिखें (+1)</button>
+              <button type="button" class="ab-subtab-btn active" id="abLekhanAddBtn">${icon('edit', 13)} नाम लिखें (+1)</button>
               <button type="button" class="ab-subtab-btn" id="abLekhanPrintBtn">${icon('print', 14)} PDF प्रिन्ट</button>
               <button type="button" class="ab-subtab-btn" id="abLekhanClearBtn">साफ़ करें</button>
             </div>
@@ -1773,12 +1773,12 @@
       <div class="ab-modal-card ab-shell" style="padding:0;" role="dialog" aria-modal="true">
         <div class="ab-modal-head">
           <div>
-            <div style="font-size:0.78rem;color:var(--ab-muted);">✦ ${esc(info.paksha || '')}</div>
+            <div style="font-size:0.78rem;color:var(--ab-muted);">${esc(info.paksha || '')}</div>
             <strong style="font-size:1.1rem;color:var(--ab-gold2);">${esc(info.name || ekId)}</strong>
           </div>
           <div style="display:flex;gap:0.35rem;align-items:center;">
             ${[['hi', 'हिन्दी'], ['en', 'EN'], ['sa', 'सं']].map(([lc, ll]) => `<button type="button" class="ab-subtab-btn ${rLang === lc ? 'active' : ''}" data-ab-rlang="${lc}" style="padding:4px 9px;">${ll}</button>`).join('')}
-            <button type="button" class="ab-subtab-btn" id="abCloseKathaModal">✕</button>
+            <button type="button" class="ab-subtab-btn" id="abCloseKathaModal" aria-label="Close">${icon('close', 14)}</button>
           </div>
         </div>
         <div class="ab-modal-body" style="font-size:${state.treasuryFontPx}px;">${renderEkadashiBlocksHTML(info)}</div>
@@ -2135,12 +2135,37 @@
     });
   }
 
+  async function openKathaByHint(hint) {
+    const tr = await ensureTreasuryLoaded();
+    const entries = Object.entries((tr && tr.EKADASHI_KATHAS) || {});
+    const q = normalizeDevaFingerprint(hint || '');
+    let foundId = entries[0] ? entries[0][0] : null;
+    if (q) {
+      const hit = entries.find(([k, v]) => {
+        const hiN = normalizeDevaFingerprint(v && v.hi && v.hi.name);
+        const enN = normalizeDevaFingerprint(v && v.en && v.en.name);
+        const keyN = normalizeDevaFingerprint(k);
+        return (hiN && (hiN.includes(q) || q.includes(hiN.replace(/एकादशी$/, ''))))
+          || (enN && (enN.includes(q) || q.includes(enN.replace(/ekadashi$/, ''))))
+          || (keyN && (q.includes(keyN) || keyN.includes(q)));
+      });
+      if (hit) foundId = hit[0];
+    }
+    state.activeSub = 'ekadashi';
+    state.ekFilter = 'all';
+    activeKathaModalId = foundId;
+    saveState();
+    const host = root.document && root.document.getElementById('sadhanaPaneHost');
+    if (host) renderUI(host, { sub: 'ekadashi' });
+    return foundId;
+  }
+
   const api = {
     DEITIES, DEITY_MANTRAS, UPAPADA_FORMS, EKADASHI_LEVELS, JAAP_STYLES, STOTRA_FILES, PURE_SANSKRIT_KAVYA_KEYS,
     clampChakraLayers, clampRippleScale, checkDailyRollover,
     applyRippleScale, setChakraLayers, setChakraDir, applyLekhanLinesUI,
     isAnanyaDeity, getMantras, getActiveMantra, setActiveDeity,
-    getDainandiniCounts, buildSankalpText,
+    getDainandiniCounts, buildSankalpText, openKathaByHint,
     normalizeDevaFingerprint, buildExistingStotraDedupIndex, isDuplicateStotraCandidate,
     formatLocalizedParanaDate, computeVaishnavaParana,
     isKavyaHeaderLine, isHindiProseLine, formatSangrahOriginalHTML, formatKavyaRichHTML,

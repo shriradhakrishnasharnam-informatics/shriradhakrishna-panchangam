@@ -65,31 +65,31 @@
 
   // Localized WMO Weather Codes
   const WMO_MAP = {
-    0:  { icon: '☀', hi: 'स्वच्छ आकाश', en: 'Clear sky', sa: 'निर्मलमाकाशम्' },
-    1:  { icon: '🌤', hi: 'मुख्यतः स्वच्छ', en: 'Mainly clear', sa: 'प्रायः निर्मलम्' },
-    2:  { icon: '⛅', hi: 'आंशिक बादल', en: 'Partly cloudy', sa: 'आंशिकमेघम्' },
-    3:  { icon: '☁', hi: 'घने बादल', en: 'Overcast', sa: 'मेघाच्छन्नम्' },
-    45: { icon: '🌫', hi: 'कोहरा', en: 'Fog', sa: 'नीहारः' },
-    48: { icon: '🌫', hi: 'घना पाला/कोहरा', en: 'Depositing rime fog', sa: 'घननीहारः' },
-    51: { icon: '🌦', hi: 'हल्की फुहार', en: 'Light drizzle', sa: 'लघुशीकरः' },
-    53: { icon: '🌦', hi: 'मध्यम फुहार', en: 'Moderate drizzle', sa: 'मध्यमशीकरः' },
-    55: { icon: '🌧', hi: 'घनी फुहार', en: 'Dense drizzle', sa: 'घनशीकरः' },
-    61: { icon: '🌧', hi: 'हल्की वर्षा', en: 'Slight rain', sa: 'लघुवृष्टिः' },
-    63: { icon: '🌧', hi: 'मध्यम वर्षा', en: 'Moderate rain', sa: 'मध्यमवृष्टिः' },
-    65: { icon: '⛈', hi: 'भारी वर्षा', en: 'Heavy rain', sa: 'अतिवृष्टिः' },
-    71: { icon: '❄', hi: 'हल्की बर्फ़बारी', en: 'Slight snowfall', sa: 'लघुहिमपातः' },
-    73: { icon: '❄', hi: 'मध्यम बर्फ़बारी', en: 'Moderate snowfall', sa: 'मध्यमहिमपातः' },
-    75: { icon: '❄', hi: 'भारी बर्फ़बारी', en: 'Heavy snowfall', sa: 'अतिहिमपातः' },
-    80: { icon: '🌦', hi: 'वर्षा की बौछारें', en: 'Rain showers', sa: 'वृष्टिधारा' },
-    81: { icon: '🌧', hi: 'तेज़ बौछारें', en: 'Moderate rain showers', sa: 'तीव्रवृष्टिः' },
-    82: { icon: '⛈', hi: 'मूसलाधार वर्षा', en: 'Violent rain showers', sa: 'मूसलधारावृष्टिः' },
-    95: { icon: '⛈', hi: 'आँधी–तूफ़ान व वज्रपात', en: 'Thunderstorm', sa: 'मेघगर्जनं वज्रपातश्च' },
-    96: { icon: '⛈', hi: 'ओलावृष्टि सहित तूफ़ान', en: 'Thunderstorm with hail', sa: 'करकासहितं झञ्झावातम्' },
-    99: { icon: '⛈', hi: 'भीषण तूफ़ान व ओले', en: 'Severe thunderstorm & hail', sa: 'भीषणझञ्झावातम्' }
+    0:  { icon: 'sun', hi: 'स्वच्छ आकाश', en: 'Clear sky', sa: 'निर्मलमाकाशम्' },
+    1:  { icon: 'sun', hi: 'मुख्यतः स्वच्छ', en: 'Mainly clear', sa: 'प्रायः निर्मलम्' },
+    2:  { icon: 'cloud', hi: 'आंशिक बादल', en: 'Partly cloudy', sa: 'आंशिकमेघम्' },
+    3:  { icon: 'cloud', hi: 'घने बादल', en: 'Overcast', sa: 'मेघाच्छन्नम्' },
+    45: { icon: 'fog', hi: 'कोहरा', en: 'Fog', sa: 'नीहारः' },
+    48: { icon: 'fog', hi: 'घना पाला/कोहरा', en: 'Depositing rime fog', sa: 'घननीहारः' },
+    51: { icon: 'rain', hi: 'हल्की फुहार', en: 'Light drizzle', sa: 'लघुशीकरः' },
+    53: { icon: 'rain', hi: 'मध्यम फुहार', en: 'Moderate drizzle', sa: 'मध्यमशीकरः' },
+    55: { icon: 'rain', hi: 'घनी फुहार', en: 'Dense drizzle', sa: 'घनशीकरः' },
+    61: { icon: 'rain', hi: 'हल्की वर्षा', en: 'Slight rain', sa: 'लघुवृष्टिः' },
+    63: { icon: 'rain', hi: 'मध्यम वर्षा', en: 'Moderate rain', sa: 'मध्यमवृष्टिः' },
+    65: { icon: 'storm', hi: 'भारी वर्षा', en: 'Heavy rain', sa: 'अतिवृष्टिः' },
+    71: { icon: 'snow', hi: 'हल्की बर्फ़बारी', en: 'Slight snowfall', sa: 'लघुहिमपातः' },
+    73: { icon: 'snow', hi: 'मध्यम बर्फ़बारी', en: 'Moderate snowfall', sa: 'मध्यमहिमपातः' },
+    75: { icon: 'snow', hi: 'भारी बर्फ़बारी', en: 'Heavy snowfall', sa: 'अतिहिमपातः' },
+    80: { icon: 'rain', hi: 'वर्षा की बौछारें', en: 'Rain showers', sa: 'वृष्टिधारा' },
+    81: { icon: 'rain', hi: 'तेज़ बौछारें', en: 'Moderate rain showers', sa: 'तीव्रवृष्टिः' },
+    82: { icon: 'storm', hi: 'मूसलाधार वर्षा', en: 'Violent rain showers', sa: 'मूसलधारावृष्टिः' },
+    95: { icon: 'storm', hi: 'आँधी–तूफ़ान व वज्रपात', en: 'Thunderstorm', sa: 'मेघगर्जनं वज्रपातश्च' },
+    96: { icon: 'storm', hi: 'ओलावृष्टि सहित तूफ़ान', en: 'Thunderstorm with hail', sa: 'करकासहितं झञ्झावातम्' },
+    99: { icon: 'storm', hi: 'भीषण तूफ़ान व ओले', en: 'Severe thunderstorm & hail', sa: 'भीषणझञ्झावातम्' }
   };
 
   function describeWMO(code, lang) {
-    const row = WMO_MAP[code] || { icon: '☁', hi: `मौसम कोड ${code}`, en: `Weather code ${code}`, sa: `स्थितिः ${code}` };
+    const row = WMO_MAP[code] || { icon: 'cloud', hi: `मौसम कोड ${code}`, en: `Weather code ${code}`, sa: `स्थितिः ${code}` };
     return { icon: row.icon, label: row[lang] || row.en };
   }
 

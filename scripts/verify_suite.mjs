@@ -317,4 +317,39 @@ test('Vrat Sangrah — All 18 Categories Return Real Computed Dates for 2026 & 2
   }
 });
 
+test('v7.4.0 — Zero Pictorial Emojis, Zero Festival Duplicates, SVG Icon Coverage, Ananya Upasana & Countdown Pills', () => {
+  loadScript('js/panchang-icons.js');
+  const fests = SP.Festivals.computeComprehensiveFestivals(2026, 11, 30, 27.4924, 77.6737, 5.5, 365);
+  // No duplicate Sankashti on Sakat Chauth day
+  assert.equal(fests.filter((e) => e.dateIso === '2027-01-25').length, 1, 'Expected single Sakat Chauth entry on 2027-01-25');
+  // Mauni Amavasya carries Shanaishchari prefix and no duplicate generic amavasya
+  const feb6 = fests.filter((e) => e.dateIso === '2027-02-06');
+  assert.equal(feb6.filter((e) => e.id.startsWith('amavasya-')).length, 0, 'Duplicate generic amavasya on 2027-02-06');
+  assert.ok(feb6.some((e) => e.id === 'mauni_amavasya' && e.title.hi.startsWith('शनैश्चरी ')), 'Expected Shanaishchari Mauni Amavasya');
+  // No adjacent-day generic Purnima duplicating Guru Purnima or Raksha Bandhan
+  assert.equal(fests.filter((e) => e.id === 'purnima-2027-07-17').length, 0, 'Duplicate Purnima before Guru Purnima');
+  assert.equal(fests.filter((e) => e.id === 'purnima-2027-08-16').length, 0, 'Duplicate Purnima before Raksha Bandhan');
+  // Every festival icon resolves to a real vector SVG path (never an emoji!)
+  const picEmojiRe = /[\u{1F300}-\u{1FAFF}]/u;
+  for (const ev of fests) {
+    assert.ok(ev.icon && SP.Icons.PATHS[ev.icon], `Missing SVG PATHS key "${ev.icon}" for ${ev.id}`);
+    assert.ok(!picEmojiRe.test(ev.icon), `Emoji icon found on ${ev.id}: ${ev.icon}`);
+  }
+  // Zero pictorial emojis in app UI files
+  for (const rel of ['index.html', 'js/app.js', 'js/festivals.js', 'js/hub-ui.js', 'js/sadhana-ui.js', 'js/ananya-bhakti.js', 'js/calendars-13.js', 'js/panchang-upgrades-ui.js', 'js/weather.js', 'js/sharecard.js']) {
+    const content = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+    assert.ok(!picEmojiRe.test(content), `Pictorial emoji found in ${rel}`);
+  }
+  // Zero old "Ananya Bhakti" / "अनन्य भक्ति" labels in UI files
+  for (const rel of ['index.html', 'js/hub-ui.js', 'js/sadhana-ui.js', 'js/ananya-bhakti.js']) {
+    const content = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+    assert.ok(!/अनन्य भक्ति|अनन्यभक्ति|Ananya Bhakti/i.test(content), `Old Ananya Bhakti label found in ${rel}`);
+  }
+  // Countdown pill checks (15 -> 14 -> Today!)
+  assert.equal(SP.HubUI.formatCountdownPill(15, 'hi'), '15 दिन शेष');
+  assert.equal(SP.HubUI.formatCountdownPill(14, 'hi'), '14 दिन शेष');
+  assert.equal(SP.HubUI.formatCountdownPill(1, 'en'), '1 Day Left');
+  assert.equal(SP.HubUI.formatCountdownPill(0, 'hi'), 'आज!');
+});
+
 console.log(`\nALL ${passed} TESTS PASSED!`);

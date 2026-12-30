@@ -235,12 +235,12 @@
       const isKshaya = Boolean(dp.base.tithi && dp.base.tithi.isKshaya);
       const isSankranti = dp.epochs.pravishte === 1;
       const microIcons = [];
-      if (isPurnima) microIcons.push('🌕');
-      if (isAmavasya) microIcons.push('🌑');
-      if (isEkadashi) microIcons.push('🪷');
-      if (isPradosh) microIcons.push('🔱');
-      if (isSankranti) microIcons.push('☀');
-      if (dayEvents.some((e) => e.category === 'major')) microIcons.push('🪔');
+      if (isPurnima) microIcons.push((window.SP && window.SP.Icons) ? (window.SP && window.SP.Icons).inlineSVG('purnima', 12) : 'P');
+      if (isAmavasya) microIcons.push((window.SP && window.SP.Icons) ? (window.SP && window.SP.Icons).inlineSVG('amavasya', 12) : 'A');
+      if (isEkadashi) microIcons.push((window.SP && window.SP.Icons) ? (window.SP && window.SP.Icons).inlineSVG('ekadashi', 12) : 'E');
+      if (isPradosh) microIcons.push((window.SP && window.SP.Icons) ? (window.SP && window.SP.Icons).inlineSVG('trishul', 12) : 'Pr');
+      if (isSankranti) microIcons.push((window.SP && window.SP.Icons) ? (window.SP && window.SP.Icons).inlineSVG('sun', 12) : 'S');
+      if (dayEvents.some((e) => e.category === 'major')) microIcons.push((window.SP && window.SP.Icons) ? (window.SP && window.SP.Icons).inlineSVG('festivals', 12) : 'F');
 
       cells.push({
         empty: false,

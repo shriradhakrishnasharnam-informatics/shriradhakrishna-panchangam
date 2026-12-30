@@ -55,10 +55,47 @@
     arrowLeft:    '<path d="M15.5 5.5L9 12l6.5 6.5"/>',
     arrowRight:   '<path d="M8.5 5.5L15 12l-6.5 6.5"/>',
     arrowUp:      '<path d="M6.5 14.5L12 9l5.5 5.5"/>',
-    arrowDown:    '<path d="M6.5 9.5L12 15l5.5-5.5"/>'
+    arrowDown:    '<path d="M6.5 9.5L12 15l5.5-5.5"/>',
+    // Festival, Vrat & UI chrome icons (zero Unicode emojis)
+    bell:         '<path d="M18 8.8A6 6 0 0 0 6 8.8c0 6.5-2.5 8.2-2.5 8.2h17S18 15.3 18 8.8z"/><path d="M10.2 20.2a2 2 0 0 0 3.6 0"/>',
+    edit:         '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7.2 18.8l-4 1 1-4z"/>',
+    close:        '<path d="M6 6l12 12M18 6L6 18"/>',
+    sound:        '<polygon points="11 5 6 9 2.5 9 2.5 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9.8 9.8 0 0 1 0 14"/>',
+    mute:         '<polygon points="11 5 6 9 2.5 9 2.5 15 6 15 11 19 11 5"/><path d="M22 9l-6 6M16 9l6 6"/>',
+    vibrate:      '<rect x="7" y="4" width="10" height="16" rx="2"/><path d="M3.5 8.5v7M20.5 8.5v7"/>',
+    lock:         '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
+    unlock:       '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 7.6-1.7"/>',
+    scroll:       '<path d="M7 4.5h11a2 2 0 0 1 0 4H9v10a2 2 0 0 1-4 0v-12a2 2 0 0 1 2-2z"/><path d="M9 19.5h8.5a2 2 0 0 0 2-2V8.5M12 12h4.5M12 15.5h3.5"/>',
+    sparkles:     '<path d="M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3z"/><path d="M19 16.5l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z" fill="currentColor" stroke="none"/>',
+    trishul:      '<path d="M12 2.5v19M6.5 6.5c0 4 2.5 5.5 5.5 5.5s5.5-1.5 5.5-5.5M6.5 6.5l-1.3 2M17.5 6.5l1.3 2M12 2.5l-1.4 2.2M12 2.5l1.4 2.2M9 16.5h6"/>',
+    chaturthi:    '<circle cx="12" cy="11.5" r="7.5"/><path d="M12 8.2v3.3l2.2 1.8"/><path d="M9 19.5l3 1.5 3-1.5"/>',
+    kalash:       '<path d="M9 4.5h6M10.2 4.5l-.8 3.2c-2.6 1.1-4.2 3.5-4.2 6.3 0 3.7 3 6.5 6.8 6.5s6.8-2.8 6.8-6.5c0-2.8-1.6-5.2-4.2-6.3l-.8-3.2"/><path d="M12 2.5c-1.5 0-2.6 1-2.6 2h5.2c0-1-1.1-2-2.6-2z"/>',
+    ekadashi:     '<path d="M12 3.2c2.1 2.8 3.2 5.6 3.2 8.2a3.2 3.2 0 1 1-6.4 0c0-2.6 1.1-5.4 3.2-8.2z"/><circle cx="12" cy="11.6" r="1.1" fill="currentColor" stroke="none"/><path d="M5.2 16.8c2.2 1.4 4.5 2 6.8 2s4.6-.6 6.8-2"/><path d="M8.5 14.5c-2.4-.5-4.2-2-4.8-4.4 2.2.3 3.9 1.3 4.8 3.2M15.5 14.5c2.4-.5 4.2-2 4.8-4.4-2.2.3-3.9 1.3-4.8 3.2"/>',
+    purnima:      '<circle cx="12" cy="12" r="8.5" fill="currentColor" fill-opacity="0.22"/><circle cx="12" cy="12" r="8.5"/>',
+    amavasya:     '<circle cx="12" cy="12" r="8.5" stroke-dasharray="3.2 2.4"/><circle cx="12" cy="12" r="3" fill="currentColor" fill-opacity="0.25" stroke="none"/>',
+    pradosh:      '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" fill-opacity="0.32" stroke="none"/>',
+    eclipseSolar: '<circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path d="M12 2v1.8M12 20.2V22M2 12h1.8M20.2 12H22M4.9 4.9l1.3 1.3M17.8 17.8l1.3 1.3M4.9 19.1l1.3-1.3M17.8 6.2l1.3-1.3"/>',
+    eclipseLunar: '<circle cx="12" cy="12" r="8"/><path d="M15.5 4.9A8 8 0 0 0 15.5 19.1A7 7 0 0 1 15.5 4.9z" fill="currentColor" fill-opacity="0.35" stroke="none"/>',
+    flute:        '<path d="M3.5 17.5L18.5 6.5a1.6 1.6 0 0 1 2 2.5L5.5 20a1.6 1.6 0 0 1-2-2.5z"/><circle cx="9.2" cy="14.9" r="0.8" fill="currentColor" stroke="none"/><circle cx="12" cy="12.9" r="0.8" fill="currentColor" stroke="none"/><circle cx="14.8" cy="10.9" r="0.8" fill="currentColor" stroke="none"/><path d="M8 5.2c1.8-1 3.6.3 3.2 2.4-1.8 1-3.6-.3-3.2-2.4z"/>',
+    bow:          '<path d="M6.5 4.5c6 3.5 6 11.5 0 15"/><path d="M6.5 4.5v15M6.5 12h13M16.5 9.2L19.8 12l-3.3 2.8"/>',
+    temple:       '<path d="M12 2.5l3.5 5H8.5L12 2.5z"/><path d="M6.5 11.5L12 7.5l5.5 4M5 20.5V11.5h14v9M10 20.5v-4.5h4v4.5M3.5 20.5h17"/>',
+    water:        '<path d="M3 10c2.2-1.8 4.4-1.8 6.6 0s4.4 1.8 6.6 0 4.4-1.8 4.8-1"/><path d="M3 15.5c2.2-1.8 4.4-1.8 6.6 0s4.4 1.8 6.6 0 4.4-1.8 4.8-1"/>',
+    flame:        '<path d="M12 3.2c1.6 2.8 5 5.4 5 9.5a5 5 0 0 1-10 0c0-2.5 1.3-4.6 2.5-6.2.3 1.5 1.3 2.5 2.5 2.8-.2-2 .2-4.3 0-6.1z"/>',
+    leaf:         '<path d="M5.5 19.5c.8-6.8 5-12.5 13-14-1.2 8-6.5 12.6-13 14z"/><path d="M5.5 19.5l7.5-7.5"/>',
+    flag:         '<path d="M5.5 21V3.5M5.5 4.5h12l-2.5 4 2.5 4h-12"/>',
+    mountain:     '<path d="M2.5 19.5L9.5 7l4.2 7 2.8-4 5 9.5z"/>',
+    cloud:        '<path d="M6.5 18.5h11a4 4 0 0 0 .5-7.95A5.5 5.5 0 0 0 7.2 9.4 4.2 4.2 0 0 0 6.5 18.5z"/>',
+    rain:         '<path d="M6.5 14.5h11a3.8 3.8 0 0 0 .5-7.55A5.2 5.2 0 0 0 7.4 5.9 4 4 0 0 0 6.5 14.5z"/><path d="M8.5 17.8l-1 2.7M12.5 17.8l-1 2.7M16.5 17.8l-1 2.7"/>',
+    storm:        '<path d="M6.5 14h11a3.8 3.8 0 0 0 .5-7.55A5.2 5.2 0 0 0 7.4 5.4 4 4 0 0 0 6.5 14z"/><path d="M13 14l-2.2 4h3L11.5 22"/>',
+    snow:         '<path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/><circle cx="12" cy="12" r="2.2"/>',
+    fog:          '<path d="M3.5 9h17M5 13h14M3.5 17h17"/>',
+    scissors:     '<circle cx="6.5" cy="6.5" r="2.8"/><circle cx="6.5" cy="17.5" r="2.8"/><path d="M20 4.5L8.6 15.9M14.5 14.5L20 19.5M8.6 8.1L12.5 12"/>',
+    pause:        '<rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/>',
+    play:         '<polygon points="7 5 19 12 7 19 7 5"/>',
+    navNext:      '<path d="M5 12h14M13 6l6 6-6 6"/>'
   };
 
-  // Exact badge gradients for all 16 Home Hub modules + sub-modules
+  // Exact badge gradients for all 16 Home Hub modules + sub-modules + festival/vrat categories
   const GRADIENTS = {
     calendar:     ['#C85A17', '#9E3E0B'],
     deepPanchang: ['#D96B14', '#A8440A'],
@@ -78,11 +115,32 @@
     encyclopedia: ['#146B46', '#0D4A30'],
     sadhana:      ['#B4341C', '#7F2010'],
     sankalpa:     ['#A14D12', '#70340A'],
-    shareCard:    ['#0F6D66', '#0A4B46']
+    shareCard:    ['#0F6D66', '#0A4B46'],
+    // Festival & Vrat semantic badge palettes
+    trishul:      ['#9E2A2B', '#681718'],
+    chaturthi:    ['#C95D14', '#8F3C08'],
+    kalash:       ['#A8381E', '#722210'],
+    ekadashi:     ['#B86F14', '#824B0A'],
+    pradosh:      ['#4A3B8C', '#2D225C'],
+    purnima:      ['#B3861B', '#7C5A0E'],
+    amavasya:     ['#3B4252', '#222731'],
+    eclipseSolar: ['#A13D12', '#662409'],
+    eclipseLunar: ['#38416B', '#212642'],
+    flute:        ['#1F5B78', '#123B50'],
+    bow:          ['#A83E1C', '#70240C'],
+    temple:       ['#B3461E', '#7A2C10'],
+    water:        ['#1D657A', '#11414F'],
+    flame:        ['#C44B14', '#8A2E08'],
+    leaf:         ['#1E6B47', '#12462E'],
+    flag:         ['#C24912', '#862E08'],
+    mountain:     ['#5D4B3B', '#3E3024'],
+    sparkles:     ['#AD7714', '#78500A'],
+    sun:          ['#D46B14', '#9A4809'],
+    moon:         ['#393B7A', '#232550']
   };
 
   function inlineSVG(name, size, strokeWidth) {
-    const body = PATHS[name] || PATHS.deepPanchang;
+    const body = PATHS[name] || PATHS.sparkles;
     const sz = size || 20;
     const sw = strokeWidth || 1.85;
     return `<svg class="pi-glyph" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;

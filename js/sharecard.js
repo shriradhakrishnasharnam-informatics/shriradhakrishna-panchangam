@@ -280,10 +280,10 @@
     const boxW = (panelW - boxGap) / 2;
     const boxH = format === 'square' ? 84 : 98;
     const timingBoxes = [
-      { label: `☀ ${t.sunrise} / ${t.sunset}`, value: `${A.formatTimeInTZ(p.sunriseMs, tz)}  •  ${A.formatTimeInTZ(p.sunsetMs, tz)}`, color: isNight ? '#FFD54F' : '#B45309' },
-      { label: `✦ ${t.abhijitMuhurta}`, value: p.abhijit.isWednesday ? t.cautionTag : `${A.formatTimeInTZ(p.abhijit.startMs, tz)} – ${A.formatTimeInTZ(p.abhijit.endMs, tz)}`, color: isNight ? '#86EFAC' : '#166534' },
-      { label: `⚠ ${t.rahuKaal}`, value: `${A.formatTimeInTZ(p.rahuKaal.startMs, tz)} – ${A.formatTimeInTZ(p.rahuKaal.endMs, tz)}`, color: isNight ? '#FCA5A5' : '#991B1B' },
-      { label: `☾ ${t.moonRashi} / ${t.ritu}`, value: `${N.rashi[lang][p.moonRashiIdx]}  •  ${N.ritu[lang][p.cal.rituIdx]}`, color: accent }
+      { label: `${t.sunrise} / ${t.sunset}`, value: `${A.formatTimeInTZ(p.sunriseMs, tz)}  •  ${A.formatTimeInTZ(p.sunsetMs, tz)}`, color: isNight ? '#FFD54F' : '#B45309' },
+      { label: `${t.abhijitMuhurta}`, value: p.abhijit.isWednesday ? t.cautionTag : `${A.formatTimeInTZ(p.abhijit.startMs, tz)} – ${A.formatTimeInTZ(p.abhijit.endMs, tz)}`, color: isNight ? '#86EFAC' : '#166534' },
+      { label: `${t.rahuKaal}`, value: `${A.formatTimeInTZ(p.rahuKaal.startMs, tz)} – ${A.formatTimeInTZ(p.rahuKaal.endMs, tz)}`, color: isNight ? '#FCA5A5' : '#991B1B' },
+      { label: `${t.moonRashi} / ${t.ritu}`, value: `${N.rashi[lang][p.moonRashiIdx]}  •  ${N.ritu[lang][p.cal.rituIdx]}`, color: accent }
     ];
 
     y += 4;

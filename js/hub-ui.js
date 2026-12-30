@@ -247,32 +247,300 @@
     </div>`;
   }
 
-  // ---- HOME HUB (16 ROUNDED-SQUARE SVG BADGE TILES — ZERO EMOJIS) ----
+  // ---- CUSTOMIZABLE EKADASHI & ANY-VRAT REMINDER COUNTDOWN BANNER ----
+  const LS_REMINDER_PREF = 'srk_vrat_reminder_pref_v1';
+  const REMINDER_MODES = [
+    { id: 'ekadashi',   hi: 'एकादशी (डिफ़ॉल्ट)',   en: 'Ekadashi (Default)',    sa: 'एकादशी' },
+    { id: 'pradosh',    hi: 'प्रदोष व्रत',          en: 'Pradosh Vrat',          sa: 'प्रदोषव्रतम्' },
+    { id: 'sankashti',  hi: 'संकष्टी चतुर्थी',      en: 'Sankashti Chaturthi',   sa: 'सङ्कष्टीचतुर्थी' },
+    { id: 'vinayaka',   hi: 'विनायक चतुर्थी',       en: 'Vinayaka Chaturthi',    sa: 'विनायकचतुर्थी' },
+    { id: 'purnima',    hi: 'पूर्णिमा',             en: 'Purnima',               sa: 'पूर्णिमा' },
+    { id: 'amavasya',   hi: 'अमावस्या',             en: 'Amavasya',              sa: 'अमावास्या' },
+    { id: 'shivaratri', hi: 'मासिक शिवरात्रि',      en: 'Masik Shivaratri',      sa: 'मासिकशिवरात्रिः' },
+    { id: 'ashtami',    hi: 'अष्टमी',               en: 'Ashtami',               sa: 'अष्टमी' },
+    { id: 'navratri',   hi: 'नवरात्रि',             en: 'Navratri',              sa: 'नवरात्रिः' },
+    { id: 'sankranti',  hi: 'संक्रान्ति',           en: 'Sankranti',             sa: 'सङ्क्रान्तिः' },
+    { id: 'major',      hi: 'प्रमुख पर्व',          en: 'Major Festivals',       sa: 'प्रमुखपर्वाणि' },
+    { id: 'any',        hi: 'अगला कोई भी व्रत',     en: 'Next Upcoming Vrat',    sa: 'आगामिव्रतम्' }
+  ];
+
+  function loadReminderPref() {
+    try {
+      const p = JSON.parse(localStorage.getItem(LS_REMINDER_PREF) || '{}');
+      return { mode: p.mode || 'ekadashi', specificId: p.specificId || '', specificDateIso: p.specificDateIso || '', specificTitle: p.specificTitle || '' };
+    } catch (_) {
+      return { mode: 'ekadashi', specificId: '', specificDateIso: '', specificTitle: '' };
+    }
+  }
+  function saveReminderPref(pref) {
+    try { localStorage.setItem(LS_REMINDER_PREF, JSON.stringify(pref)); } catch (_) {}
+  }
+
+  function findReminderEvent(c) {
+    if (!global.SP.Festivals) return null;
+    const now = new Date();
+    const ty = now.getFullYear(), tm = now.getMonth(), td = now.getDate();
+    const evs = global.SP.Festivals.computeComprehensiveFestivals(ty, tm, td, c.city.lat, c.city.lon, c.city.tz, 365);
+    const pref = loadReminderPref();
+    let hit = null;
+    if (pref.mode === 'specific' && (pref.specificId || pref.specificDateIso)) {
+      hit = evs.find((e) => (pref.specificId && e.id === pref.specificId) || (pref.specificDateIso && e.dateIso === pref.specificDateIso));
+    }
+    if (!hit && pref.mode === 'any') {
+      hit = evs[0] || null;
+    } else if (!hit && pref.mode !== 'specific') {
+      hit = evs.find((e) => matchVratCategory(e, pref.mode === 'major' ? 'major' : pref.mode)) || null;
+    }
+    return hit || evs.find((e) => matchVratCategory(e, 'ekadashi')) || evs[0] || null;
+  }
+
+  function formatCountdownPill(days, lang) {
+    if (days <= 0) return lang === 'en' ? 'Today!' : (lang === 'sa' ? 'अद्य!' : 'आज!');
+    if (days === 1) return lang === 'en' ? '1 Day Left' : (lang === 'sa' ? '१ दिनं शेषम्' : '1 दिन शेष');
+    return lang === 'en' ? `${days} Days Left` : (lang === 'sa' ? `${days} दिनानि शेषाणि` : `${days} दिन शेष`);
+  }
+
+  function formatBannerDate(ev, lang) {
+    const dd = String(ev.date.day).padStart(2, '0');
+    const mm = String(ev.date.month + 1).padStart(2, '0');
+    const yy = ev.date.year;
+    const wdObj = WD_SHORT[ev.weekday] || WD_SHORT[0];
+    const wd = lang === 'en' ? wdObj.fullEn : wdObj.fullHi;
+    return lang === 'en' ? `${dd}-${mm}-${yy} (${wd})` : `${dd}-${mm}-${yy} (${wd})`;
+  }
+
+  function renderReminderBanner() {
+    const el = document.getElementById('vratAlertBanner');
+    if (!el) return;
+    const c = getCtx();
+    const ev = findReminderEvent(c);
+    if (!ev) { el.hidden = true; return; }
+    const title = pick(ev.title, c.lang) || '';
+    const isEk = ev.type === 'ekadashi' || (ev.categories || []).includes('ekadashi');
+    const iconKey = ev.icon || (isEk ? 'ekadashi' : 'vrat');
+    const cdText = formatCountdownPill(ev.daysFromStart, c.lang);
+    const dateStr = formatBannerDate(ev, c.lang);
+    const actionLbl = isEk
+      ? (c.isEn ? 'Read Katha' : (c.lang === 'sa' ? 'कथा पठ्यताम्' : 'कथा पढ़ें'))
+      : (c.isEn ? 'View Day' : (c.lang === 'sa' ? 'पञ्चाङ्गम्' : 'पञ्चाङ्ग देखें'));
+    const remLbl = c.isEn ? 'Reminder' : (c.lang === 'sa' ? 'अनुस्मारकः' : 'अनुस्मारक');
+
+    el.className = 'vrat-countdown-bar';
+    el.hidden = false;
+    el.innerHTML = `
+      <div class="vrat-cd-left">
+        <span class="vrat-cd-badge">${esc(cdText)}</span>
+        <span class="vrat-cd-title">${badgeIcon(iconKey, 24)} <span>${esc(title)} • <span style="opacity:0.86;font-weight:600;">${esc(dateStr)}</span></span></span>
+      </div>
+      <div class="vrat-cd-actions">
+        <button type="button" class="vrat-cd-btn" id="vratCdActionBtn">${icon(isEk ? 'bhakti' : 'calendar', 14)} ${esc(actionLbl)}</button>
+        <button type="button" class="vrat-cd-btn" id="vratCdPickBtn">${icon('bell', 14)} ${esc(remLbl)}</button>
+      </div>
+    `;
+
+    const actBtn = document.getElementById('vratCdActionBtn');
+    if (actBtn) {
+      actBtn.onclick = () => {
+        if (isEk && global.SP.AppContext && global.SP.AppContext.switchTab) {
+          global.SP.AppContext.switchTab('sadhana');
+          setTimeout(() => {
+            if (global.SP.AnanyaBhakti && global.SP.AnanyaBhakti.openKathaByHint) {
+              global.SP.AnanyaBhakti.openKathaByHint(ev.title.hi || ev.title.en || ev.id);
+            }
+          }, 120);
+        } else {
+          const now = new Date();
+          suiteState.dateOffsetDays = Math.round((Date.UTC(ev.date.year, ev.date.month, ev.date.day) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+          suiteState.view = 'deepPanchang';
+          if (global.SP.AppContext && global.SP.AppContext.switchTab) global.SP.AppContext.switchTab('hub');
+          render();
+        }
+      };
+    }
+    const pickBtn = document.getElementById('vratCdPickBtn');
+    if (pickBtn) pickBtn.onclick = () => openReminderPickerModal();
+  }
+
+  function openReminderPickerModal() {
+    const existing = document.getElementById('vratRemPickerModal');
+    if (existing) existing.remove();
+    const c = getCtx();
+    const pref = loadReminderPref();
+    const now = new Date();
+    const upcoming = global.SP.Festivals
+      ? global.SP.Festivals.computeComprehensiveFestivals(now.getFullYear(), now.getMonth(), now.getDate(), c.city.lat, c.city.lon, c.city.tz, 120)
+      : [];
+
+    const modal = document.createElement('div');
+    modal.id = 'vratRemPickerModal';
+    modal.className = 'vr-modal-backdrop';
+    modal.innerHTML = `
+      <div class="vr-modal-card" role="dialog" aria-modal="true" aria-label="Vrat Reminder Selector">
+        <div class="vr-modal-head">
+          <strong style="display:inline-flex;align-items:center;gap:0.45rem;font-size:1.05rem;">${icon('bell', 18)} ${c.isEn ? 'Choose Vrat / Festival Reminder' : 'व्रत / उत्सव अनुस्मारक चुनें'}</strong>
+          <button type="button" class="suite-chip" id="vrCloseBtn" aria-label="Close">${icon('close', 16)}</button>
+        </div>
+        <div class="vr-modal-body">
+          <div style="font-size:0.84rem;color:var(--text-muted);margin-bottom:0.55rem;">${c.isEn ? 'Auto-track the next occurrence of any category (shows live countdown like 15 days left, 14 days left…):' : 'किसी भी श्रेणी का अगला व्रत चुनें (स्वतः उलटी गिनती दिखेगी — 15 दिन शेष, 14 दिन शेष…):'}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.9rem;">
+            ${REMINDER_MODES.map((m) => `<button type="button" class="suite-chip ${pref.mode === m.id ? 'active' : ''}" data-vr-mode="${m.id}">${esc(pick(m, c.lang))}</button>`).join('')}
+          </div>
+          <div style="font-size:0.84rem;font-weight:700;margin-bottom:0.4rem;">${c.isEn ? 'Or pin a specific upcoming vrat / festival (next 120 days):' : 'या कोई भी विशिष्ट आगामी व्रत / पर्व पिन करें (अगले १२० दिन):'}</div>
+          <input type="search" id="vrSearchInp" class="ab-search-input" style="width:100%;margin-bottom:0.6rem;background:var(--surface-tint);color:var(--text);border:1px solid var(--border-strong);border-radius:999px;padding:0.45rem 0.85rem;" placeholder="${c.isEn ? 'Search Ekadashi, Pradosh, Sankashti, Shivaratri…' : 'एकादशी, प्रदोष, संकष्टी, शिवरात्रि, पूर्णिमा खोजें…'}"/>
+          <div id="vrListHost"></div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+
+    const drawList = (q) => {
+      const host = document.getElementById('vrListHost');
+      if (!host) return;
+      const needle = (q || '').trim().toLowerCase();
+      const filtered = upcoming.filter((ev) => {
+        if (!needle) return true;
+        return `${ev.title.hi || ''} ${ev.title.en || ''} ${ev.title.sa || ''}`.toLowerCase().includes(needle);
+      });
+      host.innerHTML = filtered.slice(0, 60).map((ev) => {
+        const isAct = pref.mode === 'specific' && pref.specificId === ev.id;
+        return `<div class="vr-list-item ${isAct ? 'active' : ''}" data-vr-spec="${esc(ev.id)}" data-vr-date="${esc(ev.dateIso)}" data-vr-title="${esc(pick(ev.title, c.lang))}">
+          <div style="display:flex;align-items:center;gap:0.55rem;min-width:0;">
+            ${badgeIcon(ev.icon || 'vrat', 30)}
+            <div style="min-width:0;">
+              <div style="font-weight:700;font-size:0.9rem;">${esc(pick(ev.title, c.lang))}</div>
+              <div style="font-size:0.78rem;color:var(--text-muted);">${esc(formatBannerDate(ev, c.lang))}</div>
+            </div>
+          </div>
+          <span class="suite-badge good" style="flex-shrink:0;">${esc(formatCountdownPill(ev.daysFromStart, c.lang))}</span>
+        </div>`;
+      }).join('') || `<div style="text-align:center;color:var(--text-muted);padding:0.8rem;">${c.isEn ? 'No matching events.' : 'कोई परिणाम नहीं मिला।'}</div>`;
+
+      host.querySelectorAll('[data-vr-spec]').forEach((row) => {
+        row.onclick = () => {
+          saveReminderPref({ mode: 'specific', specificId: row.dataset.vrSpec, specificDateIso: row.dataset.vrDate, specificTitle: row.dataset.vrTitle });
+          modal.remove();
+          renderReminderBanner();
+        };
+      });
+    };
+    drawList('');
+
+    document.getElementById('vrCloseBtn').onclick = () => modal.remove();
+    modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+    document.getElementById('vrSearchInp').oninput = (e) => drawList(e.target.value);
+    modal.querySelectorAll('[data-vr-mode]').forEach((b) => {
+      b.onclick = () => {
+        saveReminderPref({ mode: b.dataset.vrMode, specificId: '', specificDateIso: '', specificTitle: '' });
+        modal.remove();
+        renderReminderBanner();
+      };
+    });
+  }
+
+  // ---- HOME HUB (MESMERIZING ALL-DETAILS GLANCE CARD + 16 ROUNDED-SQUARE SVG BADGE TILES) ----
   function renderHubView() {
     const c = getCtx();
     const dp = getDeep();
+    const N = (global.SP.Data && global.SP.Data.NAMES) || {};
     const vt = global.SP.PanchangDeep.computeVedicTime(Date.now(), dp.sunTimes.sunriseMs, dp.sunTimes.nextSunriseMs);
     const greet = c.lang === 'en' ? 'Jai Shriradhakrishna' : (c.lang === 'sa' ? 'जय श्रीराधाकृष्णः' : 'जय श्रीराधाकृष्ण');
     const cityLabel = c.isEn ? (c.city.nameEn || 'Vrindavan') : (c.city.nameHi || 'वृन्दावन');
-    const tIdx = dp.base.tithi ? dp.base.tithi.idx : 0;
+
+    const tObj = dp.base.tithi || { idx: 0, number: 1, paksha: 0, endMs: null };
+    const tIdx = tObj.idx;
     const tithiLabel = c.isEn ? TITHI_EN[tIdx] : TITHI_HI[tIdx];
-    const paksha = tIdx < 15 ? (c.isEn ? 'Shukla' : 'शुक्ल') : (c.isEn ? 'Krishna' : 'कृष्ण');
+    const paksha = tIdx < 15 ? (c.isEn ? 'Shukla Paksha' : (c.lang === 'sa' ? 'शुक्लपक्षः' : 'शुक्ल पक्ष')) : (c.isEn ? 'Krishna Paksha' : (c.lang === 'sa' ? 'कृष्णपक्षः' : 'कृष्ण पक्ष'));
+    const tNumPad = String(tObj.number || ((tIdx % 15) + 1)).padStart(2, '0');
+    const tEndStr = tObj.endMs ? fmt(tObj.endMs, dp) : '';
+
+    const cal = dp.base.cal || { purnimantaIdx: 0, amantaIdx: 0, sunRashiIdx: 0 };
+    const masaNames = (N.masa && (N.masa[c.lang] || N.masa.hi)) || [];
+    const masaName = (cal.isAdhika ? (c.isEn ? 'Adhika ' : 'अधिक ') : '') + (masaNames[cal.purnimantaIdx] || '');
+    const rashiNames = (N.rashi && (N.rashi[c.lang] || N.rashi.hi)) || [];
+    const moonRashi = rashiNames[dp.base.moonRashiIdx] || '';
+    const sunRashi = rashiNames[cal.sunRashiIdx] || '';
+
+    const nakObj = dp.base.nakshatra || { idx: 0, endMs: null };
+    const nakRow = (global.SP.MuhurtaDeep && global.SP.MuhurtaDeep.NAKSHATRAS_27[nakObj.idx]) || ['', ''];
+    const nakName = nakRow[c.isEn ? 0 : 1];
+    const nakEndStr = nakObj.endMs ? fmt(nakObj.endMs, dp) : '';
+
+    const yogaObj = dp.base.yoga || { idx: 0 };
+    const yogaName = c.isEn ? YOGA_EN[yogaObj.idx] : YOGA_HI[yogaObj.idx];
+    const karaObj = dp.base.karana || { idx: 0 };
+    const karaArr = (N.karana && (N.karana[c.lang] || N.karana.hi)) || KARANA_HI;
+    const karaName = karaArr[karaObj.idx] || '';
+
+    const samvObj = dp.epochs.brihaspatiSamvatsara || {};
+    const samvLabel = pick(samvObj, c.lang);
+    const gregMonths = (N.gregMonths && (N.gregMonths[c.lang] || N.gregMonths.hi)) || [];
+    const gMonthYear = `${gregMonths[dp.civil.month0] || ''} ${dp.civil.year}`;
+    const wdObj = WD_SHORT[dp.civil.weekday] || WD_SHORT[0];
+    const gDayName = c.isEn ? wdObj.fullEn : wdObj.fullHi;
+
+    const moonriseMs = global.SP.Astronomy && global.SP.Astronomy.getMoonriseMs
+      ? global.SP.Astronomy.getMoonriseMs(dp.civil.year, dp.civil.month0, dp.civil.day, c.city.lat, c.city.lon, c.city.tz)
+      : null;
+
+    // Special yogas & today's vrats/festivals
+    const yogaPills = [];
+    if (dp.shubha && dp.shubha.sarvarthaSiddhi) yogaPills.push(`<span class="hub-glance-pill good">${icon('sparkles', 12)} ${c.isEn ? 'Sarvartha Siddhi Yoga' : 'सर्वार्थ सिद्धि योग'}</span>`);
+    if (dp.shubha && dp.shubha.amritSiddhi) yogaPills.push(`<span class="hub-glance-pill good">${icon('sparkles', 12)} ${c.isEn ? 'Amrit Siddhi Yoga' : 'अमृत सिद्धि योग'}</span>`);
+    if (dp.shubha && dp.shubha.raviYoga) yogaPills.push(`<span class="hub-glance-pill good">${icon('sun', 12)} ${c.isEn ? 'Ravi Yoga' : 'रवि योग'}</span>`);
+    if (dp.shubha && dp.shubha.tripushkara) yogaPills.push(`<span class="hub-glance-pill good">${icon('star', 12)} ${c.isEn ? 'Tripushkara Yoga' : 'त्रिपुष्कर योग'}</span>`);
+    if (dp.shubha && dp.shubha.dwipushkara) yogaPills.push(`<span class="hub-glance-pill good">${icon('star', 12)} ${c.isEn ? 'Dwipushkara Yoga' : 'द्विपुष्कर योग'}</span>`);
+    if (dp.ashubha && dp.ashubha.bhadra) yogaPills.push(`<span class="hub-glance-pill warn">${icon('warning', 12)} ${c.isEn ? 'Bhadra Active' : 'भद्रा प्रभावी'}</span>`);
+    if (dp.ashubha && dp.ashubha.panchak) yogaPills.push(`<span class="hub-glance-pill warn">${icon('warning', 12)} ${c.isEn ? 'Panchak Active' : 'पञ्चक प्रभावी'}</span>`);
+    if (dp.shubha && dp.shubha.abhijit) yogaPills.push(`<span class="hub-glance-pill good">${icon('check', 12)} ${c.isEn ? 'Abhijit' : 'अभिजित्'}: ${fmt(dp.shubha.abhijit.startMs, dp)}–${fmt(dp.shubha.abhijit.endMs, dp)}</span>`);
+    if (dp.ashubha && dp.ashubha.rahuKaal) yogaPills.push(`<span class="hub-glance-pill warn">${icon('clock', 12)} ${c.isEn ? 'Rahu' : 'राहु काल'}: ${fmt(dp.ashubha.rahuKaal.startMs, dp)}–${fmt(dp.ashubha.rahuKaal.endMs, dp)}</span>`);
+
+    const todayFests = global.SP.Festivals
+      ? global.SP.Festivals.computeComprehensiveFestivals(dp.civil.year, dp.civil.month0, dp.civil.day, c.city.lat, c.city.lon, c.city.tz, 1)
+      : [];
+    const festPills = todayFests.map((f) => `<button type="button" class="hub-glance-pill fest" data-suite-go="festivals">${icon(f.icon || 'festivals', 13)} ${esc(pick(f.title, c.lang))}</button>`).join('');
 
     return `
-      <div class="hub-hero-strip">
-        <div class="hub-hero-main" style="display:flex;align-items:center;gap:0.85rem;">
-          ${moonDisc(tIdx, 46)}
-          <div>
-            <div class="hub-hero-greeting">${greet}</div>
-            <div class="hub-hero-tithi">${paksha} ${tithiLabel} • VS ${dp.epochs.vikramSamvat}</div>
-            <div style="font-size:0.84rem;color:var(--text-muted);display:flex;flex-wrap:wrap;align-items:center;gap:0.35rem;">
-              ${icon('pin', 14)} ${esc(cityLabel)} • ${icon('sunrise', 14)} ${fmt(dp.sunTimes.sunriseMs, dp)} • ${icon('sunset', 14)} ${fmt(dp.sunTimes.sunsetMs, dp)}
+      <div class="hub-glance-card">
+        <div class="hub-glance-top">
+          <span class="hub-glance-top-item">${icon('moon', 13)} ${esc(moonRashi)}</span>
+          <span class="hub-glance-top-item">${icon('star', 13)} ${esc(nakName)}${nakEndStr ? ` • ${esc(nakEndStr)}` : ''}</span>
+          <span class="hub-glance-top-item">${icon('sparkles', 13)} ${esc(yogaName)} • ${esc(karaName)}</span>
+          <span class="hub-glance-top-item">${icon('sun', 13)} ${c.isEn ? 'Sun:' : 'सूर्य:'} ${esc(sunRashi)}</span>
+        </div>
+
+        <div class="hub-glance-body" data-suite-go="deepPanchang" role="button" tabindex="0" aria-label="Open Daily Panchang">
+          <div class="hub-glance-left">
+            <div class="hub-glance-moon-wrap">${moonDisc(tIdx, 46)}</div>
+            <div style="min-width:0;">
+              <div class="hub-glance-greet">${greet}</div>
+              <div class="hub-glance-masa">${tNumPad}, ${esc(masaName)}</div>
+              <div class="hub-glance-tithi-line">${esc(paksha)} • ${esc(tithiLabel)}${tEndStr ? ` <span style="opacity:0.8;font-weight:500;font-size:0.82rem;">(${esc(tEndStr)} ${c.isEn ? 'till' : 'तक'})</span>` : ''}</div>
+              <div class="hub-glance-samvat">${dp.epochs.vikramSamvat} ${c.isEn ? 'Vikram Samvat' : 'विक्रम सम्वत्'} • ${dp.epochs.sakaNirayana} ${c.isEn ? 'Shaka' : 'शक'}${samvLabel ? ` • ${esc(samvLabel)}` : ''}</div>
+              <div class="hub-glance-sun-line">
+                <span>${icon('pin', 13)} ${esc(cityLabel)}</span>
+                <span>${icon('sunrise', 13)} ${fmt(dp.sunTimes.sunriseMs, dp)}</span>
+                <span>${icon('sunset', 13)} ${fmt(dp.sunTimes.sunsetMs, dp)}</span>
+                ${moonriseMs ? `<span>${icon('moonrise', 13)} ${fmt(moonriseMs, dp)}</span>` : ''}
+              </div>
+            </div>
+          </div>
+
+          <div class="hub-glance-right">
+            <div>
+              <div class="hub-glance-civil-day">${String(dp.civil.day).padStart(2, '0')}</div>
+              <div class="hub-glance-civil-my">${esc(gMonthYear)}</div>
+              <div class="hub-glance-civil-wd">${esc(gDayName)}</div>
+            </div>
+            <div class="hub-vedic-box">
+              <div class="hub-vedic-label">${c.isEn ? 'Vedic Time (Ghati:Pala:Vipala)' : 'वैदिक समय (घटि : पल : विपल)'}</div>
+              <div class="hub-vedic-readout" id="hubLiveVedicClock">${vt.formatted}</div>
             </div>
           </div>
         </div>
-        <div class="hub-hero-clock">
-          <div style="font-size:0.75rem;color:var(--text-muted);">${c.isEn ? 'Vedic Time (Ghati : Pala : Vipala)' : 'वैदिक समय (घटि : पल : विपल)'}</div>
-          <div class="hub-vedic-readout" id="hubLiveVedicClock">${vt.formatted}</div>
+
+        <div class="hub-glance-foot">
+          ${festPills}
+          ${yogaPills.join('')}
         </div>
       </div>
 
@@ -291,11 +559,10 @@
       <div class="suite-card" style="margin-top:0.9rem;display:flex;flex-wrap:wrap;gap:0.55rem;align-items:center;justify-content:space-between;">
         <strong>${c.isEn ? 'Quick Companions:' : 'त्वरित साथी मॉड्यूल:'}</strong>
         <div style="display:flex;flex-wrap:wrap;gap:0.45rem;">
-          <button type="button" class="suite-chip" data-jump-tab="sadhana">${icon('sadhana', 16)} ${c.isEn ? 'Shriradhakrishna Sadhana' : 'श्रीराधाकृष्ण साधना'}</button>
-          <button type="button" class="suite-chip" data-jump-tab="ananya">${icon('vrat', 16)} ${c.isEn ? 'Ananya Bhakti' : 'अनन्य भक्ति'}</button>
+          <button type="button" class="suite-chip" data-jump-tab="sadhana">${icon('sadhana', 16)} ${c.isEn ? 'Shriradhakrishna Sadhana (Ananya Upasana)' : 'श्रीराधाकृष्ण साधना (अनन्य उपासना)'}</button>
           <button type="button" class="suite-chip" data-jump-tab="sankalpa">${icon('sankalpa', 16)} ${c.isEn ? '1-Tap Sankalpa' : 'सङ्कल्प'}</button>
           <button type="button" class="suite-chip" data-jump-tab="share">${icon('shareCard', 16)} ${c.isEn ? 'Share Card PNG' : 'शेयर कार्ड'}</button>
-          <button type="button" class="suite-chip" data-suite-go="deepPanchang">${icon('deepPanchang', 16)} ${c.isEn ? 'Daily Panchang' : 'दैनिक पञ्चाङ्ग'}</button>
+          <button type="button" class="suite-chip" data-jump-tab="notes">${icon('edit', 16)} ${c.isEn ? 'Notes & Backup' : 'नोट्स व डेटा'}</button>
         </div>
       </div>
     `;
@@ -796,6 +1063,7 @@
 
     host.innerHTML = html;
     bindEvents(host);
+    renderReminderBanner();
 
     if (v === 'hub' || v === 'vedicTime' || v === 'muhurta11') {
       suiteState.liveTimer = setInterval(() => {
@@ -1044,7 +1312,11 @@
   }
 
   global.SP = global.SP || {};
-  global.SP.HubUI = { render, openModule: (id) => { suiteState.view = id; render(); }, stopLiveTimer, syncThemeOrgLogos, matchVratCategory, getVratOccurrences };
+  global.SP.HubUI = {
+    render, openModule: (id) => { suiteState.view = id; render(); },
+    stopLiveTimer, syncThemeOrgLogos, matchVratCategory, getVratOccurrences,
+    renderReminderBanner, openReminderPickerModal, findReminderEvent, formatCountdownPill
+  };
 
   if (typeof document !== 'undefined' && document.addEventListener) {
     document.addEventListener('DOMContentLoaded', () => {
