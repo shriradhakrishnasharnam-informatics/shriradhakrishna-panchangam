@@ -219,7 +219,7 @@
       if (k) el.textContent = t(k);
     });
 
-    // Upgrade & Shri Sadhana data-u-i18n elements
+    // Upgrade & Shriradhakrishna Sadhana data-u-i18n elements
     const uPack = (window.SP.SadhanaData && window.SP.SadhanaData.UPGRADES_I18N[state.lang]) || {};
     document.querySelectorAll('[data-u-i18n]').forEach((el) => {
       const k = el.getAttribute('data-u-i18n');

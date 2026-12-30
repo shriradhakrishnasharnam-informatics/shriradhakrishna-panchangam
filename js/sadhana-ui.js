@@ -6,7 +6,7 @@
  * See LICENSE for full AGPLv3 terms and NOTICE for trademark & commercial licensing.
  */
 
-/* Shriradhakrishna Panchangam — "Shri Sadhana" (श्री साधना) Full Workspace UI
+/* Shriradhakrishna Panchangam — "Shriradhakrishna Sadhana" (श्रीराधाकृष्ण साधना) Full Workspace UI
  * Implements all 6 modules:
  *   1. Custom Ishta Devata & Multi-Mantra Profile Manager
  *   2. Tactile Digital 108-Bead Mala Ring & Likhit Naam Jaap Counter
@@ -1262,7 +1262,7 @@
     };
   }
 
-  // Global keyboard handler: Spacebar / Volume keys count when on Shri Sadhana Mala sub-tab
+  // Global keyboard handler: Spacebar / Volume keys count when on Shriradhakrishna Sadhana Mala sub-tab
   document.addEventListener('keydown', (e) => {
     if (!global.SP.AppContext) return;
     const st = ctx().getState();

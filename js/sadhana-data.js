@@ -6,9 +6,9 @@
  * See LICENSE for full AGPLv3 terms and NOTICE for trademark & commercial licensing.
  */
 
-/* Shriradhakrishna Panchangam — Shri Sadhana Presets, Starter Stotra Sangrah & Trilingual Lexicon
+/* Shriradhakrishna Panchangam — Shriradhakrishna Sadhana Presets, Starter Stotra Sangrah & Trilingual Lexicon
  * Covers all Panchangam upgrades (Tithi Start/End, Kshaur Karma, Grahan, Reminders, Weather/Quake)
- * and all 6 Shri Sadhana modules in hi (हिन्दी), en (English), and sa (संस्कृतम्).
+ * and all 6 Shriradhakrishna Sadhana modules in hi (हिन्दी), en (English), and sa (संस्कृतम्).
  */
 (function (global) {
   'use strict';
@@ -184,7 +184,7 @@
     { id: 'custom', inhale: 5, holdIn: 2, exhale: 5, holdOut: 2, label: { hi: 'कस्टम (अपनी गति)', en: 'Custom Cadence', sa: 'स्वनिर्धारितक्रमः' } }
   ];
 
-  // Complete Trilingual UI Dictionary for ALL Upgrades + Shri Sadhana
+  // Complete Trilingual UI Dictionary for ALL Upgrades + Shriradhakrishna Sadhana
   const UPGRADES_I18N = {
     hi: {
       // Main nav & general
@@ -315,7 +315,7 @@
       alertRainLikely: 'वर्षा की प्रबल सम्भावना',
       alertHighWind: 'तेज़ हवा / झोंके चेतावनी!',
       alertBreezy: 'मध्यम से तेज़ हवाएँ',
-      // Shri Sadhana
+      // Shriradhakrishna Sadhana
       sadhanaTitle: 'श्रीराधाकृष्ण साधना',
       sadhanaSubtitle: 'जप, लिखित नाम, सङ्कल्प, स्तोत्र एवं ध्यान',
       sSubMala: '१०८ माला व जप',
@@ -779,7 +779,7 @@
       alertRainLikely: 'वृष्टिः सम्भाव्या',
       alertHighWind: 'तीव्रवायुचेतावनी!',
       alertBreezy: 'मध्यमवायुवेगः',
-      // Shri Sadhana
+      // Shriradhakrishna Sadhana
       sadhanaTitle: 'श्रीराधाकृष्णसाधना',
       sadhanaSubtitle: 'जपः, लिखितनाम, सङ्कल्पः, स्तोत्रं, ध्यानं च',
       sSubMala: '१०८ माला जपश्च',

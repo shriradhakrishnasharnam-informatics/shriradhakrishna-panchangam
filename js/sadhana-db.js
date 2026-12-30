@@ -6,7 +6,7 @@
  * See LICENSE for full AGPLv3 terms and NOTICE for trademark & commercial licensing.
  */
 
-/* Shriradhakrishna Panchangam — Shri Sadhana IndexedDB (SRK_Sadhana_DB)
+/* Shriradhakrishna Panchangam — Shriradhakrishna Sadhana IndexedDB (SRK_Sadhana_DB)
  * Isolated database so existing SRK_Panchangam_DB notes are NEVER wiped or altered.
  * Stores: profiles, logs, sankalpas, stotras, meta (incl. Kshaur Karma completion log).
  * Supports deduplicating Devanagari Stotra JSON import & unified full backup export/merge.
@@ -234,7 +234,7 @@
     ]);
 
     const payload = {
-      app: 'Shriradhakrishna Panchangam + Shri Sadhana',
+      app: 'Shriradhakrishna Panchangam + Shriradhakrishna Sadhana',
       publisher: 'Shriradhakrishnasharnam Informatics',
       license: 'GNU AGPLv3',
       schemaVersion: 2,

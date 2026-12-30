@@ -116,7 +116,7 @@ Under the GNU AGPLv3, you are free to use, study, share, and modify this softwar
 
 ## Trademark Notice (AGPLv3 Section 7(e))
 
-Pursuant to **Section 7(e)** of the GNU Affero General Public License v3.0, **Shriradhakrishnasharnam Informatics**, **Shriradhakrishna Panchangam** (**श्रीराधाकृष्ण पञ्चाङ्गम्**), **Shriradhakrishna Sadhana** (**श्री साधना**), all other **Shri** ecosystem product names (including *Shriradhakrishna Pratispardha*, *Shriradhakrishna Karyalaya*, *Shriradhakrishna Vittam*, *Shriradhakrishna Aarogyam*, *Shriradhakrishna Anveshaka*, and *Shriradhakrishna Sarvam*), and the **श्री** favicon/emblem badge ([`favicon.svg`](./favicon.svg)) remain the exclusive trademarks and brand identifiers of **Shriradhakrishnasharnam Informatics**.
+Pursuant to **Section 7(e)** of the GNU Affero General Public License v3.0, **Shriradhakrishnasharnam Informatics**, **Shriradhakrishna Panchangam** (**श्रीराधाकृष्ण पञ्चाङ्गम्**), **Shriradhakrishna Sadhana** (**श्रीराधाकृष्ण साधना**), all other **Shri** ecosystem product names (including *Shriradhakrishna Pratispardha*, *Shriradhakrishna Karyalaya*, *Shriradhakrishna Vittam*, *Shriradhakrishna Aarogyam*, *Shriradhakrishna Anveshaka*, and *Shriradhakrishna Sarvam*), and the **श्री** favicon/emblem badge ([`favicon.svg`](./favicon.svg)) remain the exclusive trademarks and brand identifiers of **Shriradhakrishnasharnam Informatics**.
 
 While the source code is licensed under GNU AGPLv3, that license does **not** grant permission to use these names or visual brand assets to endorse, rebrand, or imply official affiliation with forked, modified, or derivative versions without prior written permission. See [NOTICE.md](./NOTICE.md) for details.
 

@@ -13,8 +13,8 @@
 'use strict';
 
 const CACHE_VERSION = 'shriradhakrishna-panchangam-v7.5.0-c20261230';
-const FONT_CACHE = 'shriradhakrishna-panchangam-fonts-v1';
-const DATA_CACHE = 'shriradhakrishna-panchangam-live-v2';
+const FONT_CACHE = 'shriradhakrishna-panchangam-fonts-v2';
+const DATA_CACHE = 'shriradhakrishna-panchangam-live-v3';
 
 const APP_SHELL = [
   './',
