@@ -653,7 +653,9 @@
       licenseLinkLabel: 'GNU AGPLv3 लाइसेंस (LICENSE)',
       noticeLinkLabel: 'ट्रेडमार्क व कानूनी सूचना (NOTICE.md)',
       connectHeading: 'जुड़ें',
-      officialChannel: 'आधिकारिक YouTube चैनल'
+      officialChannel: 'आधिकारिक YouTube चैनल',
+      officialLinkedIn: 'आधिकारिक LinkedIn',
+      officialX: 'आधिकारिक X'
     },
     en: {
       appTitle: 'Shriradhakrishna Panchangam',
@@ -847,7 +849,9 @@
       licenseLinkLabel: 'GNU AGPLv3 License (LICENSE)',
       noticeLinkLabel: 'Legal & Trademark Notice (NOTICE.md)',
       connectHeading: 'Connect',
-      officialChannel: 'Official YouTube Channel'
+      officialChannel: 'Official YouTube Channel',
+      officialLinkedIn: 'Official LinkedIn',
+      officialX: 'Official X'
     },
     sa: {
       appTitle: 'श्रीपञ्चाङ्गम्',
@@ -1041,7 +1045,9 @@
       licenseLinkLabel: 'GNU AGPLv3 अनुज्ञापत्रम् (LICENSE)',
       noticeLinkLabel: 'व्यापारचिह्न–विधिकसूचना (NOTICE.md)',
       connectHeading: 'सम्पर्कः',
-      officialChannel: 'आधिकारिकं YouTube-प्रसारणम्'
+      officialChannel: 'आधिकारिकं YouTube-प्रसारणम्',
+      officialLinkedIn: 'आधिकारिकं LinkedIn',
+      officialX: 'आधिकारिकम् X'
     }
   };
 

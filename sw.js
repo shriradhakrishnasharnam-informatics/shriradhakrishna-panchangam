@@ -12,7 +12,7 @@
  */
 'use strict';
 
-const CACHE_VERSION = 'shriradhakrishna-panchangam-v7.5.0';
+const CACHE_VERSION = 'shriradhakrishna-panchangam-v7.5.0-c20261230';
 const FONT_CACHE = 'shriradhakrishna-panchangam-fonts-v1';
 const DATA_CACHE = 'shriradhakrishna-panchangam-live-v2';
 
@@ -100,7 +100,7 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.endsWith('/data/bhakti-treasury.json')) {
     event.respondWith(
       caches.open(DATA_CACHE).then(async (cache) => {
-        const cached = await cache.match(req);
+        const cached = await cache.match(req, { ignoreSearch: true });
         if (cached) return cached;
         const res = await fetch(req);
         if (res && res.status === 200) cache.put(req, res.clone());
@@ -121,7 +121,7 @@ self.addEventListener('fetch', (event) => {
           }
           return res;
         } catch (_) {
-          const cached = await cache.match(req);
+          const cached = await cache.match(req, { ignoreSearch: true });
           return cached || new Response(JSON.stringify({ offline: true }), {
             status: 503,
             headers: { 'Content-Type': 'application/json' }
@@ -136,7 +136,7 @@ self.addEventListener('fetch', (event) => {
   if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
     event.respondWith(
       caches.open(FONT_CACHE).then(async (cache) => {
-        const cached = await cache.match(req);
+        const cached = await cache.match(req, { ignoreSearch: true });
         const fetchPromise = fetch(req)
           .then((res) => {
             if (res && (res.status === 200 || res.type === 'opaque')) {
@@ -166,7 +166,7 @@ self.addEventListener('fetch', (event) => {
           return res;
         })
         .catch(() =>
-          caches.match(req).then((r) => r || caches.match('./index.html'))
+          caches.match(req, { ignoreSearch: true }).then((r) => r || caches.match('./index.html'))
         )
     );
     return;
@@ -174,7 +174,7 @@ self.addEventListener('fetch', (event) => {
 
   // Static app shell assets: Cache-first with background refresh
   event.respondWith(
-    caches.match(req).then((cached) => {
+    caches.match(req, { ignoreSearch: true }).then((cached) => {
       if (cached) {
         return cached;
       }
