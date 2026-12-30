@@ -651,7 +651,9 @@
       footerOfflineNote: 'संपूर्ण गणना ऑफ़लाइन एवं निजी',
       footerSourceLink: 'स्रोत कोड (GNU AGPLv3)',
       licenseLinkLabel: 'GNU AGPLv3 लाइसेंस (LICENSE)',
-      noticeLinkLabel: 'ट्रेडमार्क व कानूनी सूचना (NOTICE.md)'
+      noticeLinkLabel: 'ट्रेडमार्क व कानूनी सूचना (NOTICE.md)',
+      connectHeading: 'जुड़ें',
+      officialChannel: 'आधिकारिक YouTube चैनल'
     },
     en: {
       appTitle: 'Shriradhakrishna Panchangam',
@@ -843,7 +845,9 @@
       footerOfflineNote: 'Computed offline & privately',
       footerSourceLink: 'Source Code (GNU AGPLv3)',
       licenseLinkLabel: 'GNU AGPLv3 License (LICENSE)',
-      noticeLinkLabel: 'Legal & Trademark Notice (NOTICE.md)'
+      noticeLinkLabel: 'Legal & Trademark Notice (NOTICE.md)',
+      connectHeading: 'Connect',
+      officialChannel: 'Official YouTube Channel'
     },
     sa: {
       appTitle: 'श्रीपञ्चाङ्गम्',
@@ -1035,7 +1039,9 @@
       footerOfflineNote: 'सर्वा गणना अन्तर्जालरहिता निजा च',
       footerSourceLink: 'मूलसङ्केतः (GNU AGPLv3)',
       licenseLinkLabel: 'GNU AGPLv3 अनुज्ञापत्रम् (LICENSE)',
-      noticeLinkLabel: 'व्यापारचिह्न–विधिकसूचना (NOTICE.md)'
+      noticeLinkLabel: 'व्यापारचिह्न–विधिकसूचना (NOTICE.md)',
+      connectHeading: 'सम्पर्कः',
+      officialChannel: 'आधिकारिकं YouTube-प्रसारणम्'
     }
   };
 
