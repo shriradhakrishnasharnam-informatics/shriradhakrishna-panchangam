@@ -12,7 +12,7 @@
  */
 'use strict';
 
-const CACHE_VERSION = 'shriradhakrishna-panchangam-v7.5.0-c20261230';
+const CACHE_VERSION = 'shriradhakrishna-panchangam-v7.6.0-c20261231';
 const FONT_CACHE = 'shriradhakrishna-panchangam-fonts-v2';
 const DATA_CACHE = 'shriradhakrishna-panchangam-live-v3';
 

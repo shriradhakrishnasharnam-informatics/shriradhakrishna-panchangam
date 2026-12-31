@@ -221,6 +221,20 @@
           <input type="search" id="guideSearchInput" class="text-input" placeholder="खोजें: क्षौर, विद्यारम्भ, विवाह, यात्रा, गृहप्रवेश…">
         </div>
 
+        <div class="muhurta-horizon-panel" id="muhurtaHorizonPanel">
+          <div class="muhurta-horizon-head">
+            <span class="muhurta-horizon-label" id="muhurtaHorizonLabel" data-i18n="muhurtaHorizonLabel">शुभ तिथि अवधि एवं आवृत्ति</span>
+            <div class="filter-chips muhurta-horizon-chips" role="group" aria-label="Muhurta lookahead horizon">
+              <button type="button" class="chip-btn" data-muhurta-horizon="7" aria-pressed="false">७ दिन</button>
+              <button type="button" class="chip-btn" data-muhurta-horizon="30" aria-pressed="true">१ माह</button>
+              <button type="button" class="chip-btn" data-muhurta-horizon="180" aria-pressed="false">६ माह</button>
+              <button type="button" class="chip-btn" data-muhurta-horizon="365" aria-pressed="false">१ वर्ष</button>
+            </div>
+          </div>
+          <div class="muhurta-summary-strip" id="muhurtaHorizonSummary" role="list"></div>
+          <p class="muhurta-summary-hint" id="muhurtaSummaryHint" data-i18n="muhurtaSummaryHint"></p>
+        </div>
+
         <div class="guide-grid" id="muhurtaGuideGrid"></div>
 
         <div class="section-head" style="margin-top:30px">

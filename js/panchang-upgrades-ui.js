@@ -174,16 +174,50 @@
       else lastTxt = lastIso;
     }
 
-    // 30-day preview
-    const nextDays = A.getNextAuspiciousKshaurDays(
-      p.date.year, p.date.month, p.date.day,
-      st.city.lat, st.city.lon, st.city.tz,
-      lastIso, 30
-    );
+    // Horizon preview synced with Muhurta & Sanskar tab (7d / 1m / 6m / 1y)
+    const horizonDays = [7, 30, 180, 365].includes(Number(st.muhurtaHorizon)) ? Number(st.muhurtaHorizon) : 30;
+    const scanRes = A.scanMuhurtaHorizon
+      ? A.scanMuhurtaHorizon(p.date.year, p.date.month, p.date.day, st.city.lat, st.city.lon, st.city.tz, { lastKshaurDate: lastIso, horizonDays })
+      : null;
+    const kCat = scanRes && scanRes.categories ? scanRes.categories.kshaur : null;
+    const nextDays = kCat
+      ? kCat.dates
+      : A.getNextAuspiciousKshaurDays(p.date.year, p.date.month, p.date.day, st.city.lat, st.city.lon, st.city.tz, lastIso, horizonDays);
+    const totalCount = nextDays.length;
+    const yearCount = kCat ? kCat.yearCount : null;
+    const hLabelKey = `horizon${horizonDays}`;
+    const hLabel = T(hLabelKey);
+    const timesWord = totalCount === 1 ? T('timeSingleWord') : T('timesWord');
+    const freqText = st.lang === 'en'
+      ? `${totalCount} ${timesWord} in ${hLabel}`
+      : (st.lang === 'sa' ? `${hLabel}मध्ये ${locNum(totalCount)} ${timesWord}` : `${hLabel} में ${locNum(totalCount)} ${timesWord}`);
+    const yrSuffix = (yearCount !== null && horizonDays < 365)
+      ? `<span class="gf-yr">(${locNum(yearCount)} / ${esc(T('yearShortWord'))})</span>`
+      : '';
+
+    const showAllKshaur = Boolean(st.kshaurExpandAll);
+    const visibleLimit = 36;
+    const visibleDays = showAllKshaur ? nextDays : nextDays.slice(0, visibleLimit);
+    const nextOverall = kCat ? kCat.nextDate : (nextDays[0] || null);
+    const nextBannerHtml = nextOverall
+      ? (() => {
+          const nIso = isoOf(nextOverall.date);
+          const nRel = nextOverall.daysFromStart === 0 ? T('todayLabel') : (nextOverall.daysFromStart === 1 ? T('tomorrowLabel') : `${locNum(nextOverall.daysFromStart)} ${T('daysAway')}`);
+          const nTithi = nextOverall.tithiIdx === 29 ? global.SP.Data.NAMES.amavasya[st.lang] : global.SP.Data.NAMES.tithi15[st.lang][nextOverall.tithiIdx % 15];
+          const nNak = global.SP.Data.NAMES.nakshatra[st.lang][nextOverall.nakIdx] || '';
+          const nWin = nextOverall.daytimeWindow ? ` • ${fmtTime(nextOverall.daytimeWindow.startMs)}–${fmtTime(nextOverall.daytimeWindow.endMs)}` : '';
+          return `<button type="button" class="guide-next-date-btn" data-jump-kshaur="${nIso}" style="margin-bottom:10px">
+            <span class="guide-next-kicker">${global.SP.Icons ? global.SP.Icons.inlineSVG('calendar', 13) : ''} ${esc(T('nextAuspiciousLabel'))}</span>
+            <strong class="guide-next-main">${esc(global.SP.Data.NAMES.vara[st.lang][nextOverall.weekday])}, ${esc(formatGregDate(nextOverall.date))}</strong>
+            <span class="guide-next-meta">${esc(nRel)} • ${esc(nTithi)}${nNak ? ` • ${esc(nNak)}` : ''}${esc(nWin)}</span>
+          </button>`;
+        })()
+      : `<div class="guide-next-empty" style="margin-bottom:10px">${esc(T('noneInYear'))}</div>`;
+
     const nextHtml = nextDays.length === 0
-      ? `<div class="empty-state">${esc(UT('kshaurNoNext30'))}</div>`
-      : `<div class="kshaur-next-grid">
-          ${nextDays.map((item) => {
+      ? `<div class="empty-state">${esc(T('noneInRange'))}</div>`
+      : `<div class="kshaur-next-grid guide-dates-grid">
+          ${visibleDays.map((item) => {
             const dIso = isoOf(item.date);
             const rel = item.daysFromStart === 0 ? T('todayLabel') : (item.daysFromStart === 1 ? T('tomorrowLabel') : `${locNum(item.daysFromStart)} ${T('daysAway')}`);
             const tName = item.tithiIdx === 29 ? global.SP.Data.NAMES.amavasya[st.lang] : global.SP.Data.NAMES.tithi15[st.lang][item.tithiIdx % 15];
@@ -194,7 +228,12 @@
               </button>
             `;
           }).join('')}
-        </div>`;
+        </div>
+        ${nextDays.length > visibleLimit && !showAllKshaur ? `<button type="button" class="btn btn-sm" id="kshaurShowAllBtn" style="margin-top:8px">${esc(T('showAllRemainingBtn'))} (${locNum(nextDays.length)})</button>` : ''}`;
+
+    const horizonButtons = [7, 30, 180, 365].map((days) => (
+      `<button type="button" class="chip-btn" data-kshaur-horizon="${days}" aria-pressed="${days === horizonDays ? 'true' : 'false'}">${esc(T('horizon' + days))}</button>`
+    )).join('');
 
     wrap.innerHTML = `
       <div class="card-panel kshaur-card ${ev.dayAllowed ? 'kshaur-ok' : 'kshaur-no'}">
@@ -221,7 +260,14 @@
         <p class="section-sub" style="margin-top:8px">${esc(UT('kshaurRuleSummary'))}</p>
 
         <div class="kshaur-next-wrap">
-          <h5>${esc(UT('kshaurNext30Title'))} <small>(${esc(UT('kshaurDaytimeOnly'))})</small></h5>
+          <div class="kshaur-next-head">
+            <h5>${esc(T('kshaurNextHorizonTitle'))} <small>(${esc(UT('kshaurDaytimeOnly'))})</small></h5>
+            <div class="kshaur-horizon-bar" role="group" aria-label="Kshaur lookahead horizon">${horizonButtons}</div>
+          </div>
+          ${nextBannerHtml}
+          <div class="kshaur-count-row">
+            <span class="guide-freq-pill ${totalCount === 0 ? 'is-zero' : ''}">${esc(freqText)} ${yrSuffix}</span>
+          </div>
           ${nextHtml}
         </div>
       </div>
@@ -244,6 +290,25 @@
         renderKshaurCard();
         if (st.tab === 'muhurta') ctx().renderMuhurta();
       };
+    }
+    wrap.querySelectorAll('[data-kshaur-horizon]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const days = Number(btn.dataset.kshaurHorizon);
+        if (ctx().setMuhurtaHorizon) {
+          ctx().setMuhurtaHorizon(days);
+        } else {
+          st.muhurtaHorizon = days;
+          st.kshaurExpandAll = false;
+          renderKshaurCard();
+        }
+      });
+    });
+    const showAllBtn = document.getElementById('kshaurShowAllBtn');
+    if (showAllBtn) {
+      showAllBtn.addEventListener('click', () => {
+        st.kshaurExpandAll = true;
+        renderKshaurCard();
+      });
     }
     wrap.querySelectorAll('[data-jump-kshaur]').forEach((btn) => {
       btn.addEventListener('click', () => {

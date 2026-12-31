@@ -26,6 +26,7 @@
   const LS_CONV = 'srk_panchang_convention';
   const LS_SANK = 'srk_panchang_sankalpa_prefs';
   const LS_TIMEFMT = 'srk_panchang_timefmt';
+  const LS_MUHURTA_HORIZON = 'srk_panchang_muhurta_horizon';
 
   // Application state
   const nowInit = new Date();
@@ -41,6 +42,10 @@
     radarRange: '60', // '60' | '90' | '365' | 'month'
     radarQuery: '',
     guideQuery: '',
+    muhurtaHorizon: loadMuhurtaHorizon(),
+    expandedMuhurtaCats: new Set(),
+    expandedAllMuhurtaCats: new Set(),
+    kshaurExpandAll: false,
     sankalpa: loadSankalpaPrefs(),
     cardTheme: 'parchment',
     cardFormat: 'portrait',
@@ -51,6 +56,11 @@
     deferredInstallPrompt: null,
     toastTimer: null
   };
+
+  function loadMuhurtaHorizon() {
+    const val = Number(localStorage.getItem(LS_MUHURTA_HORIZON));
+    return [7, 30, 180, 365].includes(val) ? val : 30;
+  }
 
   function loadLang() {
     const saved = localStorage.getItem(LS_LANG);
@@ -442,6 +452,41 @@
     }
   }
 
+  function setMuhurtaHorizon(days) {
+    const clean = [7, 30, 180, 365].includes(Number(days)) ? Number(days) : 30;
+    state.muhurtaHorizon = clean;
+    state.expandedAllMuhurtaCats.clear();
+    state.kshaurExpandAll = false;
+    try { localStorage.setItem(LS_MUHURTA_HORIZON, String(clean)); } catch (_) {}
+    if (window.SP.UpgradesUI && window.SP.UpgradesUI.renderKshaurCard) {
+      window.SP.UpgradesUI.renderKshaurCard();
+    }
+    if (state.tab === 'muhurta') renderMuhurtaTab();
+  }
+
+  function formatRelativeOffset(daysFromStart) {
+    if (daysFromStart === 0) return t('todayLabel');
+    if (daysFromStart === 1) return t('tomorrowLabel');
+    return `${locNum(daysFromStart)} ${t('daysAway')}`;
+  }
+
+  function formatFreqBadge(count, horizonDays) {
+    const hLabel = t(`horizon${horizonDays}`);
+    const timesWord = count === 1 ? t('timeSingleWord') : t('timesWord');
+    if (state.lang === 'en') return `${count} ${timesWord} in ${hLabel}`;
+    if (state.lang === 'sa') return `${hLabel}मध्ये ${locNum(count)} ${timesWord}`;
+    return `${hLabel} में ${locNum(count)} ${timesWord}`;
+  }
+
+  const MUHURTA_SHORT_KEY = {
+    kshaur: 'muhurtaShortKshaur',
+    vidyarambh: 'muhurtaShortVidyarambh',
+    vivah: 'muhurtaShortVivah',
+    grihapravesh: 'muhurtaShortGrihapravesh',
+    yatra: 'muhurtaShortYatra',
+    kraya: 'muhurtaShortKraya'
+  };
+
   // ============ RENDER: MUHURTA & 60-DAY VRAT RADAR ============
   function renderMuhurtaTab() {
     const p = state.cachedPanchang;
@@ -452,6 +497,49 @@
     });
     document.getElementById('muhurtaDateChip').textContent = `${N.vara[state.lang][p.weekday]}, ${formatGregDate(p.date)}`;
 
+    const horizonDays = [7, 30, 180, 365].includes(Number(state.muhurtaHorizon)) ? Number(state.muhurtaHorizon) : 30;
+    const horizonData = A.scanMuhurtaHorizon
+      ? A.scanMuhurtaHorizon(p.date.year, p.date.month, p.date.day, state.city.lat, state.city.lon, state.city.tz, {
+          lastKshaurDate: lastKshaur,
+          horizonDays
+        })
+      : { horizonDays, categories: {} };
+
+    // Update horizon selector chip labels & active state
+    document.querySelectorAll('[data-muhurta-horizon]').forEach((b) => {
+      const hVal = Number(b.dataset.muhurtaHorizon);
+      b.textContent = t(`horizon${hVal}`);
+      b.setAttribute('aria-pressed', hVal === horizonDays ? 'true' : 'false');
+    });
+
+    // Update 6-category summary count strip
+    const summaryEl = document.getElementById('muhurtaHorizonSummary');
+    if (summaryEl) {
+      summaryEl.innerHTML = D.MUHURTA_GUIDES.map((g) => {
+        const catInfo = horizonData.categories[g.id] || { count: 0 };
+        const shortLbl = t(MUHURTA_SHORT_KEY[g.id] || g.id);
+        return `
+          <button type="button" class="muhurta-summary-pill ${catInfo.count === 0 ? 'is-zero' : ''}" role="listitem" data-scroll-guide="${g.id}">
+            <span>${escapeHtml(shortLbl)}</span>
+            <span class="ms-count">${locNum(catInfo.count)}</span>
+          </button>
+        `;
+      }).join('');
+      summaryEl.querySelectorAll('[data-scroll-guide]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.scrollGuide;
+          const card = document.getElementById(`guideCard-${id}`);
+          if (card) {
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            card.classList.remove('guide-pulse');
+            void card.offsetWidth;
+            card.classList.add('guide-pulse');
+            setTimeout(() => card.classList.remove('guide-pulse'), 1400);
+          }
+        });
+      });
+    }
+
     const q = state.guideQuery.trim().toLowerCase();
     const items = D.MUHURTA_GUIDES.filter((g) => {
       if (!q) return true;
@@ -460,6 +548,7 @@
     });
 
     const uPack = (window.SP.SadhanaData && window.SP.SadhanaData.UPGRADES_I18N[state.lang]) || {};
+    const calSvg = window.SP.Icons ? window.SP.Icons.inlineSVG('calendar', 13) : '';
     const grid = document.getElementById('muhurtaGuideGrid');
     if (items.length === 0) {
       grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">${escapeHtml(t('noGuideMatches'))}</div>`;
@@ -469,19 +558,112 @@
         const badgeIcon = ev.status === 'good' ? '✓' : (ev.status === 'avoid' ? '✕' : '◐');
         const badgeText = ev.status === 'good' ? t('statusGood') : (ev.status === 'avoid' ? t('statusAvoid') : t('statusNeutral'));
         const reasonStr = ev.reasons.map((r) => (uPack[r] || (D.REASON_TEXT[r] ? D.REASON_TEXT[r][state.lang] : r))).join(' • ');
+
+        const catInfo = horizonData.categories[g.id] || { nextDate: null, nextAfterToday: null, dates: [], count: 0, yearCount: 0 };
+        const nextItem = catInfo.nextDate;
+        const nextAfter = catInfo.nextAfterToday;
+        let nextHtml = `<div class="guide-next-empty">${escapeHtml(t('noneInYear'))}</div>`;
+        if (nextItem) {
+          const nTithi = getTithiDisplay(nextItem.tithiIdx);
+          const nNak = (N.nakshatra[state.lang] && N.nakshatra[state.lang][nextItem.nakIdx]) || '';
+          const nWin = nextItem.daytimeWindow
+            ? ` • ${A.formatTimeInTZ(nextItem.daytimeWindow.startMs, state.city.tz, state.use24h)}–${A.formatTimeInTZ(nextItem.daytimeWindow.endMs, state.city.tz, state.use24h)}`
+            : '';
+          nextHtml = `
+            <button type="button" class="guide-next-date-btn" data-jump-muhurta="${nextItem.dateIso}" title="${escapeHtml(t('tapToViewPanchang'))}">
+              <span class="guide-next-kicker">${calSvg} ${escapeHtml(t('nextAuspiciousLabel'))}</span>
+              <strong class="guide-next-main">${escapeHtml(N.vara[state.lang][nextItem.weekday])}, ${escapeHtml(formatGregDate(nextItem.date))}</strong>
+              <span class="guide-next-meta">${escapeHtml(formatRelativeOffset(nextItem.daysFromStart))} • ${escapeHtml(nTithi)}${nNak ? ` • ${escapeHtml(nNak)}` : ''}${escapeHtml(nWin)}</span>
+            </button>
+          `;
+          if (nextItem.daysFromStart === 0 && nextAfter) {
+            nextHtml += `<div class="guide-next-after">${escapeHtml(t('nextAfterTodayLabel'))} <strong>${escapeHtml(N.vara[state.lang][nextAfter.weekday])}, ${escapeHtml(formatGregDate(nextAfter.date))}</strong> (${escapeHtml(formatRelativeOffset(nextAfter.daysFromStart))})</div>`;
+          }
+        }
+
+        const yrMeta = horizonDays < 365
+          ? `<span class="gf-yr">(${locNum(catInfo.yearCount)} / ${escapeHtml(t('yearShortWord'))})</span>`
+          : '';
+        const isExpanded = state.expandedMuhurtaCats.has(g.id);
+        const expandAll = state.expandedAllMuhurtaCats.has(g.id);
+        const visibleLimit = 48;
+        const datesList = catInfo.dates || [];
+        const visibleDates = expandAll ? datesList : datesList.slice(0, visibleLimit);
+        const datesPanelHtml = isExpanded
+          ? (datesList.length === 0
+              ? `<div class="guide-next-empty">${escapeHtml(t('noneInRange'))}</div>`
+              : `<div class="guide-dates-wrap">
+                  <div class="kshaur-next-grid guide-dates-grid">
+                    ${visibleDates.map((item) => {
+                      const dTithi = getTithiDisplay(item.tithiIdx);
+                      const dNak = (N.nakshatra[state.lang] && N.nakshatra[state.lang][item.nakIdx]) || '';
+                      const dWin = item.daytimeWindow
+                        ? ` • ${A.formatTimeInTZ(item.daytimeWindow.startMs, state.city.tz, state.use24h)}–${A.formatTimeInTZ(item.daytimeWindow.endMs, state.city.tz, state.use24h)}`
+                        : '';
+                      return `
+                        <button type="button" class="kshaur-day-chip" data-jump-muhurta="${item.dateIso}">
+                          <strong>${escapeHtml(N.vara[state.lang][item.weekday])}, ${escapeHtml(formatGregDate(item.date))}</strong>
+                          <span>${escapeHtml(formatRelativeOffset(item.daysFromStart))} • ${escapeHtml(dTithi)}${dNak ? ` • ${escapeHtml(dNak)}` : ''}${escapeHtml(dWin)}</span>
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                  ${datesList.length > visibleLimit && !expandAll
+                    ? `<button type="button" class="btn btn-sm" data-expand-all-muhurta="${g.id}">${escapeHtml(t('showAllRemainingBtn'))} (${locNum(datesList.length)})</button>`
+                    : ''}
+                </div>`)
+          : '';
+
         return `
-          <article class="guide-card ${g.featured ? 'featured' : ''}">
+          <article class="guide-card ${g.featured ? 'featured' : ''}" id="guideCard-${g.id}">
             <div class="guide-head">
               <h4 class="guide-title"><span aria-hidden="true">${window.SP.Icons ? window.SP.Icons.inlineSVG(g.icon, 16) : ""}</span> ${escapeHtml(g.title[state.lang])}</h4>
               <span class="verdict-badge verdict-${ev.status}">${badgeIcon} ${escapeHtml(badgeText)}</span>
             </div>
             <p class="guide-summary">${escapeHtml(g.summary[state.lang])}</p>
             ${reasonStr ? `<div class="guide-reasons"><strong>${escapeHtml(t('todayVerdict'))}</strong> ${escapeHtml(reasonStr)}</div>` : ''}
+            <div class="guide-next-box">
+              ${nextHtml}
+              <div class="guide-freq-row">
+                <span class="guide-freq-pill ${catInfo.count === 0 ? 'is-zero' : ''}">${escapeHtml(formatFreqBadge(catInfo.count, horizonDays))} ${yrMeta}</span>
+                ${datesList.length > 0
+                  ? `<button type="button" class="btn btn-sm guide-expand-btn" data-toggle-muhurta-dates="${g.id}" aria-expanded="${isExpanded ? 'true' : 'false'}">${isExpanded ? '▾ ' + escapeHtml(t('hideDatesBtn')) : '▸ ' + escapeHtml(t('showDatesBtn')) + ' (' + locNum(datesList.length) + ')'}</button>`
+                  : ''}
+              </div>
+              ${datesPanelHtml}
+            </div>
             <div class="guide-rule"><strong>✓ ${escapeHtml(t('bestLabel'))}</strong> ${escapeHtml(g.bestLabel[state.lang])}</div>
             <div class="guide-rule"><strong>✕ ${escapeHtml(t('avoidLabel'))}</strong> ${escapeHtml(g.avoidLabel[state.lang])}</div>
           </article>
         `;
       }).join('');
+
+      grid.querySelectorAll('[data-jump-muhurta]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const [y, m, d] = btn.dataset.jumpMuhurta.split('-').map(Number);
+          setDate(y, m - 1, d);
+          switchTab('dashboard');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+      grid.querySelectorAll('[data-toggle-muhurta-dates]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.toggleMuhurtaDates;
+          if (state.expandedMuhurtaCats.has(id)) {
+            state.expandedMuhurtaCats.delete(id);
+            state.expandedAllMuhurtaCats.delete(id);
+          } else {
+            state.expandedMuhurtaCats.add(id);
+          }
+          renderMuhurtaTab();
+        });
+      });
+      grid.querySelectorAll('[data-expand-all-muhurta]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.expandedAllMuhurtaCats.add(btn.dataset.expandAllMuhurta);
+          renderMuhurtaTab();
+        });
+      });
     }
 
     // Comprehensive Hindu Vrat & Tyohar Radar
@@ -982,10 +1164,15 @@
     document.getElementById('dashQuickShareBtn').addEventListener('click', () => switchTab('share'));
     document.getElementById('dashQuickSankalpaBtn').addEventListener('click', () => switchTab('sankalpa'));
 
-    // Muhurta search & radar filter
+    // Muhurta search, horizon selector & radar filter
     document.getElementById('guideSearchInput').addEventListener('input', (e) => {
       state.guideQuery = e.target.value;
       renderMuhurtaTab();
+    });
+    document.querySelectorAll('[data-muhurta-horizon]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setMuhurtaHorizon(Number(btn.dataset.muhurtaHorizon));
+      });
     });
     document.querySelectorAll('[data-radar-filter]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1322,6 +1509,7 @@
     switchTab,
     renderAll,
     renderMuhurta: renderMuhurtaTab,
+    setMuhurtaHorizon,
     showToast
   };
 

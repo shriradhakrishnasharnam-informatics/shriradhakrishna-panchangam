@@ -909,6 +909,155 @@
     };
   }
 
+  // Memoized 365-day horizon scanner for all 6 Muhurta & Sanskar categories
+  const MUHURTA_CATEGORY_IDS = ['kshaur', 'vidyarambh', 'vivah', 'grihapravesh', 'yatra', 'kraya'];
+  const _muhurtaHorizonCache = new Map();
+  const MUHURTA_CACHE_LIMIT = 4;
+
+  function _getFullYearMuhurtaMatches(startYear, startMonth, startDay, lat, lon, tzHours, lastKshaurIso) {
+    const cleanLast = typeof lastKshaurIso === 'string' ? lastKshaurIso.trim() : '';
+    const key = `${startYear}-${startMonth}-${startDay}|${Number(lat).toFixed(4)}|${Number(lon).toFixed(4)}|${tzHours}|${cleanLast}`;
+    if (_muhurtaHorizonCache.has(key)) {
+      return _muhurtaHorizonCache.get(key);
+    }
+
+    const byCat = {};
+    for (let i = 0; i < MUHURTA_CATEGORY_IDS.length; i++) {
+      byCat[MUHURTA_CATEGORY_IDS[i]] = [];
+    }
+
+    const nakSpan = 360 / 27;
+    const sandhyaHalfMs = 36 * 60000;
+    let cachedMonth = null; // { prevNM, nextNM, isAdhika, amantaIdx }
+
+    for (let d = 0; d < 365; d++) {
+      const dt = new Date(Date.UTC(startYear, startMonth, startDay + d));
+      const y = dt.getUTCFullYear();
+      const m = dt.getUTCMonth();
+      const day = dt.getUTCDate();
+      const sunToday = getSunTimes(y, m, day, lat, lon, tzHours);
+      const sunriseMs = sunToday.sunriseMs || (sunToday.localMidnightUtcMs + 6 * 3600000);
+      const sunsetMs = sunToday.sunsetMs || (sunToday.localMidnightUtcMs + 18 * 3600000);
+      const jdSunrise = msToJD(sunriseMs);
+      const weekday = dt.getUTCDay();
+
+      const elong = getElongation(jdSunrise);
+      const tithiIdx = Math.floor(elong / 12);
+      const moonSid = getSiderealMoon(jdSunrise);
+      const nakIdx = Math.floor(moonSid / nakSpan);
+
+      const halfIdx = Math.floor(elong / 6);
+      const karana1Idx = halfTithiToKaranaIdx(halfIdx);
+      let hasBhadra = (karana1Idx === 6);
+      if (!hasBhadra) {
+        const half2Idx = (halfIdx + 1) % 60;
+        if (halfTithiToKaranaIdx(half2Idx) === 6) {
+          const k1EndJD = findCrossingJD(getElongation, jdSunrise, ((halfIdx + 1) * 6) % 360, 20, 1);
+          if (k1EndJD && jdToMs(k1EndJD) < sunsetMs) hasBhadra = true;
+        }
+      }
+
+      const jdLocalMid = msToJD(sunToday.localMidnightUtcMs);
+      const isSankranti = Math.floor(getSiderealSun(jdLocalMid) / 30) !== Math.floor(getSiderealSun(jdLocalMid + 1.0) / 30);
+
+      // Recompute lunar month New Moon brackets only ~13x/yr (safe 0.02-day guard band matches getLunarCalendarInfo)
+      if (!cachedMonth || jdSunrise - 0.02 <= cachedMonth.prevNM || jdSunrise + 0.02 >= cachedMonth.nextNM) {
+        const prevNM = findNewMoonJD(jdSunrise + 0.02, -1);
+        const nextNM = findNewMoonJD(jdSunrise - 0.02, 1);
+        const rashiStart = Math.floor(getSiderealSun(prevNM || jdSunrise) / 30);
+        const rashiEnd = Math.floor(getSiderealSun(nextNM || jdSunrise + 29.5) / 30);
+        const isAdhika = (rashiStart === rashiEnd);
+        const amantaIdx = isAdhika ? (rashiStart + 1) % 12 : (rashiEnd % 12);
+        cachedMonth = { prevNM: prevNM || (jdSunrise - 29.5), nextNM: nextNM || (jdSunrise + 29.5), isAdhika, amantaIdx };
+      }
+
+      const sunRashiIdx = Math.floor(getSiderealSun(jdSunrise) / 30);
+      const pLite = {
+        date: { year: y, month: m, day },
+        weekday,
+        sunriseMs,
+        sunsetMs,
+        tithi: {
+          idx: tithiIdx,
+          paksha: tithiIdx < 15 ? 0 : 1,
+          number: (tithiIdx % 15) + 1
+        },
+        nakshatra: { idx: nakIdx },
+        sankranti: { isToday: isSankranti },
+        hasBhadra,
+        sandhya: {
+          morning: { startMs: sunriseMs - sandhyaHalfMs, endMs: sunriseMs + sandhyaHalfMs },
+          evening: { startMs: sunsetMs - sandhyaHalfMs, endMs: sunsetMs + sandhyaHalfMs }
+        },
+        cal: {
+          sunRashiIdx,
+          amantaIdx: cachedMonth.amantaIdx,
+          isAdhika: cachedMonth.isAdhika
+        }
+      };
+
+      const ev = evaluateMuhurtas(pLite, { lastKshaurDate: cleanLast });
+      const dateIso = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+
+      for (let i = 0; i < MUHURTA_CATEGORY_IDS.length; i++) {
+        const catId = MUHURTA_CATEGORY_IDS[i];
+        const isAuspicious = catId === 'kshaur'
+          ? Boolean(ev.kshaur && ev.kshaur.detail && ev.kshaur.detail.dayAllowed)
+          : Boolean(ev[catId] && ev[catId].status === 'good');
+        if (isAuspicious) {
+          const entry = {
+            date: { year: y, month: m, day },
+            dateIso,
+            daysFromStart: d,
+            weekday,
+            tithiIdx,
+            paksha: pLite.tithi.paksha,
+            nakIdx
+          };
+          if (catId === 'kshaur') {
+            entry.daytimeWindow = { startMs: pLite.sandhya.morning.endMs, endMs: pLite.sandhya.evening.startMs };
+            entry.daysSinceLast = ev.kshaur.detail.daysSinceLast;
+          }
+          byCat[catId].push(entry);
+        }
+      }
+    }
+
+    if (_muhurtaHorizonCache.size >= MUHURTA_CACHE_LIMIT) {
+      const oldestKey = _muhurtaHorizonCache.keys().next().value;
+      _muhurtaHorizonCache.delete(oldestKey);
+    }
+    _muhurtaHorizonCache.set(key, byCat);
+    return byCat;
+  }
+
+  function scanMuhurtaHorizon(startYear, startMonth, startDay, lat, lon, tzHours, opts) {
+    const o = opts || {};
+    const rawDays = Number(o.horizonDays);
+    const horizonDays = (Number.isFinite(rawDays) && rawDays >= 1) ? Math.min(365, Math.round(rawDays)) : 30;
+    const byCat = _getFullYearMuhurtaMatches(startYear, startMonth, startDay, lat, lon, tzHours, o.lastKshaurDate || '');
+    const categories = {};
+
+    for (let i = 0; i < MUHURTA_CATEGORY_IDS.length; i++) {
+      const catId = MUHURTA_CATEGORY_IDS[i];
+      const all = byCat[catId] || [];
+      const inRange = all.filter((item) => item.daysFromStart < horizonDays);
+      categories[catId] = {
+        nextDate: all.length ? all[0] : null,
+        nextAfterToday: all.find((item) => item.daysFromStart > 0) || null,
+        dates: inRange,
+        count: inRange.length,
+        yearCount: all.length
+      };
+    }
+
+    return {
+      horizonDays,
+      startDate: { year: startYear, month: startMonth, day: startDay },
+      categories
+    };
+  }
+
   // 60-day Vrat Radar: Ekadashi, Pradosh, Purnima, Amavasya (backward-compatible)
   function computeVratRadar(startYear, startMonth, startDay, lat, lon, tzHours, daysCount) {
     const count = daysCount || 60;
@@ -1265,6 +1414,8 @@
     evaluateKshaurKarma,
     getNextAuspiciousKshaurDays,
     evaluateMuhurtas,
+    scanMuhurtaHorizon,
+    MUHURTA_CATEGORY_IDS,
     computeVratRadar,
     computeVratCalendar,
     getTithiStateAtMs,

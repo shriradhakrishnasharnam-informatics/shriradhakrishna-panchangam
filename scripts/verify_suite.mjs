@@ -352,4 +352,77 @@ test('v7.4.0 — Zero Pictorial Emojis, Zero Festival Duplicates, SVG Icon Cover
   assert.equal(SP.HubUI.formatCountdownPill(0, 'hi'), 'आज!');
 });
 
+test('v7.6.0 — Muhurta & Sanskar Next Date + 7d/1m/6m/1y Horizon Scanner & Trilingual I18N', () => {
+  const t0 = Date.now();
+  const h7 = SP.Astronomy.scanMuhurtaHorizon(2026, 11, 31, LAT, LON, TZ, { horizonDays: 7 });
+  const coldMs = Date.now() - t0;
+  const t1 = Date.now();
+  const h30 = SP.Astronomy.scanMuhurtaHorizon(2026, 11, 31, LAT, LON, TZ, { horizonDays: 30 });
+  const h180 = SP.Astronomy.scanMuhurtaHorizon(2026, 11, 31, LAT, LON, TZ, { horizonDays: 180 });
+  const h365 = SP.Astronomy.scanMuhurtaHorizon(2026, 11, 31, LAT, LON, TZ, { horizonDays: 365 });
+  const warmMs = Date.now() - t1;
+
+  const expectedCats = ['kshaur', 'vidyarambh', 'vivah', 'grihapravesh', 'yatra', 'kraya'];
+  assert.deepEqual(Object.keys(h365.categories), expectedCats, 'All 6 Muhurta categories must be present');
+
+  const summary = {};
+  for (const cat of expectedCats) {
+    const c7 = h7.categories[cat];
+    const c30 = h30.categories[cat];
+    const c180 = h180.categories[cat];
+    const c365 = h365.categories[cat];
+    assert.ok(c7.count <= c30.count && c30.count <= c180.count && c180.count <= c365.count, `Non-monotonic counts for ${cat}`);
+    assert.equal(c365.count, c365.yearCount, `yearCount mismatch for ${cat}`);
+    assert.equal(c365.dates.length, c365.count, `dates length mismatch for ${cat}`);
+    assert.ok(c365.nextDate && c365.nextDate.dateIso, `Expected nextDate within 1 year for ${cat}`);
+    assert.equal(c7.nextDate.dateIso, c365.nextDate.dateIso, `nextDate must be invariant across horizon toggles for ${cat}`);
+    summary[cat] = { d7: c7.count, d30: c30.count, d180: c180.count, d365: c365.count, next: c365.nextDate.dateIso };
+  }
+
+  // Kshaur parity check against legacy getNextAuspiciousKshaurDays
+  const legacyK = SP.Astronomy.getNextAuspiciousKshaurDays(2026, 11, 31, LAT, LON, TZ, '', 30);
+  assert.deepEqual(
+    h30.categories.kshaur.dates.map((x) => x.daysFromStart),
+    legacyK.map((x) => x.daysFromStart),
+    'Kshaur horizon dates must match getNextAuspiciousKshaurDays exactly'
+  );
+
+  // 9th-day rule respected when lastKshaurDate is supplied
+  const firstK = legacyK[0];
+  const nineBack = new Date(Date.UTC(firstK.date.year, firstK.date.month, firstK.date.day - 9));
+  const lastIso = `${nineBack.getUTCFullYear()}-${String(nineBack.getUTCMonth() + 1).padStart(2, '0')}-${String(nineBack.getUTCDate()).padStart(2, '0')}`;
+  const hWithLog = SP.Astronomy.scanMuhurtaHorizon(2026, 11, 31, LAT, LON, TZ, { horizonDays: 30, lastKshaurDate: lastIso });
+  assert.ok(!hWithLog.categories.kshaur.dates.some((x) => x.dateIso === firstK.dateIso || (x.date.year === firstK.date.year && x.date.month === firstK.date.month && x.date.day === firstK.date.day)), '9th-day Kshaur date must be excluded');
+
+  // Trilingual I18N parity for all new Muhurta horizon keys
+  const newKeys = [
+    'muhurtaHorizonLabel', 'horizon7', 'horizon30', 'horizon180', 'horizon365',
+    'nextAuspiciousLabel', 'nextAfterTodayLabel', 'timesWord', 'timeSingleWord', 'yearShortWord',
+    'showDatesBtn', 'hideDatesBtn', 'showAllRemainingBtn', 'noneInRange', 'noneInYear',
+    'tapToViewPanchang', 'muhurtaSummaryHint', 'muhurtaShortKshaur', 'muhurtaShortVidyarambh',
+    'muhurtaShortVivah', 'muhurtaShortGrihapravesh', 'muhurtaShortYatra', 'muhurtaShortKraya',
+    'kshaurNextHorizonTitle'
+  ];
+  for (const lg of ['hi', 'en', 'sa']) {
+    for (const k of newKeys) {
+      assert.ok(SP.Data.I18N[lg][k] && SP.Data.I18N[lg][k].length > 0, `Missing I18N.${lg}.${k}`);
+    }
+  }
+  // Fast-scanner parity check vs full computePanchang + evaluateMuhurtas (every 15th day across full year = 25 dates)
+  for (let d = 0; d < 365; d += 15) {
+    const dt = new Date(Date.UTC(2026, 11, 31 + d));
+    const pFull = SP.Astronomy.computePanchang(dt.getUTCFullYear(), dt.getUTCMonth(), dt.getUTCDate(), LAT, LON, TZ);
+    const evFull = SP.Astronomy.evaluateMuhurtas(pFull, {});
+    const iso = `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+    for (const cat of expectedCats) {
+      const expectedOk = cat === 'kshaur' ? evFull.kshaur.detail.dayAllowed : evFull[cat].status === 'good';
+      const fastOk = h365.categories[cat].dates.some((x) => x.dateIso === iso);
+      assert.equal(fastOk, expectedOk, `Fast vs full mismatch for ${cat} on ${iso}`);
+    }
+  }
+
+  console.log(`   Horizon scan timing: cold=${coldMs}ms, 3 cached toggles=${warmMs}ms`);
+  console.log('   Vrindavan 2026-12-31 counts:', JSON.stringify(summary));
+});
+
 console.log(`\nALL ${passed} TESTS PASSED!`);
