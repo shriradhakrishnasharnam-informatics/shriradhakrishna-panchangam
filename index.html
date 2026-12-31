@@ -20,10 +20,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;600;700&display=swap">
-  <link rel="stylesheet" href="./css/styles.css?v=20261230c">
-  <link rel="stylesheet" href="./css/upgrades.css?v=20261230c">
-  <link rel="stylesheet" href="./css/suite.css?v=20261230c">
-  <link rel="stylesheet" href="./css/ananya-bhakti.css?v=20261230c">
+  <link rel="stylesheet" href="./css/styles.css?v=20261231d">
+  <link rel="stylesheet" href="./css/upgrades.css?v=20261231d">
+  <link rel="stylesheet" href="./css/suite.css?v=20261231d">
+  <link rel="stylesheet" href="./css/ananya-bhakti.css?v=20261231d">
   <script>
     (function () {
       try {
@@ -142,6 +142,8 @@
           <span aria-hidden="true">▲</span>
           <span data-i18n="bhadraAlert">आज भद्रा (विष्टि करण) प्रभावी है — शुभ कार्यों में सावधानी रखें।</span>
         </div>
+
+        <div id="dashObservancesCard" style="margin-top:14px"></div>
 
         <div class="section-head">
           <h3 data-i18n="sectionCorePanchang">पञ्चाङ्ग के मुख्य अङ्ग</h3>
@@ -403,19 +405,20 @@
               <div class="field">
                 <label data-i18n="cardFormatLabel">आकार</label>
                 <div class="segmented" role="group">
-                  <button type="button" class="seg-btn" id="cardFormatPortrait" aria-pressed="true" data-i18n="formatPortrait">पोर्ट्रेट (4:5)</button>
-                  <button type="button" class="seg-btn" id="cardFormatSquare" aria-pressed="false" data-i18n="formatSquare">वर्ग (1:1)</button>
+                  <button type="button" class="seg-btn" id="cardFormatSquare" aria-pressed="true" data-i18n="formatSquare">वर्ग (1:1 चैट)</button>
+                  <button type="button" class="seg-btn" id="cardFormatStatus" aria-pressed="false" data-i18n="formatStatus">स्टेटस (9:16)</button>
                 </div>
               </div>
 
-              <button type="button" class="btn btn-primary" id="downloadCardBtn">⬇ <span data-i18n="downloadPng">PNG डाउनलोड करें</span></button>
+              <button type="button" class="btn btn-primary" id="downloadCardBtn">↓ <span data-i18n="downloadPng">PNG डाउनलोड करें</span></button>
               <button type="button" class="btn" id="nativeShareCardBtn">↗ <span data-i18n="shareNative">व्हाट्सएप / शेयर</span></button>
               <button type="button" class="btn" id="copyCardImgBtn">⧉ <span data-i18n="copyImage">छवि कॉपी करें</span></button>
+              <button type="button" class="btn" id="copyCardTextBtn">≡ <span data-i18n="copyTextSummary">टेक्स्ट कॉपी करें</span></button>
             </div>
           </aside>
 
           <div class="canvas-preview-wrap">
-            <canvas id="shareCanvas" width="1080" height="1350" aria-label="Panchangam share card preview"></canvas>
+            <canvas id="shareCanvas" width="1080" height="1080" aria-label="Panchangam share card preview"></canvas>
           </div>
         </div>
       </section>
@@ -603,31 +606,32 @@
   <div class="toast" id="toastEl" role="status" aria-live="polite" hidden></div>
 
   <!-- SCRIPTS (Classic defer for 100% offline / subpath reliability) -->
-  <script defer src="./js/org-logo-data.js?v=20261230c"></script>
-  <script defer src="./js/data.js?v=20261230c"></script>
-  <script defer src="./js/sadhana-data.js?v=20261230c"></script>
-  <script defer src="./js/grahan.js?v=20261230c"></script>
-  <script defer src="./js/astronomy.js?v=20261230c"></script>
-  <script defer src="./js/festivals.js?v=20261230c"></script>
-  <script defer src="./js/reminders.js?v=20261230c"></script>
-  <script defer src="./js/weather.js?v=20261230c"></script>
-  <script defer src="./js/sankalpa.js?v=20261230c"></script>
-  <script defer src="./js/db.js?v=20261230c"></script>
-  <script defer src="./js/sadhana-db.js?v=20261230c"></script>
-  <script defer src="./js/sharecard.js?v=20261230c"></script>
-  <script defer src="./js/panchang-upgrades-ui.js?v=20261230c"></script>
-  <script defer src="./js/sadhana-ui.js?v=20261230c"></script>
-  <script defer src="./js/app.js?v=20261230c"></script>
-  <script defer src="./js/panchang-icons.js?v=20261230c"></script>
-  <script defer src="./js/panchang-deep.js?v=20261230c"></script>
-  <script defer src="./js/muhurta-deep.js?v=20261230c"></script>
-  <script defer src="./js/calendars-13.js?v=20261230c"></script>
-  <script defer src="./js/jyotish-kundali.js?v=20261230c"></script>
-  <script defer src="./js/prashnavali.js?v=20261230c"></script>
-  <script defer src="./js/bhakti-library.js?v=20261230c"></script>
-  <script defer src="./js/utilities.js?v=20261230c"></script>
-  <script defer src="./js/hub-ui.js?v=20261230c"></script>
-  <script defer src="./js/ananya-bhakti.js?v=20261230c"></script>
+  <script defer src="./js/org-logo-data.js?v=20261231d"></script>
+  <script defer src="./js/data.js?v=20261231d"></script>
+  <script defer src="./js/sadhana-data.js?v=20261231d"></script>
+  <script defer src="./js/grahan.js?v=20261231d"></script>
+  <script defer src="./js/astronomy.js?v=20261231d"></script>
+  <script defer src="./js/festivals.js?v=20261231d"></script>
+  <script defer src="./js/reminders.js?v=20261231d"></script>
+  <script defer src="./js/weather.js?v=20261231d"></script>
+  <script defer src="./js/sankalpa.js?v=20261231d"></script>
+  <script defer src="./js/db.js?v=20261231d"></script>
+  <script defer src="./js/sadhana-db.js?v=20261231d"></script>
+  <script defer src="./js/sharecard.js?v=20261231d"></script>
+  <script defer src="./js/panchang-upgrades-ui.js?v=20261231d"></script>
+  <script defer src="./js/sadhana-ui.js?v=20261231d"></script>
+  <script defer src="./js/app.js?v=20261231d"></script>
+  <script defer src="./js/panchang-icons.js?v=20261231d"></script>
+  <script defer src="./js/panchang-deep.js?v=20261231d"></script>
+  <script defer src="./js/daily-observances.js?v=20261231d"></script>
+  <script defer src="./js/muhurta-deep.js?v=20261231d"></script>
+  <script defer src="./js/calendars-13.js?v=20261231d"></script>
+  <script defer src="./js/jyotish-kundali.js?v=20261231d"></script>
+  <script defer src="./js/prashnavali.js?v=20261231d"></script>
+  <script defer src="./js/bhakti-library.js?v=20261231d"></script>
+  <script defer src="./js/utilities.js?v=20261231d"></script>
+  <script defer src="./js/hub-ui.js?v=20261231d"></script>
+  <script defer src="./js/ananya-bhakti.js?v=20261231d"></script>
 
 <script>
   (function () {

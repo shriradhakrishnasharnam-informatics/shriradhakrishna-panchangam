@@ -119,6 +119,28 @@
     return t + '…';
   }
 
+  function wrapLines(ctx, text, maxWidth, maxLines) {
+    const words = String(text || '').split(/\s+/).filter(Boolean);
+    const lines = [];
+    let current = '';
+    for (const word of words) {
+      const candidate = current ? `${current} ${word}` : word;
+      if (ctx.measureText(candidate).width > maxWidth && current) {
+        lines.push(current);
+        current = word;
+        if (lines.length >= maxLines) break;
+      } else {
+        current = candidate;
+      }
+    }
+    if (current && lines.length < maxLines) lines.push(current);
+    if (lines.length === maxLines && words.length > 0) {
+      const lastIdx = lines.length - 1;
+      lines[lastIdx] = fitText(ctx, lines[lastIdx], maxWidth);
+    }
+    return lines;
+  }
+
   async function renderCard(canvas, p, options) {
     if (document.fonts && document.fonts.ready) {
       try { await document.fonts.ready; } catch (_) { /* ignore offline font errors */ }
@@ -130,13 +152,19 @@
     const lang = options.lang || 'hi';
     const t = D.I18N[lang];
     const theme = options.theme || 'parchment'; // 'parchment' | 'night'
-    const format = options.format || 'portrait'; // 'portrait' | 'square'
+    const format = options.format || 'square'; // 'square' (1080x1080) | 'status' (1080x1920) | 'portrait' (1080x1350)
     const city = options.city;
     const tz = city.tz;
     const convention = options.convention || 'purnimanta';
+    const isSquare = format === 'square';
+    const isStatus = format === 'status';
+
+    const obs = options.observances || (global.SP.DailyObservances
+      ? global.SP.DailyObservances.resolveDailyObservances(p.date.year, p.date.month, p.date.day, city, { includeTomorrow: false, includeNextWhenEmpty: false })
+      : { observances: [], specialYogas: [] });
 
     const W = 1080;
-    const H = format === 'square' ? 1080 : 1350;
+    const H = isSquare ? 1080 : (isStatus ? 1920 : 1350);
     canvas.width = W;
     canvas.height = H;
     const ctx = canvas.getContext('2d');
@@ -156,7 +184,7 @@
     ctx.fillRect(0, 0, W, H);
 
     // Subtle sacred mandala watermark behind header
-    drawMandalaArc(ctx, W / 2, format === 'square' ? 130 : 175, format === 'square' ? 210 : 250, isNight ? '#FFD54F' : '#C6531A', isNight ? 0.08 : 0.09);
+    drawMandalaArc(ctx, W / 2, isSquare ? 112 : (isStatus ? 210 : 165), isSquare ? 185 : (isStatus ? 300 : 240), isNight ? '#FFD54F' : '#C6531A', isNight ? 0.08 : 0.09);
 
     // Double ornamental border
     const pad = 28;
@@ -182,50 +210,104 @@
     const textPrimary = isNight ? '#FFF4DE' : '#2A140B';
     const textMuted = isNight ? '#D7C1A1' : '#6A4432';
     const accent = isNight ? '#FFD54F' : '#A52A0A';
-    const panelBg = isNight ? 'rgba(255,244,222,0.06)' : 'rgba(255,255,255,0.72)';
-    const panelBorder = isNight ? 'rgba(255,213,79,0.28)' : 'rgba(183,50,18,0.20)';
+    const panelBg = isNight ? 'rgba(255,244,222,0.06)' : 'rgba(255,255,255,0.74)';
+    const panelBorder = isNight ? 'rgba(255,213,79,0.28)' : 'rgba(183,50,18,0.22)';
+    const festBg = isNight ? 'rgba(255,179,0,0.16)' : 'rgba(255,143,0,0.14)';
+    const festBorder = isNight ? 'rgba(255,213,79,0.65)' : 'rgba(194,65,12,0.50)';
 
     const serifFont = '"Noto Serif Devanagari", "Noto Sans Devanagari", "Nirmala UI", Georgia, serif';
     const sansFont = '"Noto Sans Devanagari", "Nirmala UI", system-ui, sans-serif';
+    const greet = lang === 'en' ? 'Jai Shriradhakrishna' : (lang === 'sa' ? 'जय श्रीराधाकृष्णः' : 'जय श्रीराधाकृष्ण');
 
-    // Badge + Title
-    const badgeY = format === 'square' ? 112 : 132;
-    drawPanchangamEmblem(ctx, W / 2, badgeY, format === 'square' ? 84 : 96);
+    // Badge + Auspicious Header + Title
+    const badgeY = isSquare ? 90 : (isStatus ? 158 : 118);
+    drawPanchangamEmblem(ctx, W / 2, badgeY, isSquare ? 62 : (isStatus ? 114 : 84));
 
-    let y = badgeY + (format === 'square' ? 76 : 90);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
+
+    let y = badgeY + (isSquare ? 52 : (isStatus ? 92 : 68));
+    ctx.fillStyle = isNight ? '#FDE68A' : '#9A3412';
+    ctx.font = `700 ${isSquare ? 20 : (isStatus ? 30 : 24)}px ${serifFont}`;
+    ctx.fillText(greet, W / 2, y);
+
+    y += isSquare ? 34 : (isStatus ? 56 : 42);
     ctx.fillStyle = accent;
-    ctx.font = `700 ${format === 'square' ? 46 : 54}px ${serifFont}`;
+    ctx.font = `700 ${isSquare ? 36 : (isStatus ? 56 : 46)}px ${serifFont}`;
     ctx.fillText(t.appTitle, W / 2, y);
 
-    y += format === 'square' ? 44 : 52;
+    y += isSquare ? 36 : (isStatus ? 58 : 44);
     const gregMonth = N.gregMonths[lang][p.date.month];
     const dayStr = lang === 'en' ? String(p.date.day) : D.toDevaNum(p.date.day);
     const yrStr = lang === 'en' ? String(p.date.year) : D.toDevaNum(p.date.year);
     const varaStr = N.vara[lang][p.weekday];
     ctx.fillStyle = textPrimary;
-    ctx.font = `600 ${format === 'square' ? 28 : 32}px ${sansFont}`;
+    ctx.font = `600 ${isSquare ? 24 : (isStatus ? 36 : 29)}px ${sansFont}`;
     ctx.fillText(`${varaStr} • ${dayStr} ${gregMonth} ${yrStr}`, W / 2, y);
 
-    y += format === 'square' ? 36 : 42;
+    y += isSquare ? 30 : (isStatus ? 46 : 36);
     const masaIdx = convention === 'amanta' ? p.cal.amantaIdx : p.cal.purnimantaIdx;
     const masaName = (p.cal.isAdhika ? t.adhikaPrefix + ' ' : '') + N.masa[lang][masaIdx];
     const pakshaName = N.paksha[lang][p.tithi.paksha];
     const vsNum = lang === 'en' ? String(p.cal.vikramSamvat) : D.toDevaNum(p.cal.vikramSamvat);
     const cityName = city.custom ? city.label : (city.name[lang] || city.name.en);
     ctx.fillStyle = textMuted;
-    ctx.font = `500 ${format === 'square' ? 22 : 25}px ${sansFont}`;
+    ctx.font = `500 ${isSquare ? 19 : (isStatus ? 27 : 23)}px ${sansFont}`;
     ctx.fillText(fitText(ctx, `${cityName}  |  ${t.vikramSamvat} ${vsNum}  •  ${masaName}, ${pakshaName}`, W - 150), W / 2, y);
 
     // Thin divider
-    y += format === 'square' ? 26 : 34;
+    y += isSquare ? 20 : (isStatus ? 34 : 26);
     ctx.beginPath();
-    ctx.moveTo(96, y);
-    ctx.lineTo(W - 96, y);
+    ctx.moveTo(90, y);
+    ctx.lineTo(W - 90, y);
     ctx.strokeStyle = panelBorder;
     ctx.lineWidth = 2;
     ctx.stroke();
+
+    // Daily Vrat, Tyohar, Grahan & Special Yoga Banner
+    const panelX = 76;
+    const panelW = W - panelX * 2;
+    const obsTitles = (obs.observances || []).map((ev) => {
+      const ttl = (ev.title && (ev.title[lang] || ev.title.hi || ev.title.en)) || String(ev.title || '');
+      const paranaBrief = ev.parana && ev.parana.startMs
+        ? ` (${lang === 'en' ? 'Parana' : 'पारण'} ${A.formatTimeInTZ(ev.parana.startMs, tz, false)})`
+        : '';
+      return ttl + paranaBrief;
+    });
+    const yogaTitles = (obs.specialYogas || []).map((yg) => yg.title[lang] || yg.title.en);
+    const bannerParts = [...obsTitles.slice(0, 4), ...yogaTitles.slice(0, 3)];
+    const hasBanner = bannerParts.length > 0;
+
+    y += isSquare ? 14 : (isStatus ? 28 : 20);
+    if (hasBanner) {
+      const bLabel = obsTitles.length
+        ? (lang === 'en' ? 'Today’s Vrat & Festivals' : (lang === 'sa' ? 'अद्यतनं व्रतम् उत्सवाश्च' : 'व्रत एवं त्योहार'))
+        : (lang === 'en' ? 'Special Yogas' : (lang === 'sa' ? 'विशेषयोगाः' : 'विशेष योग'));
+      const bFontPx = isSquare ? 19 : (isStatus ? 26 : 22);
+      const bLineH = isSquare ? 25 : (isStatus ? 36 : 29);
+      ctx.font = `700 ${bFontPx}px ${sansFont}`;
+      const wrapped = wrapLines(ctx, bannerParts.join('  •  '), panelW - 56, isSquare ? 2 : 3);
+      const bH = (isSquare ? 34 : (isStatus ? 46 : 38)) + wrapped.length * bLineH + (isSquare ? 10 : 16);
+
+      roundRectPath(ctx, panelX, y, panelW, bH, 16);
+      ctx.fillStyle = festBg;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = festBorder;
+      ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = accent;
+      ctx.font = `700 ${isSquare ? 16 : (isStatus ? 21 : 18)}px ${sansFont}`;
+      ctx.fillText(bLabel, W / 2, y + (isSquare ? 19 : (isStatus ? 27 : 22)));
+
+      ctx.fillStyle = textPrimary;
+      ctx.font = `700 ${bFontPx}px ${serifFont}`;
+      wrapped.forEach((ln, idx) => {
+        ctx.fillText(ln, W / 2, y + (isSquare ? 42 : (isStatus ? 62 : 48)) + idx * bLineH);
+      });
+      y += bH + (isSquare ? 14 : (isStatus ? 28 : 20));
+    }
 
     // Primary 5-limb Panchang grid
     const tithiName = p.tithi.idx === 29 ? N.amavasya[lang] : N.tithi15[lang][p.tithi.idx % 15];
@@ -244,11 +326,8 @@
       { label: t.karana, value: karName, sub: `${t.until}: ${karEnd}` }
     ];
 
-    const panelX = 76;
-    const panelW = W - panelX * 2;
-    const rowH = format === 'square' ? 86 : 108;
-    const rowGap = format === 'square' ? 14 : 18;
-    y += format === 'square' ? 22 : 30;
+    const rowH = isSquare ? (hasBanner ? 71 : 84) : (isStatus ? 132 : 98);
+    const rowGap = isSquare ? 10 : (isStatus ? 22 : 14);
 
     for (const row of rows) {
       roundRectPath(ctx, panelX, y, panelW, rowH, 16);
@@ -260,25 +339,25 @@
 
       ctx.textAlign = 'left';
       ctx.fillStyle = accent;
-      ctx.font = `700 ${format === 'square' ? 20 : 22}px ${sansFont}`;
+      ctx.font = `700 ${isSquare ? 17 : (isStatus ? 24 : 20)}px ${sansFont}`;
       ctx.fillText(row.label, panelX + 26, y + rowH * 0.34);
 
       ctx.fillStyle = textPrimary;
-      ctx.font = `700 ${format === 'square' ? 26 : 31}px ${serifFont}`;
+      ctx.font = `700 ${isSquare ? 24 : (isStatus ? 36 : 29)}px ${serifFont}`;
       ctx.fillText(fitText(ctx, row.value, panelW - 52 - 220), panelX + 26, y + rowH * 0.70);
 
       ctx.textAlign = 'right';
       ctx.fillStyle = textMuted;
-      ctx.font = `500 ${format === 'square' ? 19 : 21}px ${sansFont}`;
+      ctx.font = `500 ${isSquare ? 17 : (isStatus ? 24 : 20)}px ${sansFont}`;
       ctx.fillText(row.sub, panelX + panelW - 24, y + rowH * 0.68);
 
       y += rowH + rowGap;
     }
 
     // 4-box Sun & Muhurta strip
-    const boxGap = 16;
+    const boxGap = isSquare ? 12 : (isStatus ? 22 : 16);
     const boxW = (panelW - boxGap) / 2;
-    const boxH = format === 'square' ? 84 : 98;
+    const boxH = isSquare ? (hasBanner ? 72 : 82) : (isStatus ? 136 : 94);
     const timingBoxes = [
       { label: `${t.sunrise} / ${t.sunset}`, value: `${A.formatTimeInTZ(p.sunriseMs, tz)}  •  ${A.formatTimeInTZ(p.sunsetMs, tz)}`, color: isNight ? '#FFD54F' : '#B45309' },
       { label: `${t.abhijitMuhurta}`, value: p.abhijit.isWednesday ? t.cautionTag : `${A.formatTimeInTZ(p.abhijit.startMs, tz)} – ${A.formatTimeInTZ(p.abhijit.endMs, tz)}`, color: isNight ? '#86EFAC' : '#166534' },
@@ -286,7 +365,7 @@
       { label: `${t.moonRashi} / ${t.ritu}`, value: `${N.rashi[lang][p.moonRashiIdx]}  •  ${N.ritu[lang][p.cal.rituIdx]}`, color: accent }
     ];
 
-    y += 4;
+    y += isSquare ? 4 : 12;
     for (let i = 0; i < 4; i++) {
       const col = i % 2;
       const r = Math.floor(i / 2);
@@ -301,31 +380,30 @@
 
       ctx.textAlign = 'center';
       ctx.fillStyle = timingBoxes[i].color;
-      ctx.font = `700 ${format === 'square' ? 18 : 20}px ${sansFont}`;
+      ctx.font = `700 ${isSquare ? 16 : (isStatus ? 23 : 19)}px ${sansFont}`;
       ctx.fillText(timingBoxes[i].label, bx + boxW / 2, by + boxH * 0.34);
 
       ctx.fillStyle = textPrimary;
-      ctx.font = `600 ${format === 'square' ? 20 : 23}px ${sansFont}`;
+      ctx.font = `600 ${isSquare ? 18 : (isStatus ? 27 : 22)}px ${sansFont}`;
       ctx.fillText(fitText(ctx, timingBoxes[i].value, boxW - 24), bx + boxW / 2, by + boxH * 0.70);
     }
 
-    // Portrait extra: next major Vrat or Samvatsara/Ayana line
-    y += boxH * 2 + boxGap + (format === 'square' ? 16 : 30);
-    if (format !== 'square') {
+    // Status & Portrait extra: Samvatsara / Ayana / Lahiri Ayanamsa line
+    y += boxH * 2 + boxGap + (isStatus ? 46 : 24);
+    if (!isSquare) {
       const samvatsara = N.samvatsara[lang === 'en' ? 'en' : 'sa'][p.cal.samvatsaraIdx];
       ctx.textAlign = 'center';
       ctx.fillStyle = textMuted;
-      ctx.font = `500 22px ${sansFont}`;
-      ctx.fillText(`${t.samvatsara}: ${samvatsara}  •  ${N.ayana[lang][p.cal.ayanaIdx]}  •  ${t.ayanamsa}: ${A.formatDMS(p.ayanamsaDeg)}`, W / 2, y + 18);
-      y += 58;
+      ctx.font = `500 ${isStatus ? 26 : 21}px ${sansFont}`;
+      ctx.fillText(fitText(ctx, `${t.samvatsara}: ${samvatsara}  •  ${N.ayana[lang][p.cal.ayanaIdx]}  •  ${t.ayanamsa}: ${A.formatDMS(p.ayanamsaDeg)}`, W - 120), W / 2, y + 18);
     }
 
     // Footer branding (theme-matched org logo + 3-line unwrapped attribution stack — NEVER truncated)
     const logoVariant = isNight ? 'dark' : 'parchment';
     const orgLogo = await loadOrgLogo(logoVariant);
-    const logoSize = format === 'square' ? 84 : 92;
-    const footerCenterY = H - (format === 'square' ? 78 : 88);
-    const dividerY = footerCenterY - (logoSize / 2) - 22;
+    const logoSize = isSquare ? 72 : (isStatus ? 104 : 88);
+    const footerCenterY = H - (isSquare ? 72 : (isStatus ? 104 : 86));
+    const dividerY = footerCenterY - (logoSize / 2) - (isStatus ? 28 : 18);
 
     ctx.beginPath();
     ctx.moveTo(76, dividerY);
@@ -340,7 +418,6 @@
     const gap = 22;
     const maxTextW = W - 152 - (orgLogo ? (logoSize + gap) : 0);
 
-    // Dynamically pick font sizes that fit cleanly WITHOUT any ellipsis truncation
     function fitFontSize(text, weight, startPx, minPx, family) {
       let px = startPx;
       while (px > minPx) {
@@ -351,9 +428,9 @@
       return `${weight} ${px}px ${family}`;
     }
 
-    const font1 = fitFontSize(line1, '700', format === 'square' ? 23 : 26, 16, serifFont);
-    const font2 = fitFontSize(line2, '600', format === 'square' ? 20 : 22, 15, sansFont);
-    const font3 = fitFontSize(line3, '500', format === 'square' ? 14 : 15, 11, sansFont);
+    const font1 = fitFontSize(line1, '700', isSquare ? 22 : (isStatus ? 28 : 25), 16, serifFont);
+    const font2 = fitFontSize(line2, '600', isSquare ? 19 : (isStatus ? 24 : 21), 15, sansFont);
+    const font3 = fitFontSize(line3, '500', isSquare ? 13 : (isStatus ? 17 : 15), 11, sansFont);
 
     ctx.font = font1; const w1 = ctx.measureText(line1).width;
     ctx.font = font2; const w2 = ctx.measureText(line2).width;
@@ -367,7 +444,6 @@
     if (orgLogo) {
       const lx = groupX;
       const ly = footerCenterY - logoSize / 2;
-      // Seamless blended draw — NO rectangular box or double border!
       ctx.drawImage(orgLogo, lx, ly, logoSize, logoSize);
       textX = lx + logoSize + gap;
     }
@@ -376,7 +452,7 @@
     ctx.textBaseline = 'middle';
     const anchorX = orgLogo ? textX : W / 2;
 
-    const lineStep = format === 'square' ? 24 : 27;
+    const lineStep = isSquare ? 22 : (isStatus ? 30 : 26);
     ctx.fillStyle = accent;
     ctx.font = font1;
     ctx.fillText(line1, anchorX, footerCenterY - lineStep);

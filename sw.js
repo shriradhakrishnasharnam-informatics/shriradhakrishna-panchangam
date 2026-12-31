@@ -12,7 +12,7 @@
  */
 'use strict';
 
-const CACHE_VERSION = 'shriradhakrishna-panchangam-v7.6.0-c20261231';
+const CACHE_VERSION = 'shriradhakrishna-panchangam-v7.7.0-c20261231';
 const FONT_CACHE = 'shriradhakrishna-panchangam-fonts-v2';
 const DATA_CACHE = 'shriradhakrishna-panchangam-live-v3';
 
@@ -60,6 +60,7 @@ const APP_SHELL = [
   './js/app.js',
   './js/panchang-icons.js',
   './js/panchang-deep.js',
+  './js/daily-observances.js',
   './js/muhurta-deep.js',
   './js/calendars-13.js',
   './js/jyotish-kundali.js',

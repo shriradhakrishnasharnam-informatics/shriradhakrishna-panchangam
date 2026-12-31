@@ -319,41 +319,208 @@
     });
   }
 
-  // ============ 4. SURYA & CHANDRA GRAHAN SECTION ============
+  // ============ 4. SURYA & CHANDRA GRAHAN SECTION (2025–2035) ============
+  let grahanExpanded = false;
+  let grahanFilter = 'upcoming'; // upcoming | visible | solar | lunar | past
+  let grahanFocusId = '';
+
+  function buildGrahanCardHtml(ec, st, refMs) {
+    const G = global.SP.Grahan;
+    const isSolar = ec.kind === 'solar';
+    const vis = eclipseVisBadge(ec);
+    const sparshaP = G.formatEclipseDateParts(ec.sparshaMs, st.city.tz, st.use24h, st.lang);
+    const maxP = G.formatEclipseDateParts(ec.maxMs, st.city.tz, st.use24h, st.lang);
+    const mokshaP = G.formatEclipseDateParts(ec.mokshaMs, st.city.tz, st.use24h, st.lang);
+    const cd = G.getEclipseCountdown(ec, refMs, st.lang);
+    const svgIcon = G.getEclipseSVG(ec.kind, ec.type, 28);
+    const kindTitle = isSolar ? UT('suryaGrahan') : UT('chandraGrahan');
+
+    let sutakHtml = '';
+    if (ec.sutakApplies) {
+      const sutakStdStart = G.formatEclipseDateParts(ec.sutakStartMs, st.city.tz, st.use24h, st.lang);
+      const sutakRelaxStart = G.formatEclipseDateParts(ec.relaxedSutakStartMs, st.city.tz, st.use24h, st.lang);
+      const stdLbl = st.lang === 'en'
+        ? `Standard Sutak (${ec.sutakLeadHrs}h prior)`
+        : (st.lang === 'sa' ? `सामान्यसूतकारम्भः (${locNum(ec.sutakLeadHrs)} हो. पूर्वम्)` : `सामान्य सूतक आरम्भ (${locNum(ec.sutakLeadHrs)} घंटे पूर्व)`);
+      const relLbl = st.lang === 'en'
+        ? 'Children / Elderly / Ill (1 Prahara / 3h)'
+        : (st.lang === 'sa' ? 'बाल-वृद्ध-रोगिसूतकम् (१ प्रहरः / ३ हो.)' : 'बालक, वृद्ध एवं रोगी सूतक (१ प्रहर / ३ घंटे)');
+      const endLbl = st.lang === 'en' ? 'Sutak Ends (Moksha)' : (st.lang === 'sa' ? 'सूतकसमाप्तिः (मोक्षः)' : 'सूतक समाप्ति (मोक्ष)');
+      sutakHtml = `
+        <div class="grahan-sutak sutak-active">
+          <div><strong>${esc(stdLbl)}:</strong> ${esc(sutakStdStart.fullDateTime)}</div>
+          <div><strong>${esc(relLbl)}:</strong> ${esc(sutakRelaxStart.fullDateTime)}</div>
+          <div><strong>${esc(endLbl)}:</strong> ${esc(mokshaP.fullDateTime)}</div>
+        </div>`;
+    } else {
+      const noSutakMsg = st.lang === 'en'
+        ? 'Sutak not applicable — not visible locally / penumbral (Upachhaya).'
+        : (st.lang === 'sa' ? 'सूतकं न प्रवर्तते — स्थानीयक्षेत्रे अदृश्यम् / उपच्छाया।' : 'सूतक लागू नहीं — स्थानीय क्षेत्र में अदृश्य / उपच्छाया ग्रहण।');
+      sutakHtml = `<div class="grahan-sutak sutak-none"><strong>${esc(UT('sutakLabel'))}:</strong> ${esc(noSutakMsg)}</div>`;
+    }
+
+    const icsBtnHtml = cd.status !== 'past'
+      ? `<button type="button" class="btn btn-sm grahan-ics-btn" data-grahan-ics="${esc(ec.id)}">${global.SP.Icons ? global.SP.Icons.inlineSVG('bell', 13) : ''} ${esc(st.lang === 'en' ? '.ics Reminder' : (st.lang === 'sa' ? '.ics स्मरणम्' : '.ics रिमाइंडर'))}</button>`
+      : '';
+
+    const cdCls = cd.status === 'active' ? 'verdict-avoid' : (cd.status === 'upcoming' ? 'verdict-neutral' : 'grahan-cd-past');
+    const crossDayNote = sparshaP.dateIso !== mokshaP.dateIso
+      ? `<span class="grahan-crossday-note">${esc(st.lang === 'en' ? 'Spans midnight' : (st.lang === 'sa' ? 'मध्यरात्रिव्यतिक्रमः' : 'मध्यरात्रि पार तिथि'))}</span>`
+      : '';
+
+    return `
+      <article class="card-panel grahan-card ${ec.sutakApplies ? 'grahan-visible-local' : ''}" id="grahanCard-${esc(ec.id)}">
+        <div class="grahan-card-top">
+          <div class="grahan-head-left">
+            <span class="grahan-svg-badge ${isSolar ? 'is-solar' : 'is-lunar'}">${svgIcon}</span>
+            <div>
+              <div class="grahan-title-line">
+                <h4>${esc(kindTitle)} • ${esc(eclipseTypeLabel(ec.type))}</h4>
+                <span class="grahan-year-pill">${esc(maxP.yearStr)}</span>
+              </div>
+              <div class="grahan-full-date">${esc(maxP.headerDate)} ${crossDayNote}</div>
+            </div>
+          </div>
+          <div class="grahan-badges-col">
+            <span class="verdict-badge ${vis.cls}">${esc(vis.text)}</span>
+            <span class="verdict-badge ${cdCls}">${esc(cd.label)}</span>
+          </div>
+        </div>
+        <div class="grahan-times">
+          <div><span>${esc(UT('sparshaLabel'))}:</span> <strong>${esc(sparshaP.fullDateTime)}</strong></div>
+          <div><span>${esc(UT('madhyaLabel'))}:</span> <strong>${esc(maxP.fullDateTime)}</strong></div>
+          <div><span>${esc(UT('mokshaLabel'))}:</span> <strong>${esc(mokshaP.fullDateTime)}</strong></div>
+        </div>
+        ${sutakHtml}
+        <div class="grahan-card-foot">
+          <span class="section-sub" style="margin:0">Saros ${locNum(ec.saros)} • Mag ${locNum(ec.mag.toFixed(3))}</span>
+          ${icsBtnHtml}
+        </div>
+      </article>
+    `;
+  }
+
   function renderGrahanSection() {
     const wrap = document.getElementById('grahanContainer');
     if (!wrap || !global.SP.Grahan) return;
     const st = ctx().getState();
-    const list = global.SP.Grahan.getUpcomingEclipses(Date.now(), st.city.lat, st.city.lon, 10);
+    const G = global.SP.Grahan;
+    const refMs = Date.now();
+    const summary = G.getGrahanSummary(refMs, st.city.lat, st.city.lon);
+    const totalCount = summary.all.length;
+    const cityName = st.city.custom ? st.city.label : (st.city.name[st.lang] || st.city.name.en);
+
+    let companionHtml = '';
+    if (!grahanExpanded && summary.nextEclipse && !summary.nextEclipse.sutakApplies && summary.nextLocalVisible) {
+      const nv = summary.nextLocalVisible;
+      const nvParts = G.formatEclipseDateParts(nv.maxMs, st.city.tz, st.use24h, st.lang);
+      const nvKind = nv.kind === 'solar' ? UT('suryaGrahan') : UT('chandraGrahan');
+      const compLabel = st.lang === 'en'
+        ? 'Next locally visible eclipse:'
+        : (st.lang === 'sa' ? 'भारते अग्रिमं दृश्यग्रहणम्:' : 'भारत में अगला दृश्य ग्रहण:');
+      companionHtml = `
+        <button type="button" class="grahan-companion-pill" id="jumpNextVisibleGrahanBtn">
+          ${G.getEclipseSVG(nv.kind, nv.type, 18)}
+          <span><strong>${esc(compLabel)}</strong> ${esc(nvParts.headerDate)} • ${esc(nvKind)} (${esc(eclipseTypeLabel(nv.type))})</span>
+          <span class="grahan-comp-arrow">→</span>
+        </button>`;
+    }
+
+    const filterLabels = {
+      upcoming: st.lang === 'en' ? 'Upcoming' : (st.lang === 'sa' ? 'आगामिनः' : 'आगामी'),
+      visible:  st.lang === 'en' ? 'Visible Locally' : (st.lang === 'sa' ? 'भारते दृश्यम्' : 'भारत में दृश्य'),
+      solar:    st.lang === 'en' ? 'Solar' : (st.lang === 'sa' ? 'सूर्यग्रहणम्' : 'सूर्य ग्रहण'),
+      lunar:    st.lang === 'en' ? 'Lunar' : (st.lang === 'sa' ? 'चन्द्रग्रहणम्' : 'चन्द्र ग्रहण'),
+      past:     st.lang === 'en' ? 'Past (2025–2026)' : (st.lang === 'sa' ? 'विगतम् (२०२५–२०२६)' : 'विगत (२०२५–२०२६)')
+    };
+
+    let bodyHtml = '';
+    if (!grahanExpanded) {
+      const single = summary.nextEclipse;
+      bodyHtml = single
+        ? `<div class="grahan-grid grahan-single">${buildGrahanCardHtml(single, st, refMs)}</div>${companionHtml}`
+        : `<div class="empty-state">${esc(st.lang === 'en' ? 'No upcoming eclipses found in catalog.' : 'सूची में कोई आगामी ग्रहण नहीं मिला।')}</div>`;
+    } else {
+      const filtered = G.filterEclipses(summary.all, grahanFilter, refMs);
+      const chipsHtml = `
+        <div class="filter-chips grahan-filter-bar" role="group" aria-label="Eclipse filters">
+          ${['upcoming', 'visible', 'solar', 'lunar', 'past'].map((fid) => (
+            `<button type="button" class="chip-btn" data-grahan-filter="${fid}" aria-pressed="${grahanFilter === fid ? 'true' : 'false'}">${esc(filterLabels[fid])}</button>`
+          )).join('')}
+        </div>`;
+      if (!filtered.length) {
+        bodyHtml = `${chipsHtml}<div class="empty-state">${esc(st.lang === 'en' ? 'No eclipses match this filter.' : 'इस फ़िल्टर में कोई ग्रहण नहीं मिला।')}</div>`;
+      } else {
+        const byYear = new Map();
+        for (const ec of filtered) {
+          const yKey = G.formatEclipseDateParts(ec.maxMs, st.city.tz, st.use24h, st.lang).year;
+          if (!byYear.has(yKey)) byYear.set(yKey, []);
+          byYear.get(yKey).push(ec);
+        }
+        const groupsHtml = Array.from(byYear.entries()).map(([yr, list]) => {
+          const yrLabel = st.lang === 'en' ? String(yr) : global.SP.Data.toDevaNum(yr);
+          return `
+            <div class="grahan-year-group">
+              <div class="grahan-year-head"><span>${esc(yrLabel)}</span><small>${locNum(list.length)}</small></div>
+              <div class="grahan-grid">${list.map((ec) => buildGrahanCardHtml(ec, st, refMs)).join('')}</div>
+            </div>`;
+        }).join('');
+        bodyHtml = `${chipsHtml}${groupsHtml}`;
+      }
+    }
+
+    const toggleTxt = grahanExpanded
+      ? (st.lang === 'en' ? 'Show Next Eclipse Only ▴' : (st.lang === 'sa' ? 'केवलम् अग्रिमं ग्रहणम् ▴' : 'केवल अगला ग्रहण दिखाएँ ▴'))
+      : (st.lang === 'en' ? `View All Eclipses 2025–2035 (${totalCount}) ▾` : (st.lang === 'sa' ? `सर्वाणि ग्रहणानि पश्यतु (${locNum(totalCount)}) ▾` : `सभी ग्रहण देखें (${locNum(totalCount)}) ▾`));
 
     wrap.innerHTML = `
-      <div class="grahan-grid">
-        ${list.map((ec) => {
-          const isSolar = ec.kind === 'solar';
-          const vis = eclipseVisBadge(ec);
-          const sutakNote = ec.sutakApplies
-            ? `${esc(fmtDateTime(ec.sutakStartMs))} → ${esc(fmtDateTime(ec.sutakEndMs))} (${esc(isSolar ? UT('sutakSolarNote') : UT('sutakLunarNote'))})`
-            : esc(UT('sutakNotApplicable'));
-          return `
-            <article class="card-panel grahan-card">
-              <div class="guide-head">
-                <h4>${isSolar ? '◉' : '◐'} ${esc(isSolar ? UT('suryaGrahan') : UT('chandraGrahan'))} • ${esc(eclipseTypeLabel(ec.type))}</h4>
-                <span class="verdict-badge ${vis.cls}">${vis.icon} ${esc(vis.text)}</span>
-              </div>
-              <div class="grahan-times">
-                <div><span>${esc(UT('sparshaLabel'))}:</span> <strong>${esc(fmtDateTime(ec.sparshaMs))}</strong></div>
-                <div><span>${esc(UT('madhyaLabel'))}:</span> <strong>${esc(fmtDateTime(ec.maxMs))}</strong></div>
-                <div><span>${esc(UT('mokshaLabel'))}:</span> <strong>${esc(fmtDateTime(ec.mokshaMs))}</strong></div>
-              </div>
-              <div class="grahan-sutak ${ec.sutakApplies ? 'sutak-active' : 'sutak-none'}">
-                <strong>${esc(UT('sutakLabel'))}:</strong> ${sutakNote}
-              </div>
-            </article>
-          `;
-        }).join('')}
+      ${bodyHtml}
+      <div class="grahan-toggle-row">
+        <button type="button" class="btn btn-sm" id="toggleGrahanExpandBtn" aria-expanded="${grahanExpanded ? 'true' : 'false'}">${esc(toggleTxt)}</button>
       </div>
-      <p class="section-sub" style="margin-top:10px">${esc(UT('grahanSourceNote'))}</p>
+      <p class="section-sub" style="margin-top:8px">${esc(UT('grahanSourceNote'))}</p>
     `;
+
+    const toggleBtn = document.getElementById('toggleGrahanExpandBtn');
+    if (toggleBtn) {
+      toggleBtn.onclick = () => {
+        grahanExpanded = !grahanExpanded;
+        if (grahanExpanded && !grahanFilter) grahanFilter = 'upcoming';
+        renderGrahanSection();
+      };
+    }
+    const jumpVisBtn = document.getElementById('jumpNextVisibleGrahanBtn');
+    if (jumpVisBtn && summary.nextLocalVisible) {
+      jumpVisBtn.onclick = () => {
+        grahanExpanded = true;
+        grahanFilter = 'visible';
+        grahanFocusId = summary.nextLocalVisible.id;
+        renderGrahanSection();
+        setTimeout(() => {
+          const card = document.getElementById(`grahanCard-${grahanFocusId}`);
+          if (card) {
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            card.classList.add('guide-pulse');
+            setTimeout(() => card.classList.remove('guide-pulse'), 1500);
+          }
+        }, 40);
+      };
+    }
+    wrap.querySelectorAll('[data-grahan-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        grahanFilter = btn.dataset.grahanFilter;
+        renderGrahanSection();
+      });
+    });
+    wrap.querySelectorAll('[data-grahan-ics]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const ec = summary.all.find((x) => x.id === btn.dataset.grahanIcs);
+        if (ec && G.downloadGrahanICS) {
+          G.downloadGrahanICS(ec, st.lang, cityName);
+          ctx().showToast(st.lang === 'en' ? 'Eclipse .ics reminder downloaded' : 'ग्रहण .ics रिमाइंडर डाउनलोड हुआ');
+        }
+      });
+    });
   }
 
   // ============ 5. VRAT & PARVA REMINDERS PANEL ============

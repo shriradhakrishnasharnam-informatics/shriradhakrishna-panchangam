@@ -90,9 +90,12 @@
     const sparshaMs = maxMs - halfMs;
     const mokshaMs = maxMs + halfMs;
     // Traditional Sutak Kala: 12 hours prior for Surya Grahan, 9 hours prior for Chandra Grahan
+    // Relaxed Sutak (Children, Elderly & Ill): 1 Prahara (~3 hours) prior to Sparsha
     const sutakLeadHrs = item.kind === 'solar' ? 12 : 9;
     const sutakStartMs = sparshaMs - sutakLeadHrs * 3600000;
+    const relaxedSutakStartMs = sparshaMs - 3 * 3600000;
     const sutakEndMs = mokshaMs;
+    const year = Number(String(item.maxUtc || '').slice(0, 4)) || new Date(maxMs).getUTCFullYear();
 
     const inIndia = isInIndiaBox(lat, lon);
     // Visibility status relative to user's coordinates
@@ -120,11 +123,13 @@
 
     return {
       ...item,
+      year,
       maxMs,
       sparshaMs,
       mokshaMs,
       sutakLeadHrs,
       sutakStartMs,
+      relaxedSutakStartMs,
       sutakEndMs,
       inIndia,
       localVis,
@@ -139,7 +144,7 @@
   function getUpcomingEclipses(refMs, lat, lon, limit) {
     const all = getAllEclipses(lat, lon);
     const future = all.filter((e) => e.mokshaMs >= refMs - 6 * 3600000);
-    return future.slice(0, limit || 10);
+    return typeof limit === 'number' ? future.slice(0, limit) : future;
   }
 
   function getRecentOrActiveEclipse(refMs, lat, lon, daysAhead) {
@@ -148,12 +153,210 @@
     return all.find((e) => e.mokshaMs >= refMs && e.sparshaMs <= refMs + windowMs) || null;
   }
 
+  function getLocalCivilIso(ms, tzHours) {
+    const shifted = new Date(ms + (Number(tzHours) || 0) * 3600000);
+    const y = shifted.getUTCFullYear();
+    const m = String(shifted.getUTCMonth() + 1).padStart(2, '0');
+    const d = String(shifted.getUTCDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function getEclipsesOnDate(dateIso, lat, lon, tzHours) {
+    return getAllEclipses(lat, lon).filter((ec) => {
+      return getLocalCivilIso(ec.maxMs, tzHours) === dateIso
+        || getLocalCivilIso(ec.sparshaMs, tzHours) === dateIso
+        || getLocalCivilIso(ec.mokshaMs, tzHours) === dateIso;
+    });
+  }
+
+  function getGrahanSummary(refMs, lat, lon) {
+    const all = getAllEclipses(lat, lon);
+    const cutoff = refMs - 6 * 3600000;
+    const upcoming = all.filter((e) => e.mokshaMs >= cutoff);
+    const past = all.filter((e) => e.mokshaMs < cutoff);
+    const nextEclipse = upcoming[0] || null;
+    const nextLocalVisible = upcoming.find((e) => e.sutakApplies) || null;
+    return { nextEclipse, nextLocalVisible, upcoming, past, all };
+  }
+
+  function filterEclipses(all, filterId, refMs) {
+    const cutoff = refMs - 6 * 3600000;
+    if (filterId === 'visible') return all.filter((e) => e.mokshaMs >= cutoff && e.sutakApplies);
+    if (filterId === 'solar') return all.filter((e) => e.kind === 'solar');
+    if (filterId === 'lunar') return all.filter((e) => e.kind === 'lunar');
+    if (filterId === 'past') return all.filter((e) => e.mokshaMs < cutoff).slice().reverse();
+    return all.filter((e) => e.mokshaMs >= cutoff);
+  }
+
+  function formatEclipseDateParts(ms, tzHours, use24h, lang) {
+    const D = global.SP && global.SP.Data;
+    const N = D && D.NAMES;
+    const shifted = new Date(ms + (Number(tzHours) || 0) * 3600000);
+    const d = shifted.getUTCDate();
+    const m = shifted.getUTCMonth();
+    const y = shifted.getUTCFullYear();
+    const wd = shifted.getUTCDay();
+    const toLoc = (v) => (lang === 'en' || !D ? String(v) : D.toDevaNum(v));
+    const monthsFull = (N && N.gregMonths && (N.gregMonths[lang] || N.gregMonths.en)) || ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const monthsShort = (N && N.gregMonthsShort && (N.gregMonthsShort[lang] || N.gregMonthsShort.en)) || monthsFull;
+    const varas = (N && N.vara && (N.vara[lang] || N.vara.en)) || ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+    const dPad = lang === 'en' ? String(d).padStart(2, '0') : toLoc(d);
+    const yStr = toLoc(y);
+    const mFull = monthsFull[m];
+    const mShort = monthsShort[m];
+    const wdStr = varas[wd];
+
+    const timeStr = (global.SP && global.SP.Astronomy && global.SP.Astronomy.formatTimeInTZ)
+      ? global.SP.Astronomy.formatTimeInTZ(ms, tzHours, use24h)
+      : `${String(shifted.getUTCHours()).padStart(2, '0')}:${String(shifted.getUTCMinutes()).padStart(2, '0')}`;
+
+    const headerDate = lang === 'en'
+      ? `${dPad} ${mShort} ${yStr} (${wdStr})`
+      : `${dPad} ${mFull} ${yStr} (${wdStr})`;
+    const fullDateTime = lang === 'en'
+      ? `${dPad} ${mShort} ${yStr}, ${timeStr}`
+      : `${dPad} ${mFull} ${yStr}, ${timeStr}`;
+    const shortDateYear = lang === 'en' ? `${dPad} ${mShort} ${yStr}` : `${dPad} ${mFull} ${yStr}`;
+    return {
+      year: y,
+      yearStr: yStr,
+      month: m,
+      day: d,
+      weekday: wd,
+      weekdayStr: wdStr,
+      headerDate,
+      shortDateYear,
+      timeStr,
+      fullDateTime,
+      dateIso: `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`
+    };
+  }
+
+  function getEclipseCountdown(ec, refMs, lang) {
+    const D = global.SP && global.SP.Data;
+    const toLoc = (v) => (lang === 'en' || !D ? String(v) : D.toDevaNum(v));
+    if (ec.mokshaMs < refMs) {
+      return {
+        status: 'past',
+        days: -1,
+        label: lang === 'en' ? 'Past' : (lang === 'sa' ? 'विगतम्' : 'पूर्ण (विगत)')
+      };
+    }
+    if (refMs >= ec.sparshaMs && refMs <= ec.mokshaMs) {
+      return {
+        status: 'active',
+        days: 0,
+        label: lang === 'en' ? 'Eclipse Active Now' : (lang === 'sa' ? 'ग्रहणं प्रवर्तते' : 'आज ग्रहण सक्रिय')
+      };
+    }
+    const dayStartRef = Math.floor(refMs / 86400000);
+    const dayStartEc = Math.floor(ec.sparshaMs / 86400000);
+    const days = Math.max(0, Math.round((ec.sparshaMs - refMs) / 86400000) || (dayStartEc - dayStartRef));
+    if (days === 0) {
+      return {
+        status: 'active',
+        days: 0,
+        label: lang === 'en' ? 'Today' : (lang === 'sa' ? 'अद्य ग्रहणम्' : 'आज ग्रहण')
+      };
+    }
+    if (days === 1) {
+      return {
+        status: 'upcoming',
+        days: 1,
+        label: lang === 'en' ? 'Tomorrow' : (lang === 'sa' ? 'श्वः ग्रहणम्' : 'कल ग्रहण')
+      };
+    }
+    const label = lang === 'en'
+      ? `In ${days} days`
+      : (lang === 'sa' ? `${toLoc(days)} दिनानि शेषाणि` : `${toLoc(days)} दिन शेष`);
+    return { status: 'upcoming', days, label };
+  }
+
+  function getEclipseSVG(kind, type, size) {
+    const s = size || 28;
+    if (kind === 'solar') {
+      if (type === 'annular') {
+        return `<svg width="${s}" height="${s}" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="10.5" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="14" cy="14" r="6.4" fill="currentColor" fill-opacity="0.88"/></svg>`;
+      }
+      if (type === 'partial') {
+        return `<svg width="${s}" height="${s}" viewBox="0 0 28 28" aria-hidden="true"><circle cx="12.5" cy="14" r="9.2" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="2"/><circle cx="16.5" cy="12.2" r="6.8" fill="currentColor"/></svg>`;
+      }
+      return `<svg width="${s}" height="${s}" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.4 2.2"/><circle cx="14" cy="14" r="7.4" fill="currentColor" stroke="currentColor" stroke-width="1.4"/></svg>`;
+    }
+    if (type === 'penumbral') {
+      return `<svg width="${s}" height="${s}" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="10.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 2.5"/><circle cx="14" cy="14" r="7" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1.6"/></svg>`;
+    }
+    if (type === 'partial') {
+      return `<svg width="${s}" height="${s}" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="9.5" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="2"/><path d="M14 4.5a9.5 9.5 0 0 1 8.8 13.1A8.8 8.8 0 0 0 9.6 5.6 9.5 9.5 0 0 1 14 4.5z" fill="currentColor"/></svg>`;
+    }
+    return `<svg width="${s}" height="${s}" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="9.5" fill="currentColor" fill-opacity="0.72" stroke="currentColor" stroke-width="2"/><circle cx="14" cy="14" r="6" fill="none" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="1.4"/></svg>`;
+  }
+
+  function toIcsUtc(ms) {
+    return new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+  }
+
+  function buildGrahanICS(ec, lang, cityName) {
+    const isSolar = ec.kind === 'solar';
+    const titleBase = isSolar
+      ? (lang === 'en' ? 'Solar Eclipse (Surya Grahan)' : (lang === 'sa' ? 'सूर्यग्रहणम्' : 'सूर्य ग्रहण'))
+      : (lang === 'en' ? 'Lunar Eclipse (Chandra Grahan)' : (lang === 'sa' ? 'चन्द्रग्रहणम्' : 'चन्द्र ग्रहण'));
+    const summary = `${titleBase} (${ec.type}, ${ec.year})`.replace(/[,;\\]/g, ' ');
+    const dtStamp = toIcsUtc(Date.now());
+    const alarmTrigger = ec.sutakApplies ? (isSolar ? '-PT12H' : '-PT9H') : '-PT1H';
+    const desc = ec.sutakApplies
+      ? `Sutak begins ${ec.sutakLeadHrs}h prior to Sparsha. Shriradhakrishna Panchangam (${cityName || 'India'})`
+      : `Penumbral/Not visible locally — traditionally no Sutak. Shriradhakrishna Panchangam (${cityName || 'India'})`;
+    return [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Shriradhakrishnasharnam Informatics//Shriradhakrishna Panchangam//EN',
+      'CALSCALE:GREGORIAN',
+      'BEGIN:VEVENT',
+      `UID:${ec.id}@shriradhakrishna-panchangam`,
+      `DTSTAMP:${dtStamp}`,
+      `DTSTART:${toIcsUtc(ec.sparshaMs)}`,
+      `DTEND:${toIcsUtc(ec.mokshaMs)}`,
+      `SUMMARY:${summary}`,
+      `DESCRIPTION:${desc} — https://shriradhakrishnasharnam-informatics.github.io/shriradhakrishna-panchangam/`,
+      'BEGIN:VALARM',
+      'ACTION:DISPLAY',
+      `DESCRIPTION:${summary}`,
+      `TRIGGER:${alarmTrigger}`,
+      'END:VALARM',
+      'END:VEVENT',
+      'END:VCALENDAR'
+    ].join('\r\n') + '\r\n';
+  }
+
+  function downloadGrahanICS(ec, lang, cityName) {
+    const content = buildGrahanICS(ec, lang, cityName);
+    const blob = new Blob([content], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `shriradhakrishna-grahan-${ec.id}.ics`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
   global.SP = global.SP || {};
   global.SP.Grahan = {
     ECLIPSES_2025_2035,
     isInIndiaBox,
     getAllEclipses,
     getUpcomingEclipses,
-    getRecentOrActiveEclipse
+    getRecentOrActiveEclipse,
+    getEclipsesOnDate,
+    getGrahanSummary,
+    filterEclipses,
+    formatEclipseDateParts,
+    getEclipseCountdown,
+    getEclipseSVG,
+    buildGrahanICS,
+    downloadGrahanICS
   };
 })(window);

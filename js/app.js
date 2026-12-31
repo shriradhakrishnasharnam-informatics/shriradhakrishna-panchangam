@@ -48,7 +48,7 @@
     kshaurExpandAll: false,
     sankalpa: loadSankalpaPrefs(),
     cardTheme: 'parchment',
-    cardFormat: 'portrait',
+    cardFormat: 'square',
     editingNoteId: null,
     cachedPanchang: null,
     cachedRadar: null,
@@ -299,6 +299,21 @@
 
     // Bhadra banner
     document.getElementById('bhadraBanner').hidden = !p.hasBhadra;
+
+    // Unified Daily Vrat, Tyohar, Grahan & Special Yogas card
+    const dashObsEl = document.getElementById('dashObservancesCard');
+    if (dashObsEl && window.SP.DailyObservances && window.SP.HubUI && window.SP.HubUI.renderObservancesSection) {
+      const obs = window.SP.DailyObservances.resolveDailyObservances(
+        p.date.year, p.date.month, p.date.day, state.city,
+        { includeTomorrow: true, includeNextWhenEmpty: true }
+      );
+      window.SP.HubUI.renderObservancesSection(dashObsEl, obs, {
+        lang: state.lang,
+        city: state.city,
+        use24h: state.use24h,
+        context: 'dashboard'
+      });
+    }
 
     // 5-Limb Core Panchang Cards (with exact Start & End Date/Time + Live Tithi Progress + Kshaya/Vriddhi)
     const nowMs = Date.now();
@@ -869,18 +884,30 @@
 
   // ============ RENDER: SHARE CARD ============
   async function renderShareCard() {
-    document.getElementById('cardStyleParchment').setAttribute('aria-pressed', state.cardTheme === 'parchment' ? 'true' : 'false');
-    document.getElementById('cardStyleNight').setAttribute('aria-pressed', state.cardTheme === 'night' ? 'true' : 'false');
-    document.getElementById('cardFormatPortrait').setAttribute('aria-pressed', state.cardFormat === 'portrait' ? 'true' : 'false');
-    document.getElementById('cardFormatSquare').setAttribute('aria-pressed', state.cardFormat === 'square' ? 'true' : 'false');
+    const pBtn = document.getElementById('cardStyleParchment');
+    const nBtn = document.getElementById('cardStyleNight');
+    const sqBtn = document.getElementById('cardFormatSquare');
+    const stBtn = document.getElementById('cardFormatStatus');
+    const portBtn = document.getElementById('cardFormatPortrait');
+    if (pBtn) pBtn.setAttribute('aria-pressed', state.cardTheme === 'parchment' ? 'true' : 'false');
+    if (nBtn) nBtn.setAttribute('aria-pressed', state.cardTheme === 'night' ? 'true' : 'false');
+    if (sqBtn) sqBtn.setAttribute('aria-pressed', state.cardFormat === 'square' ? 'true' : 'false');
+    if (stBtn) stBtn.setAttribute('aria-pressed', state.cardFormat === 'status' ? 'true' : 'false');
+    if (portBtn) portBtn.setAttribute('aria-pressed', state.cardFormat === 'portrait' ? 'true' : 'false');
+
+    const p = state.cachedPanchang;
+    const observances = (window.SP.DailyObservances && p)
+      ? window.SP.DailyObservances.resolveDailyObservances(p.date.year, p.date.month, p.date.day, state.city, { includeTomorrow: false, includeNextWhenEmpty: false })
+      : null;
 
     const canvas = document.getElementById('shareCanvas');
-    await SC.renderCard(canvas, state.cachedPanchang, {
+    await SC.renderCard(canvas, p, {
       lang: state.lang,
       theme: state.cardTheme,
       format: state.cardFormat,
       city: state.city,
-      convention: state.convention
+      convention: state.convention,
+      observances
     });
   }
 
@@ -1279,8 +1306,25 @@
     // Share Card controls
     document.getElementById('cardStyleParchment').addEventListener('click', () => { state.cardTheme = 'parchment'; renderShareCard(); });
     document.getElementById('cardStyleNight').addEventListener('click', () => { state.cardTheme = 'night'; renderShareCard(); });
-    document.getElementById('cardFormatPortrait').addEventListener('click', () => { state.cardFormat = 'portrait'; renderShareCard(); });
+    const portBtn = document.getElementById('cardFormatPortrait');
+    if (portBtn) portBtn.addEventListener('click', () => { state.cardFormat = 'portrait'; renderShareCard(); });
     document.getElementById('cardFormatSquare').addEventListener('click', () => { state.cardFormat = 'square'; renderShareCard(); });
+    const statusBtn = document.getElementById('cardFormatStatus');
+    if (statusBtn) statusBtn.addEventListener('click', () => { state.cardFormat = 'status'; renderShareCard(); });
+
+    function getCurrentShareText() {
+      const p = state.cachedPanchang;
+      if (window.SP.DailyObservances && p) {
+        const obs = window.SP.DailyObservances.resolveDailyObservances(p.date.year, p.date.month, p.date.day, state.city, { includeTomorrow: false, includeNextWhenEmpty: false });
+        return window.SP.DailyObservances.buildShareTextPayload(p, obs, {
+          lang: state.lang,
+          city: state.city,
+          use24h: state.use24h,
+          convention: state.convention
+        });
+      }
+      return `${t('appTitle')} — ${formatGregDate(state.date)}\n${SC.LIVE_URL}`;
+    }
 
     document.getElementById('downloadCardBtn').addEventListener('click', async () => {
       await renderShareCard();
@@ -1290,6 +1334,7 @@
 
     document.getElementById('nativeShareCardBtn').addEventListener('click', async () => {
       await renderShareCard();
+      const shareText = getCurrentShareText();
       const canvas = document.getElementById('shareCanvas');
       const blob = await SC.canvasToBlob(canvas);
       if (blob && navigator.canShare) {
@@ -1298,7 +1343,7 @@
           try {
             await navigator.share({
               title: t('appTitle'),
-              text: `${t('appTitle')} — ${formatGregDate(state.date)}\n${SC.LIVE_URL}`,
+              text: shareText,
               files: [file]
             });
             return;
@@ -1323,6 +1368,24 @@
         showToast(t('copyImgUnsupported'));
       }
     });
+
+    const copyTxtBtn = document.getElementById('copyCardTextBtn');
+    if (copyTxtBtn) {
+      copyTxtBtn.addEventListener('click', async () => {
+        const txt = getCurrentShareText();
+        try {
+          await navigator.clipboard.writeText(txt);
+        } catch (_) {
+          const ta = document.createElement('textarea');
+          ta.value = txt;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+        }
+        showToast(t('textCopied'));
+      });
+    }
 
     // Notes CRUD
     document.getElementById('noteForm').addEventListener('submit', async (e) => {
@@ -1503,6 +1566,7 @@
     getLang: () => state.lang,
     getCity: () => state.city,
     getDate: () => state.date,
+    getPanchang: () => state.cachedPanchang,
     getTodayLocal,
     isViewingToday,
     setDate,

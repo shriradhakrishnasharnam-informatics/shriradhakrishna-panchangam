@@ -50,9 +50,11 @@ function loadScript(rel) {
 
 for (const f of [
   'js/data.js',
+  'js/grahan.js',
   'js/astronomy.js',
   'js/festivals.js',
   'js/panchang-deep.js',
+  'js/daily-observances.js',
   'js/muhurta-deep.js',
   'js/calendars-13.js',
   'js/jyotish-kundali.js',
@@ -424,5 +426,148 @@ test('v7.6.0 — Muhurta & Sanskar Next Date + 7d/1m/6m/1y Horizon Scanner & Tri
   console.log(`   Horizon scan timing: cold=${coldMs}ms, 3 cached toggles=${warmMs}ms`);
   console.log('   Vrindavan 2026-12-31 counts:', JSON.stringify(summary));
 });
+
+test('v7.7.0 — Grahan 2025–2035 Year/Weekday Formatting, Single Next-Upcoming, India-Visible Companion, Filters, SVG & ICS', () => {
+  const G = SP.Grahan;
+  assert.ok(G && Array.isArray(G.ECLIPSES_2025_2035) && G.ECLIPSES_2025_2035.length >= 20);
+  const toAsciiDigits = (s) => String(s).replace(/[०-९]/g, (d) => String('०१२३४५६७८९'.indexOf(d)));
+  for (const raw of G.ECLIPSES_2025_2035) {
+    const ec = G.getAllEclipses(LAT, LON).find((x) => x.id === raw.id);
+    assert.ok(ec, `Missing enriched eclipse ${raw.id}`);
+    assert.equal(ec.relaxedSutakStartMs, ec.sparshaMs - 3 * 3600000, `Relaxed sutak mismatch for ${ec.id}`);
+    for (const lg of ['en', 'hi', 'sa']) {
+      const p = G.formatEclipseDateParts(ec.maxMs, TZ, false, lg);
+      const yrAscii = toAsciiDigits(p.yearStr);
+      assert.match(yrAscii, /^20(2[5-9]|3[0-5])$/, `Invalid yearStr ${p.yearStr} for ${ec.id} (${lg})`);
+      assert.ok(p.headerDate.includes(p.yearStr), `headerDate missing year for ${ec.id} (${lg}): ${p.headerDate}`);
+      assert.ok(p.fullDateTime.includes(p.yearStr), `fullDateTime missing year for ${ec.id} (${lg}): ${p.fullDateTime}`);
+      assert.ok(p.weekdayStr && p.weekdayStr.length >= 2, `Missing weekdayStr for ${ec.id} (${lg})`);
+    }
+    const svg = G.getEclipseSVG(ec.kind, ec.type, 24);
+    assert.ok(svg.includes('<svg') && !/[\u{1F300}-\u{1FAFF}]/u.test(svg), `Bad SVG for ${ec.id}`);
+  }
+
+  const refJan2027 = Date.parse('2027-01-01T00:00:00Z');
+  const sum = G.getGrahanSummary(refJan2027, LAT, LON);
+  assert.equal(sum.nextEclipse.id, 'se-2027-02-06', 'Next global eclipse from 2027-01-01 must be 2027-02-06');
+  assert.equal(sum.nextEclipse.sutakApplies, false, '2027-02-06 annular solar eclipse is not locally visible in Vrindavan');
+  assert.equal(sum.nextLocalVisible.id, 'se-2027-08-02', 'Next India-visible eclipse from 2027-01-01 must be 2027-08-02');
+  assert.equal(sum.nextLocalVisible.sutakApplies, true);
+
+  const cd = G.getEclipseCountdown(sum.nextEclipse, refJan2027, 'en');
+  assert.equal(cd.status, 'upcoming');
+  assert.ok(cd.days >= 35 && cd.days <= 37, `Unexpected countdown days: ${cd.days}`);
+
+  const upcoming = G.filterEclipses(sum.all, 'upcoming', refJan2027);
+  const visible = G.filterEclipses(sum.all, 'visible', refJan2027);
+  const solar = G.filterEclipses(sum.all, 'solar', refJan2027);
+  const lunar = G.filterEclipses(sum.all, 'lunar', refJan2027);
+  const past = G.filterEclipses(sum.all, 'past', refJan2027);
+  assert.ok(upcoming.length > 0 && visible.length > 0 && solar.length > 0 && lunar.length > 0 && past.length > 0);
+  assert.ok(solar.every((e) => e.kind === 'solar'));
+  assert.ok(lunar.every((e) => e.kind === 'lunar'));
+  assert.ok(visible.every((e) => e.sutakApplies));
+  assert.ok(past.every((e) => e.mokshaMs < refJan2027 - 6 * 3600000));
+
+  const ics = G.buildGrahanICS(sum.nextLocalVisible, 'en', 'Vrindavan');
+  assert.ok(ics.includes('BEGIN:VCALENDAR') && ics.includes('BEGIN:VEVENT') && ics.includes('BEGIN:VALARM'));
+  assert.ok(ics.includes('DTSTART:20270802'));
+});
+
+test('v7.7.0 — Unified DailyObservances Parity, Tomorrow Alert & Live Muhurat Pill', () => {
+  const DO = SP.DailyObservances;
+  assert.ok(DO && typeof DO.resolveDailyObservances === 'function');
+  const city = { lat: LAT, lon: LON, tz: TZ, name: { hi: 'वृन्दावन', en: 'Vrindavan', sa: 'वृन्दावनम्' } };
+
+  const obsEk = DO.resolveDailyObservances(2027, 0, 3, city);
+  assert.ok(obsEk.observances.some((e) => /saphala|सफला/i.test(`${e.id} ${e.title.en} ${e.title.hi}`)), 'Expected Saphala Ekadashi on 2027-01-03');
+
+  const obsEve = DO.resolveDailyObservances(2027, 0, 2, city);
+  assert.ok(obsEve.tomorrowPreview && obsEve.tomorrowPreview.events.some((e) => /ekadashi/i.test(e.id)), 'Expected Tomorrow Ekadashi preview on 2027-01-02');
+
+  const obsShiv = DO.resolveDailyObservances(2027, 2, 6, city);
+  assert.ok(obsShiv.observances.some((e) => /mahashivaratri/i.test(e.id)), 'Expected Mahashivaratri on 2027-03-06');
+
+  const obsJanma = DO.resolveDailyObservances(2027, 7, 24, city);
+  assert.ok(obsJanma.observances.some((e) => /janmashtami/i.test(e.id)), 'Expected Janmashtami on 2027-08-24');
+
+  const obsRadha = DO.resolveDailyObservances(2027, 8, 7, city);
+  assert.ok(obsRadha.observances.some((e) => /radhashtami/i.test(e.id)), 'Expected Radhashtami on 2027-09-07');
+
+  const obsEc = DO.resolveDailyObservances(2027, 7, 2, city);
+  assert.ok(obsEc.observances.some((e) => /grahan/i.test(e.id) || e.eclipse), 'Expected Solar Eclipse on 2027-08-02');
+  assert.ok(obsEc.grahanToday.length === 1 && obsEc.grahanToday[0].id === 'se-2027-08-02');
+
+  // Empty/quiet day still provides nextUpcomingVrat if empty
+  const p = SP.Astronomy.computePanchang(2027, 0, 3, LAT, LON, TZ);
+  const midAbhijit = p.abhijit.startMs + 60000;
+  const live = DO.getLiveMuhuratStatus(midAbhijit, p, 'hi');
+  assert.ok(live && live.text.includes('अभी:') && live.minsLeft >= 1, 'Expected live Muhurat status text');
+  assert.ok(live.activeHora && live.activeHora.hi, 'Expected active Hora in live Muhurat status');
+  if (!p.abhijit.isWednesday) {
+    assert.ok(live.alerts.some((a) => a.id === 'abhijit'), 'Expected Abhijit alert when inside Abhijit window');
+  }
+  const midRahu = p.rahuKaal.startMs + 60000;
+  const liveRahu = DO.getLiveMuhuratStatus(midRahu, p, 'en');
+  assert.ok(liveRahu.alerts.some((a) => a.id === 'rahu') && liveRahu.tone === 'bad', 'Expected Rahu Kaal bad alert');
+});
+
+test('v7.7.0 — Share Card Text Payload, Square/Status Canvas Geometry & Clean-Room Hygiene', () => {
+  const DO = SP.DailyObservances;
+  const city = { lat: LAT, lon: LON, tz: TZ, name: { hi: 'वृन्दावन', en: 'Vrindavan', sa: 'वृन्दावनम्' } };
+  const p = SP.Astronomy.computePanchang(2027, 7, 2, LAT, LON, TZ);
+  const obs = DO.resolveDailyObservances(2027, 7, 2, city, { includeTomorrow: false });
+  for (const lg of ['hi', 'en', 'sa']) {
+    const txt = DO.buildShareTextPayload(p, obs, { lang: lg, city, use24h: false, convention: 'purnimanta' });
+    assert.ok(txt.includes('Shriradhakrishnasharnam Informatics'), `Missing org footer in ${lg}`);
+    assert.ok(txt.includes(lg === 'en' ? '2027' : '२०२७'), `Missing year in share payload (${lg})`);
+    assert.ok(/eclipse|ग्रहण/i.test(txt), `Missing eclipse observance in share payload (${lg})`);
+  }
+
+  // Verify SPDX headers, zero pictorial emojis, zero legacy तिजोरी, and SW cache bump
+  const checkFiles = ['js/grahan.js', 'js/daily-observances.js', 'js/panchang-upgrades-ui.js', 'js/sharecard.js', 'js/hub-ui.js', 'js/app.js', 'sw.js'];
+  for (const f of checkFiles) {
+    const src = fs.readFileSync(path.join(ROOT, f), 'utf8');
+    assert.ok(src.includes('SPDX-License-Identifier: AGPL-3.0-or-later'), `Missing SPDX header in ${f}`);
+    assert.ok(!/[\u{1F300}-\u{1FAFF}]/u.test(src), `Pictorial emoji found in ${f}`);
+    assert.ok(!src.includes('तिजोरी'), `Legacy तिजोरी found in ${f}`);
+  }
+  const swSrc = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  assert.ok(swSrc.includes('v7.7.0-c20261231'), 'SW cache version not bumped to v7.7.0');
+  assert.ok(swSrc.includes('./js/daily-observances.js'), 'SW APP_SHELL missing daily-observances.js');
+});
+
+// Async ShareCard Canvas 2D check (awaits loadOrgLogo promise before footer assertions)
+{
+  const drawn = [];
+  const mockCtx = {
+    save() {}, restore() {}, translate() {}, rotate() {}, beginPath() {}, closePath() {},
+    moveTo() {}, lineTo() {}, quadraticCurveTo() {}, arc() {}, stroke() {}, fill() {}, fillRect() {},
+    drawImage() {},
+    measureText(s) { return { width: String(s || '').length * 10 }; },
+    createLinearGradient() { return { addColorStop() {} }; },
+    fillText(s) { drawn.push(String(s)); },
+    set fillStyle(_) {}, set strokeStyle(_) {}, set lineWidth(_) {}, set globalAlpha(_) {},
+    set lineCap(_) {}, set font(_) {}, set textAlign(_) {}, set textBaseline(_) {}
+  };
+  const scCtx = {
+    ...ctx, document: {}, Image: class { set src(_) { if (this.onerror) this.onerror(); } }
+  };
+  scCtx.window = scCtx; scCtx.globalThis = scCtx;
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'js/sharecard.js'), 'utf8'), scCtx);
+  const city = { lat: LAT, lon: LON, tz: TZ, name: { hi: 'वृन्दावन', en: 'Vrindavan', sa: 'वृन्दावनम्' } };
+  const p = SP.Astronomy.computePanchang(2027, 7, 2, LAT, LON, TZ);
+  const obs = SP.DailyObservances.resolveDailyObservances(2027, 7, 2, city, { includeTomorrow: false });
+  const canvasSq = { width: 0, height: 0, getContext: () => mockCtx };
+  await scCtx.SP.ShareCard.renderCard(canvasSq, p, { lang: 'hi', theme: 'parchment', format: 'square', city, observances: obs });
+  assert.equal(canvasSq.width, 1080); assert.equal(canvasSq.height, 1080);
+  const canvasSt = { width: 0, height: 0, getContext: () => mockCtx };
+  await scCtx.SP.ShareCard.renderCard(canvasSt, p, { lang: 'en', theme: 'night', format: 'status', city, observances: obs });
+  assert.equal(canvasSt.width, 1080); assert.equal(canvasSt.height, 1920);
+  assert.ok(drawn.some((s) => s.includes('Shriradhakrishnasharnam Informatics')), 'ShareCard missing org footer');
+  assert.ok(drawn.some((s) => /ग्रहण|Eclipse/i.test(s)), 'ShareCard missing Vrat/Grahan banner');
+  passed++;
+  console.log('✓ v7.7.0 — ShareCard Square (1080x1080) & Status (1080x1920) Canvas Render, Vrat Banner & Org Footer');
+}
 
 console.log(`\nALL ${passed} TESTS PASSED!`);
