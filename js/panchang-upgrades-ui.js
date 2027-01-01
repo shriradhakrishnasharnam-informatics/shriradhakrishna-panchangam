@@ -82,11 +82,11 @@
   }
 
   function eclipseVisBadge(ec) {
-    if (ec.localVis === 'visible') return { cls: 'verdict-avoid', icon: '●', text: UT('visIndiaYes') };
-    if (ec.localVis === 'partial_edge') return { cls: 'verdict-neutral', icon: '◐', text: UT('visIndiaEdge') };
-    if (ec.localVis === 'penumbral' || ec.localVis === 'penumbral_global') return { cls: 'verdict-neutral', icon: '○', text: UT('visPenumbral') };
-    if (ec.localVis === 'not_visible') return { cls: 'verdict-good', icon: '•', text: UT('visIndiaNo') };
-    return { cls: 'verdict-neutral', icon: '◐', text: UT('visCheckLocal') };
+    if (ec.localVis === 'visible') return { cls: 'verdict-avoid', icon: '', text: UT('visIndiaYes') };
+    if (ec.localVis === 'partial_edge') return { cls: 'verdict-neutral', icon: '', text: UT('visIndiaEdge') };
+    if (ec.localVis === 'penumbral' || ec.localVis === 'penumbral_global') return { cls: 'verdict-neutral', icon: '', text: UT('visPenumbral') };
+    if (ec.localVis === 'not_visible') return { cls: 'verdict-good', icon: '', text: UT('visIndiaNo') };
+    return { cls: 'verdict-neutral', icon: '', text: UT('visCheckLocal') };
   }
 
   // ============ 1. IN-APP UPCOMING VRAT BANNER (UNIFIED WITH HUB COUNTDOWN BAR) ============
@@ -113,7 +113,7 @@
     const kindTxt = ec.kind === 'solar' ? UT('suryaGrahan') : UT('chandraGrahan');
     const vis = eclipseVisBadge(ec);
     el.innerHTML = `
-      <span aria-hidden="true">${ec.kind === 'solar' ? '◉' : '◐'}</span>
+      <span aria-hidden="true">${global.SP.Grahan.getEclipseSVG(ec.kind, ec.type, 18)}</span>
       <div class="banner-body">
         <strong>${esc(UT('grahanBannerPrefix'))}</strong>
         ${esc(kindTxt)} (${esc(eclipseTypeLabel(ec.type))}) — ${esc(fmtDateTime(ec.maxMs))} • <strong>${esc(vis.text)}</strong>
@@ -133,38 +133,95 @@
     }
   }
 
-  // ============ 3. KSHAUR KARMA DEDICATED CARD + 30-DAY PREVIEW ============
+  // ============ 3. KSHAUR KARMA EXCLUSIVE MUHURTA CARD (ZERO PANCHANGAM REMNANTS) ============
+  function buildKshaurICS(item, lang, cityName) {
+    const d = item.date;
+    const fmtUtc = (ms) => new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+    const summary = lang === 'en' ? 'Auspicious Kshaur Karma Window' : (lang === 'sa' ? 'शुभक्षौरकर्ममुहूर्तः' : 'शुभ क्षौर कर्म मुहूर्त');
+    const ds = `${d.year}${String(d.month + 1).padStart(2, '0')}${String(d.day).padStart(2, '0')}`;
+    const dtStart = item.daytimeWindow ? fmtUtc(item.daytimeWindow.startMs) : ds;
+    const dtEnd = item.daytimeWindow ? fmtUtc(item.daytimeWindow.endMs) : ds;
+    return [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Shriradhakrishnasharnam Informatics//Shriradhakrishna Panchangam//EN',
+      'CALSCALE:GREGORIAN',
+      'BEGIN:VEVENT',
+      `UID:kshaur-${ds}@shriradhakrishna-panchangam`,
+      `DTSTAMP:${fmtUtc(Date.now())}`,
+      item.daytimeWindow ? `DTSTART:${dtStart}` : `DTSTART;VALUE=DATE:${dtStart}`,
+      item.daytimeWindow ? `DTEND:${dtEnd}` : `DTEND;VALUE=DATE:${dtEnd}`,
+      `SUMMARY:${summary}`,
+      `DESCRIPTION:${summary} (${cityName || 'India'}) — Shriradhakrishna Panchangam`,
+      'BEGIN:VALARM',
+      'ACTION:DISPLAY',
+      `DESCRIPTION:${summary}`,
+      'TRIGGER:-PT1H',
+      'END:VALARM',
+      'END:VEVENT',
+      'END:VCALENDAR'
+    ].join('\r\n') + '\r\n';
+  }
+
+  function downloadKshaurICS(item, lang, cityName) {
+    const content = buildKshaurICS(item, lang, cityName);
+    const ds = isoOf(item.date).replace(/-/g, '');
+    const blob = new Blob([content], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `shriradhakrishna-kshaur-${ds}.ics`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
   function renderKshaurCard() {
-    const wrap = document.getElementById('kshaurDashboardCard');
+    const wrap = document.getElementById('kshaurMuhurtaCard');
     if (!wrap) return;
     const st = ctx().getState();
     const p = st.cachedPanchang;
     const A = global.SP.Astronomy;
-    const lastIso = global.SP.SadhanaDB ? global.SP.SadhanaDB.getLastKshaurDate() : '';
+    const I = global.SP.Icons;
+    const svg = (name, sz) => (I ? I.inlineSVG(name, sz || 14) : '');
+    const SDB = global.SP.SadhanaDB;
+    const history = SDB && SDB.getKshaurHistory ? SDB.getKshaurHistory() : [];
+    const lastIso = history[0] || (SDB ? SDB.getLastKshaurDate() : '');
     const isToday = ctx().isViewingToday();
     const ev = A.evaluateKshaurKarma(p, {
       lastKshaurDate: lastIso,
       nowMs: isToday ? Date.now() : undefined
     });
+    const cityName = st.city.custom ? st.city.label : (st.city.name[st.lang] || st.city.name.en);
 
     let badgeCls = 'verdict-avoid';
-    let badgeIcon = '';
-    let badgeText = UT('kshaurProhibitedBadge');
+    let badgeSvg = svg('close', 13);
+    let badgeText = st.lang === 'en' ? 'Prohibited (Avoid)' : (st.lang === 'sa' ? 'त्याज्यम् (वर्जितम्)' : 'त्याज्य (वर्जित)');
     if (ev.dayAllowed && !ev.timeWarnings.length) {
       badgeCls = 'verdict-good';
-      badgeIcon = '';
-      badgeText = UT('kshaurAllowedBadge');
+      badgeSvg = svg('check', 13);
+      badgeText = st.lang === 'en' ? 'Auspicious (Prescribed)' : (st.lang === 'sa' ? 'शुभम् (विहितम्)' : 'शुभ (विहित)');
     } else if (ev.dayAllowed && ev.timeWarnings.length) {
       badgeCls = 'verdict-neutral';
-      badgeIcon = '◐';
-      badgeText = UT('kshaurTimeCaution');
+      badgeSvg = svg('clock', 13);
+      badgeText = st.lang === 'en' ? 'Caution (Sandhya / Night)' : (st.lang === 'sa' ? 'मध्यमम् (सन्ध्या/रात्रिः)' : 'मध्यम / सावधानी');
     }
 
     const reasonItems = [
-      ...ev.dayReasons.map((r) => `<li class="kr-bad">${esc(reasonLabel(r.code))}</li>`),
-      ...ev.timeWarnings.map((r) => `<li class="kr-warn">▲ ${esc(reasonLabel(r.code))}</li>`),
-      ...ev.passedReasons.map((r) => `<li class="kr-good">${esc(reasonLabel(r.code))}</li>`)
+      ...ev.dayReasons.map((r) => `<li class="kr-bad">${svg('close', 14)} <span>${esc(reasonLabel(r.code))}</span></li>`),
+      ...ev.timeWarnings.map((r) => `<li class="kr-warn">${svg('warning', 14)} <span>${esc(reasonLabel(r.code))}</span></li>`),
+      ...ev.passedReasons.map((r) => `<li class="kr-good">${svg('check', 14)} <span>${esc(reasonLabel(r.code))}</span></li>`)
     ].join('');
+
+    // Explicit live daytime purity status row when viewing today and daytime is clear
+    const liveTimeRow = isToday
+      ? (ev.isNight
+        ? `<div class="kshaur-live-banner is-warn">${svg('moon', 15)} <span>${esc(UT('kshaurNightAvoid'))}</span></div>`
+        : (ev.isSandhya
+          ? `<div class="kshaur-live-banner is-warn">${svg('sunrise', 15)} <span>${esc(UT('kshaurSandhyaAvoid'))}</span></div>`
+          : `<div class="kshaur-live-banner is-ok">${svg('sun', 15)} <span>${esc(st.lang === 'en' ? 'Pure daytime (non-Sandhya) — suitable timing right now' : (st.lang === 'sa' ? 'शुद्धः दिवसमयः (सन्ध्यारहितः) — उपयुक्तः' : 'दिन का शुद्ध समय (संध्या-रहित) — उपयुक्त'))}</span></div>`))
+      : '';
 
     let lastTxt = UT('kshaurNoneLogged');
     if (lastIso) {
@@ -174,7 +231,6 @@
       else lastTxt = lastIso;
     }
 
-    // Horizon preview synced with Muhurta & Sanskar tab (7d / 1m / 6m / 1y)
     const horizonDays = [7, 30, 180, 365].includes(Number(st.muhurtaHorizon)) ? Number(st.muhurtaHorizon) : 30;
     const scanRes = A.scanMuhurtaHorizon
       ? A.scanMuhurtaHorizon(p.date.year, p.date.month, p.date.day, st.city.lat, st.city.lon, st.city.tz, { lastKshaurDate: lastIso, horizonDays })
@@ -185,8 +241,7 @@
       : A.getNextAuspiciousKshaurDays(p.date.year, p.date.month, p.date.day, st.city.lat, st.city.lon, st.city.tz, lastIso, horizonDays);
     const totalCount = nextDays.length;
     const yearCount = kCat ? kCat.yearCount : null;
-    const hLabelKey = `horizon${horizonDays}`;
-    const hLabel = T(hLabelKey);
+    const hLabel = T(`horizon${horizonDays}`);
     const timesWord = totalCount === 1 ? T('timeSingleWord') : T('timesWord');
     const freqText = st.lang === 'en'
       ? `${totalCount} ${timesWord} in ${hLabel}`
@@ -196,55 +251,51 @@
       : '';
 
     const showAllKshaur = Boolean(st.kshaurExpandAll);
-    const visibleLimit = 36;
-    const visibleDays = showAllKshaur ? nextDays : nextDays.slice(0, visibleLimit);
-    const nextOverall = kCat ? kCat.nextDate : (nextDays[0] || null);
-    const nextBannerHtml = nextOverall
-      ? (() => {
-          const nIso = isoOf(nextOverall.date);
-          const nRel = nextOverall.daysFromStart === 0 ? T('todayLabel') : (nextOverall.daysFromStart === 1 ? T('tomorrowLabel') : `${locNum(nextOverall.daysFromStart)} ${T('daysAway')}`);
-          const nTithi = nextOverall.tithiIdx === 29 ? global.SP.Data.NAMES.amavasya[st.lang] : global.SP.Data.NAMES.tithi15[st.lang][nextOverall.tithiIdx % 15];
-          const nNak = global.SP.Data.NAMES.nakshatra[st.lang][nextOverall.nakIdx] || '';
-          const nWin = nextOverall.daytimeWindow ? ` • ${fmtTime(nextOverall.daytimeWindow.startMs)}–${fmtTime(nextOverall.daytimeWindow.endMs)}` : '';
-          return `<button type="button" class="guide-next-date-btn" data-jump-kshaur="${nIso}" style="margin-bottom:10px">
-            <span class="guide-next-kicker">${global.SP.Icons ? global.SP.Icons.inlineSVG('calendar', 13) : ''} ${esc(T('nextAuspiciousLabel'))}</span>
-            <strong class="guide-next-main">${esc(global.SP.Data.NAMES.vara[st.lang][nextOverall.weekday])}, ${esc(formatGregDate(nextOverall.date))}</strong>
-            <span class="guide-next-meta">${esc(nRel)} • ${esc(nTithi)}${nNak ? ` • ${esc(nNak)}` : ''}${esc(nWin)}</span>
-          </button>`;
-        })()
-      : `<div class="guide-next-empty" style="margin-bottom:10px">${esc(T('noneInYear'))}</div>`;
+    const minShow = Math.max(5, showAllKshaur ? nextDays.length : 5);
+    const visibleDays = showAllKshaur ? nextDays : nextDays.slice(0, minShow);
 
     const nextHtml = nextDays.length === 0
       ? `<div class="empty-state">${esc(T('noneInRange'))}</div>`
       : `<div class="kshaur-next-grid guide-dates-grid">
-          ${visibleDays.map((item) => {
+          ${visibleDays.map((item, idx) => {
             const dIso = isoOf(item.date);
             const rel = item.daysFromStart === 0 ? T('todayLabel') : (item.daysFromStart === 1 ? T('tomorrowLabel') : `${locNum(item.daysFromStart)} ${T('daysAway')}`);
             const tName = item.tithiIdx === 29 ? global.SP.Data.NAMES.amavasya[st.lang] : global.SP.Data.NAMES.tithi15[st.lang][item.tithiIdx % 15];
             return `
-              <button type="button" class="kshaur-day-chip" data-jump-kshaur="${dIso}">
-                <strong>${esc(global.SP.Data.NAMES.vara[st.lang][item.weekday])}, ${esc(formatGregDate(item.date))}</strong>
-                <span>${esc(rel)} • ${esc(tName)} • ${esc(fmtTime(item.daytimeWindow.startMs))}–${esc(fmtTime(item.daytimeWindow.endMs))}</span>
-              </button>
+              <div class="kshaur-day-row">
+                <button type="button" class="kshaur-day-chip" data-jump-kshaur="${dIso}">
+                  <strong>${esc(global.SP.Data.NAMES.vara[st.lang][item.weekday])}, ${esc(formatGregDate(item.date))}</strong>
+                  <span>${esc(rel)} • ${esc(tName)} • ${esc(fmtTime(item.daytimeWindow.startMs))}–${esc(fmtTime(item.daytimeWindow.endMs))}</span>
+                </button>
+                <button type="button" class="btn btn-sm kshaur-ics-btn" data-kshaur-ics="${idx}" aria-label=".ics">${svg('bell', 13)} .ics</button>
+              </div>
             `;
           }).join('')}
         </div>
-        ${nextDays.length > visibleLimit && !showAllKshaur ? `<button type="button" class="btn btn-sm" id="kshaurShowAllBtn" style="margin-top:8px">${esc(T('showAllRemainingBtn'))} (${locNum(nextDays.length)})</button>` : ''}`;
+        ${nextDays.length > 5 && !showAllKshaur ? `<button type="button" class="btn btn-sm" id="kshaurShowAllBtn" style="margin-top:8px">${esc(T('showAllRemainingBtn'))} (${locNum(nextDays.length)})</button>` : ''}`;
 
     const horizonButtons = [7, 30, 180, 365].map((days) => (
       `<button type="button" class="chip-btn" data-kshaur-horizon="${days}" aria-pressed="${days === horizonDays ? 'true' : 'false'}">${esc(T('horizon' + days))}</button>`
     )).join('');
 
+    const histHtml = history.length > 1
+      ? `<details class="kshaur-history-box"><summary>${esc(st.lang === 'en' ? `Recent Kshaur Log History (${history.length})` : (st.lang === 'sa' ? `पूर्वक्षौर-अभिलेखसूची (${locNum(history.length)})` : `पिछला क्षौर कर्म इतिहास (${locNum(history.length)})`))}</summary>
+          <ul>${history.map((iso) => `<li><span>${esc(iso)}</span><button type="button" class="btn btn-sm" data-del-kshaur-iso="${esc(iso)}">${svg('close', 12)}</button></li>`).join('')}</ul>
+        </details>`
+      : '';
+
+    const todayIso = isoOf(ctx().getTodayLocal());
     wrap.innerHTML = `
       <div class="card-panel kshaur-card ${ev.dayAllowed ? 'kshaur-ok' : 'kshaur-no'}">
         <div class="guide-head">
           <div>
-            <h4>${global.SP.Icons ? global.SP.Icons.inlineSVG('scissors', 16) : ''} ${esc(UT('kshaurCardTitle'))}</h4>
-            <p class="section-sub">${esc(UT('sandhyaMorning'))}: ${fmtTime(p.sandhya.morning.startMs)}–${fmtTime(p.sandhya.morning.endMs)} • ${esc(UT('sandhyaEvening'))}: ${fmtTime(p.sandhya.evening.startMs)}–${fmtTime(p.sandhya.evening.endMs)}</p>
+            <h4>${svg('scissors', 17)} ${esc(UT('kshaurCardTitle'))}</h4>
+            <p class="section-sub kshaur-sandhya-strip">${svg('sunrise', 13)} ${esc(UT('sandhyaMorning'))}: <strong>${fmtTime(p.sandhya.morning.startMs)}–${fmtTime(p.sandhya.morning.endMs)}</strong> • ${svg('sunset', 13)} ${esc(UT('sandhyaEvening'))}: <strong>${fmtTime(p.sandhya.evening.startMs)}–${fmtTime(p.sandhya.evening.endMs)}</strong></p>
           </div>
-          <span class="verdict-badge ${badgeCls}">${badgeIcon} ${esc(badgeText)}</span>
+          <span class="verdict-badge ${badgeCls}">${badgeSvg} ${esc(badgeText)}</span>
         </div>
 
+        ${liveTimeRow}
         <ul class="kshaur-reasons-list">${reasonItems}</ul>
 
         <div class="kshaur-log-row">
@@ -252,10 +303,13 @@
             <strong>${esc(UT('kshaurLastLogged'))}</strong> <span>${esc(lastTxt)}</span>
           </div>
           <div class="kshaur-log-btns">
-            <button type="button" class="btn btn-primary btn-sm" id="logKshaurTodayBtn">${global.SP.Icons ? global.SP.Icons.inlineSVG('check', 14) : ''} ${esc(UT('kshaurLogBtn'))}</button>
-            ${lastIso ? `<button type="button" class="btn btn-sm" id="clearKshaurLogBtn">${esc(UT('kshaurClearLogBtn'))}</button>` : ''}
+            <button type="button" class="btn btn-primary btn-sm" id="logKshaurTodayBtn">${svg('check', 14)} ${esc(UT('kshaurLogBtn'))}</button>
+            <input type="date" id="customKshaurDateInp" class="date-input kshaur-date-inp" value="${todayIso}" aria-label="Custom Kshaur date">
+            <button type="button" class="btn btn-sm" id="logCustomKshaurBtn">${svg('calendar', 13)} ${esc(st.lang === 'en' ? 'Log Date' : (st.lang === 'sa' ? 'तिथिं रक्ष' : 'तिथि दर्ज'))}</button>
+            ${lastIso ? `<button type="button" class="btn btn-sm btn-danger" id="clearKshaurLogBtn">${svg('close', 13)} ${esc(UT('kshaurClearLogBtn'))}</button>` : ''}
           </div>
         </div>
+        ${histHtml}
 
         <p class="section-sub" style="margin-top:8px">${esc(UT('kshaurRuleSummary'))}</p>
 
@@ -264,7 +318,6 @@
             <h5>${esc(T('kshaurNextHorizonTitle'))} <small>(${esc(UT('kshaurDaytimeOnly'))})</small></h5>
             <div class="kshaur-horizon-bar" role="group" aria-label="Kshaur lookahead horizon">${horizonButtons}</div>
           </div>
-          ${nextBannerHtml}
           <div class="kshaur-count-row">
             <span class="guide-freq-pill ${totalCount === 0 ? 'is-zero' : ''}">${esc(freqText)} ${yrSuffix}</span>
           </div>
@@ -277,8 +330,22 @@
     if (logBtn) {
       logBtn.onclick = async () => {
         const td = ctx().getTodayLocal();
-        await global.SP.SadhanaDB.setLastKshaurDate(isoOf(td));
+        const iso = isoOf(td);
+        if (SDB.addKshaurLogDate) await SDB.addKshaurLogDate(iso);
+        else await SDB.setLastKshaurDate(iso);
         ctx().showToast(UT('kshaurLoggedToast'));
+        renderKshaurCard();
+        if (st.tab === 'muhurta') ctx().renderMuhurta();
+      };
+    }
+    const custBtn = document.getElementById('logCustomKshaurBtn');
+    if (custBtn) {
+      custBtn.onclick = async () => {
+        const val = (document.getElementById('customKshaurDateInp') || {}).value;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(String(val || ''))) return;
+        if (SDB.addKshaurLogDate) await SDB.addKshaurLogDate(val);
+        else await SDB.setLastKshaurDate(val);
+        ctx().showToast(st.lang === 'en' ? `Kshaur logged for ${val}` : `${val} दर्ज हुआ`);
         renderKshaurCard();
         if (st.tab === 'muhurta') ctx().renderMuhurta();
       };
@@ -286,11 +353,32 @@
     const clearBtn = document.getElementById('clearKshaurLogBtn');
     if (clearBtn) {
       clearBtn.onclick = async () => {
-        await global.SP.SadhanaDB.setLastKshaurDate('');
+        const prevHist = SDB.getKshaurHistory ? SDB.getKshaurHistory() : (lastIso ? [lastIso] : []);
+        if (SDB.clearKshaurLogs) await SDB.clearKshaurLogs();
+        else await SDB.setLastKshaurDate('');
+        ctx().showToast(st.lang === 'en' ? 'Kshaur log cleared.' : (st.lang === 'sa' ? 'क्षौराभिलेखः निष्कासितः।' : 'क्षौर कर्म लॉग हटा दिया गया।'));
         renderKshaurCard();
         if (st.tab === 'muhurta') ctx().renderMuhurta();
+        // Keep last history on window so tests/undo actions can inspect if needed
+        global.SP._lastClearedKshaurHistory = prevHist;
       };
     }
+    wrap.querySelectorAll('[data-del-kshaur-iso]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        if (SDB.removeKshaurLogDate) await SDB.removeKshaurLogDate(btn.dataset.delKshaurIso);
+        renderKshaurCard();
+        if (st.tab === 'muhurta') ctx().renderMuhurta();
+      });
+    });
+    wrap.querySelectorAll('[data-kshaur-ics]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const item = visibleDays[Number(btn.dataset.kshaurIcs)];
+        if (item) {
+          downloadKshaurICS(item, st.lang, cityName);
+          ctx().showToast(st.lang === 'en' ? 'Kshaur .ics reminder downloaded' : 'क्षौर कर्म .ics रिमाइंडर डाउनलोड हुआ');
+        }
+      });
+    });
     wrap.querySelectorAll('[data-kshaur-horizon]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const days = Number(btn.dataset.kshaurHorizon);
@@ -786,7 +874,7 @@
       bodyHtml += `<p class="section-sub" style="margin-top:10px">⏳ ${esc(UT('envLoading'))}</p>`;
     }
     if (cache && (cache.offline || cache.weatherError || cache.quakeError)) {
-      bodyHtml += `<div class="alert-banner" style="margin-top:10px"><span>▲</span><span>${esc(UT('envOfflineNote'))}</span></div>`;
+      bodyHtml += `<div class="alert-banner" style="margin-top:10px"><span>${global.SP.Icons ? global.SP.Icons.inlineSVG('warning', 14) : ''}</span><span>${esc(UT('envOfflineNote'))}</span></div>`;
     }
     if (cache && cache.updatedAt) {
       bodyHtml += `<p class="section-sub" style="margin-top:8px">${esc(UT('envLastUpdated'))} ${esc(fmtDateTime(cache.updatedAt))}</p>`;
@@ -906,12 +994,12 @@
   function renderAllDashboardUpgrades() {
     renderUpcomingVratBanner();
     renderGrahanBanner();
-    renderKshaurCard();
     renderGrahanSection();
     renderWeatherCard();
   }
 
   function renderAllMuhurtaUpgrades() {
+    renderKshaurCard();
     renderRemindersPanel();
   }
 
@@ -920,6 +1008,7 @@
     renderUpcomingVratBanner,
     renderGrahanBanner,
     renderKshaurCard,
+    buildKshaurICS,
     renderGrahanSection,
     renderRemindersPanel,
     renderWeatherCard,

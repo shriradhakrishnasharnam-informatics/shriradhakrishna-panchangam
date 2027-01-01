@@ -47,6 +47,7 @@
     { id: 'utsav',        hi: 'उत्सव संग्रह',           en: 'Utsav Sangrah',        subHi: '१२ महापर्व केंद्र',       subEn: '12 Multi-Day Hubs' },
     { id: 'vrat',         hi: 'व्रत संग्रह',            en: 'Vrat Sangrah',         subHi: '१८+ व्रत श्रेणियाँ',      subEn: '18+ Vrat Trackers' },
     { id: 'myTithi',      hi: 'मेरी तिथि',              en: 'My Tithi Vault',       subHi: 'निजी जन्मदिन/पुण्यतिथि',  subEn: 'Custom Lunar/Civil Dates' },
+    { id: 'namakaran',    hi: 'नामकरण संस्कार',         en: 'Namakaran Sanskar',    subHi: 'लग्न, पाद, सहस्रनाम सुझाव', subEn: 'Lagna, Pada & Name Finder' },
     { id: 'vedicTime',    hi: 'वैदिक समय',              en: 'Live Vedic Time',      subHi: 'घटि : पल : विपल',         subEn: 'Ishtakal Dual Clock' },
     { id: 'settings',     hi: 'सेटिंग्स',               en: 'Settings',             subHi: 'अयनांश, प्रारूप, बैकअप',  subEn: 'Ayanamsha & Preferences' },
     { id: 'regional13',   hi: 'क्षेत्रीय कैलेण्डर',      en: 'Regional Calendars',   subHi: '१३ परम्पराएँ',            subEn: '13 Regional Traditions' },
@@ -1366,9 +1367,13 @@
     else if (v === 'jyotish') html = renderJyotishOrKundaliView('jyotish');
     else if (v === 'utilities') html = renderUtilitiesView();
     else if (v === 'bhakti') html = renderBhaktiView();
+    else if (v === 'namakaran') html = `${renderSubHeader(getCtx().lang === 'en' ? 'Namakaran Sanskar' : (getCtx().lang === 'sa' ? 'नामकरणसंस्कारः' : 'नामकरण संस्कार'))}<div id="hubNamakaranHost"></div>`;
     else html = renderSimpleModule(v);
 
     host.innerHTML = html;
+    if (v === 'namakaran' && global.SP.Namakaran && global.SP.Namakaran.renderNamakaranPanel) {
+      global.SP.Namakaran.renderNamakaranPanel(document.getElementById('hubNamakaranHost'));
+    }
     bindEvents(host);
     renderReminderBanner();
 

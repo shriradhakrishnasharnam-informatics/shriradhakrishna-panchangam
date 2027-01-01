@@ -34,6 +34,7 @@
     // Companion & UI chrome icons
     sadhana:      '<circle cx="12" cy="12" r="7.6"/><circle cx="12" cy="4.4" r="1.4" fill="currentColor" stroke="none"/><circle cx="18.6" cy="8.2" r="1.4" fill="currentColor" stroke="none"/><circle cx="18.6" cy="15.8" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="19.6" r="1.4" fill="currentColor" stroke="none"/><circle cx="5.4" cy="15.8" r="1.4" fill="currentColor" stroke="none"/><circle cx="5.4" cy="8.2" r="1.4" fill="currentColor" stroke="none"/>',
     sankalpa:     '<path d="M7 4h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4"/>',
+    namakaran:    '<circle cx="12" cy="8" r="3.4"/><path d="M5 19.5c1.1-3.5 3.9-5.3 7-5.3s5.9 1.8 7 5.3"/><path d="M18.5 4.5l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8z" fill="currentColor" stroke="none"/>',
     shareCard:    '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 16.5l-4.5-4.5-5 5-2.5-2.5-4.5 4"/>',
     hubGrid:      '<rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/>',
     pin:          '<path d="M12 21.2s6.8-5.7 6.8-11.2a6.8 6.8 0 0 0-13.6 0c0 5.5 6.8 11.2 6.8 11.2z"/><circle cx="12" cy="10" r="2.4"/>',
@@ -115,6 +116,7 @@
     encyclopedia: ['#146B46', '#0D4A30'],
     sadhana:      ['#B4341C', '#7F2010'],
     sankalpa:     ['#A14D12', '#70340A'],
+    namakaran:    ['#B45309', '#78350F'],
     shareCard:    ['#0F6D66', '#0A4B46'],
     // Festival & Vrat semantic badge palettes
     trishul:      ['#9E2A2B', '#681718'],

@@ -1820,6 +1820,66 @@ body.stotra-focus-reading .stotra-reader-canvas {
   }
 }
 
+/* ============ NAMAKARAN SANSKAR & SACRED NAME SUGGESTER ============ */
+.nk-panel { display: flex; flex-direction: column; gap: 14px; }
+.nk-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.nk-head h3 { margin: 0; display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-serif); color: var(--accent); }
+.nk-head-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.nk-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
+.nk-custom-coords { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.nk-astro-grid { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 14px; align-items: stretch; }
+.nk-medallion-card { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 14px 10px; border-radius: 16px; border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); text-align: center; }
+.nk-medallion { width: 78px; height: 78px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--font-serif); font-size: 2rem; font-weight: 700; color: #FFFDF7; background: linear-gradient(135deg, #F59E0B, #B45309, #9A3412); border: 3px solid #FFD54F; box-shadow: 0 6px 18px rgba(180, 83, 9, 0.28); }
+.nk-med-label { margin-top: 8px; font-size: 0.78rem; font-weight: 700; color: var(--accent); }
+.nk-astro-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; }
+.nk-stat { padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface-tint); display: flex; flex-direction: column; gap: 3px; }
+.nk-stat-k { font-size: 0.76rem; font-weight: 700; color: var(--accent); }
+.nk-stat strong { font-family: var(--font-serif); font-size: 1.05rem; }
+.nk-stat small { font-size: 0.78rem; color: var(--text-muted); }
+.nk-chip-rows { display: flex; flex-direction: column; gap: 8px; }
+.nk-chip-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.nk-row-lbl { font-size: 0.8rem; font-weight: 700; color: var(--text-muted); margin-right: 4px; }
+.nk-shortlist-box { padding: 10px 12px; border-radius: 12px; border: 1px dashed var(--accent); background: color-mix(in srgb, var(--accent) 6%, var(--surface)); display: flex; flex-direction: column; gap: 7px; font-size: 0.85rem; }
+.nk-sl-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.nk-sl-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border-strong); background: var(--surface); font-size: 0.82rem; font-weight: 600; }
+.nk-sl-chip button { border: none; background: transparent; color: var(--accent); font-weight: 700; cursor: pointer; font-size: 1rem; line-height: 1; padding: 0 2px; }
+.nk-tier-head { font-family: var(--font-serif); font-size: 0.96rem; font-weight: 700; color: var(--accent); margin: 10px 0 8px; }
+.nk-tier-head.is-sub { color: var(--text-muted); font-size: 0.88rem; }
+.nk-names-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.nk-name-card { padding: 12px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface-tint); display: flex; flex-direction: column; gap: 6px; }
+.nk-name-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.nk-name-dev { font-family: var(--font-serif); font-size: 1.2rem; font-weight: 700; color: var(--text); }
+.nk-name-rom { font-size: 0.82rem; color: var(--text-muted); font-weight: 600; }
+.nk-gender-pill { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; border: 1px solid transparent; flex-shrink: 0; }
+.nk-gender-pill.is-boy { background: #DBEAFE; color: #1E40AF; border-color: #60A5FA; }
+.nk-gender-pill.is-girl { background: #FCE7F3; color: #9D174D; border-color: #F472B6; }
+[data-theme="dark"] .nk-gender-pill.is-boy { background: rgba(59,130,246,0.22); color: #BFDBFE; }
+[data-theme="dark"] .nk-gender-pill.is-girl { background: rgba(236,72,153,0.22); color: #FBCFE8; }
+.nk-name-mean { margin: 0; font-size: 0.82rem; line-height: 1.45; color: var(--text); }
+.nk-src-pill { font-size: 0.72rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); color: var(--text-muted); align-self: flex-start; }
+.nk-card-actions { display: flex; gap: 6px; margin-top: auto; padding-top: 4px; }
+
+/* ============ UPGRADED MUHURTA KSHAUR KARMA ============ */
+.kshaur-sandhya-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.kshaur-live-banner { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px; font-size: 0.86rem; font-weight: 600; margin: 8px 0; border: 1px solid transparent; }
+.kshaur-live-banner.is-ok { background: color-mix(in srgb, #16A34A 12%, var(--surface)); border-color: color-mix(in srgb, #16A34A 45%, var(--border)); }
+.kshaur-live-banner.is-warn { background: color-mix(in srgb, #D97706 14%, var(--surface)); border-color: color-mix(in srgb, #D97706 50%, var(--border)); }
+.kshaur-reasons-list li { display: flex; align-items: center; gap: 7px; }
+.kshaur-date-inp { max-width: 148px; min-height: 36px; padding: 4px 8px; }
+.kshaur-day-row { display: flex; align-items: stretch; gap: 6px; }
+.kshaur-day-row .kshaur-day-chip { flex: 1; min-width: 0; }
+.kshaur-ics-btn { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.kshaur-history-box { margin-top: 8px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-tint); font-size: 0.84rem; }
+.kshaur-history-box summary { cursor: pointer; font-weight: 600; }
+.kshaur-history-box ul { list-style: none; padding: 6px 0 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.kshaur-history-box li { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); }
+
+@media (max-width: 640px) {
+  .nk-astro-grid { grid-template-columns: 1fr; }
+  .nk-names-grid { grid-template-columns: 1fr; }
+  .nk-custom-coords { grid-template-columns: 1fr; }
+}
+
 @media print {
   .topbar, .tabnav, .sadhana-subtabs, .footer, .btn { display: none !important; }
   body { background: #fff !important; color: #000 !important; }

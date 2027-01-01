@@ -12,7 +12,7 @@
  */
 'use strict';
 
-const CACHE_VERSION = 'shriradhakrishna-panchangam-v7.7.0-c20261231';
+const CACHE_VERSION = 'shriradhakrishna-panchangam-v7.8.0-c20261231';
 const FONT_CACHE = 'shriradhakrishna-panchangam-fonts-v2';
 const DATA_CACHE = 'shriradhakrishna-panchangam-live-v3';
 
@@ -43,6 +43,7 @@ const APP_SHELL = [
   './css/upgrades.css',
   './css/suite.css',
   './css/ananya-bhakti.css',
+  './data/namakaran-sahasranama-names.json',
   './js/org-logo-data.js',
   './js/data.js',
   './js/sadhana-data.js',
@@ -62,6 +63,7 @@ const APP_SHELL = [
   './js/panchang-deep.js',
   './js/daily-observances.js',
   './js/muhurta-deep.js',
+  './js/namakaran.js',
   './js/calendars-13.js',
   './js/jyotish-kundali.js',
   './js/prashnavali.js',

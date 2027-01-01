@@ -520,6 +520,36 @@
         })
       : { horizonDays, categories: {} };
 
+    // Update Muhurta subnav quick-jump pills (trilingual)
+    const subNavLabels = {
+      muhurtaHorizonPanel: state.lang === 'en' ? 'All Muhurtas' : (state.lang === 'sa' ? 'सर्वे मुहूर्ताः' : 'सभी मुहूर्त'),
+      kshaurMuhurtaSection: state.lang === 'en' ? 'Kshaur Karma' : (state.lang === 'sa' ? 'क्षौरकर्मनिर्णयः' : 'क्षौर कर्म निर्णय'),
+      namakaranMuhurtaSection: state.lang === 'en' ? 'Namakaran Sanskar' : (state.lang === 'sa' ? 'नामकरणसंस्कारः' : 'नामकरण संस्कार')
+    };
+    document.querySelectorAll('[data-muh-jump]').forEach((b) => {
+      const targetId = b.dataset.muhJump;
+      if (subNavLabels[targetId]) b.textContent = subNavLabels[targetId];
+      if (!b.dataset.bound) {
+        b.dataset.bound = '1';
+        b.addEventListener('click', () => {
+          document.querySelectorAll('[data-muh-jump]').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+          const sec = document.getElementById(targetId);
+          if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      }
+    });
+
+    // Exclusive Home: Kshaur Karma Shastric Verdict & Log inside Muhurta
+    if (window.SP.UpgradesUI && window.SP.UpgradesUI.renderKshaurCard) {
+      window.SP.UpgradesUI.renderKshaurCard();
+    }
+
+    // Namakaran Sanskar & 4-Sahasranama Sacred Name Suggester
+    const nkHost = document.getElementById('namakaranPanelHost');
+    if (nkHost && window.SP.Namakaran && window.SP.Namakaran.renderNamakaranPanel) {
+      window.SP.Namakaran.renderNamakaranPanel(nkHost);
+    }
+
     // Update horizon selector chip labels & active state
     document.querySelectorAll('[data-muhurta-horizon]').forEach((b) => {
       const hVal = Number(b.dataset.muhurtaHorizon);
@@ -1582,10 +1612,22 @@
     if (!h) return;
     if (['hub', 'dashboard', 'sadhana', 'muhurta', 'sankalpa', 'share', 'notes'].includes(h)) {
       switchTab(h);
-    } else if (h === 'kshaur' || h === 'grahan' || h === 'weather') {
+    } else if (h === 'grahan' || h === 'weather') {
       switchTab('dashboard');
       setTimeout(() => {
         const el = document.getElementById(`${h}Section`);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 80);
+    } else if (h === 'kshaur') {
+      switchTab('muhurta');
+      setTimeout(() => {
+        const el = document.getElementById('kshaurMuhurtaSection');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 80);
+    } else if (h === 'namakaran') {
+      switchTab('muhurta');
+      setTimeout(() => {
+        const el = document.getElementById('namakaranMuhurtaSection');
         if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 80);
     } else if (h === 'reminders') {

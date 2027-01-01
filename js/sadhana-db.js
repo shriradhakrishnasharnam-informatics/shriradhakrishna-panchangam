@@ -143,6 +143,7 @@
 
     let added = 0;
     let skipped = 0;
+    const flagged = [];
     for (const raw of rawArray) {
       if (!raw || typeof raw !== 'object') { skipped++; continue; }
       const title = String(raw.title || raw.name || '').trim();
@@ -154,32 +155,98 @@
         skipped++;
         continue;
       }
+      const mpHits = scanMatriPitraTerms(`${title}\n${text}`);
       await putItem(STORES.stotras, {
         id: makeId('stotra'),
         title,
         deity: String(raw.deity || '').trim(),
         category: String(raw.category || 'custom').trim(),
         text,
+        matriPitraFlagged: mpHits.length > 0,
+        matriPitraTerms: mpHits,
         builtIn: false,
         createdAt: Date.now()
       });
+      if (mpHits.length > 0) flagged.push({ title, terms: mpHits });
       seen.add(combo);
       seenTextOnly.add(normText);
       added++;
     }
-    return { added, skipped };
+    return { added, skipped, flagged };
   }
 
-  // Kshaur Karma completion date persistence (mirrored to localStorage for instant synchronous reads)
+  // Client-side Matri-Pitra Bhava content guard for user-imported external JSON stotras
+  const MATRI_PITRA_RESTRICTED_TERMS = [
+    'नितम्ब', 'नितंब', 'जघन', 'वक्षोज', 'उरोज', 'श्रोणी', 'चूचुक', 'चुम्बन', 'चुंबन',
+    'अधरपान', 'रतिक्री', 'रतिकेलि', 'कामक्री', 'कामकेलि', 'शृङ्गार', 'शृंगार', 'श्रृंगार',
+    'नायकनायिका', 'प्रणयक्री', 'सुरतक्री', 'सुरतरत', 'कामातुर', 'सुस्तनि', 'बिल्वोपमस्तनी',
+    'चारुनितम्बिनी', 'कान्तनितम्बिनी', 'श्रीनितम्बा', 'गोपिकाचुम्बन', 'वल्लवीस्तनसक्ताक्ष'
+  ];
+
+  function scanMatriPitraTerms(text) {
+    const src = String(text || '');
+    const hits = [];
+    for (const term of MATRI_PITRA_RESTRICTED_TERMS) {
+      if (src.includes(term)) hits.push(term);
+    }
+    return hits;
+  }
+
+  // Kshaur Karma completion date + recent history persistence (IndexedDB + localStorage)
   const LS_KSHAUR = 'srk_last_kshaur_date';
+  const LS_KSHAUR_HIST = 'srk_kshaur_history_v1';
+
   function getLastKshaurDate() {
-    return localStorage.getItem(LS_KSHAUR) || '';
+    try { return localStorage.getItem(LS_KSHAUR) || ''; } catch (_) { return ''; }
+  }
+
+  function getKshaurHistory() {
+    try {
+      const raw = localStorage.getItem(LS_KSHAUR_HIST);
+      if (raw) {
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr)) return arr.filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(String(d))).sort().reverse();
+      }
+    } catch (_) {}
+    const single = getLastKshaurDate();
+    return /^\d{4}-\d{2}-\d{2}$/.test(single) ? [single] : [];
   }
 
   async function setLastKshaurDate(isoDate) {
-    if (isoDate) localStorage.setItem(LS_KSHAUR, isoDate);
-    else localStorage.removeItem(LS_KSHAUR);
+    try {
+      if (isoDate) localStorage.setItem(LS_KSHAUR, isoDate);
+      else localStorage.removeItem(LS_KSHAUR);
+    } catch (_) {}
     try { await setMeta('lastKshaurDate', isoDate || ''); } catch (_) {}
+  }
+
+  async function addKshaurLogDate(isoDate) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(isoDate || ''))) return getKshaurHistory();
+    const next = Array.from(new Set([isoDate, ...getKshaurHistory()])).sort().reverse().slice(0, 50);
+    try { localStorage.setItem(LS_KSHAUR_HIST, JSON.stringify(next)); } catch (_) {}
+    await setLastKshaurDate(next[0] || '');
+    try { await setMeta('kshaurHistory', next); } catch (_) {}
+    return next;
+  }
+
+  async function removeKshaurLogDate(isoDate) {
+    const next = getKshaurHistory().filter((d) => d !== isoDate);
+    try { localStorage.setItem(LS_KSHAUR_HIST, JSON.stringify(next)); } catch (_) {}
+    await setLastKshaurDate(next[0] || '');
+    try { await setMeta('kshaurHistory', next); } catch (_) {}
+    return next;
+  }
+
+  async function clearKshaurLogs() {
+    try {
+      localStorage.removeItem(LS_KSHAUR_HIST);
+      localStorage.removeItem(LS_KSHAUR);
+    } catch (_) {}
+    try {
+      await setMeta('lastKshaurDate', '');
+      await setMeta('kshaurHistory', []);
+    } catch (_) {}
+    return [];
   }
 
   // Increment / decrement daily Jaap log atomically
@@ -336,8 +403,14 @@
     seedIfNeeded,
     normalizeDevanagariKey,
     importStotrasDeduplicated,
+    scanMatriPitraTerms,
+    MATRI_PITRA_RESTRICTED_TERMS,
     getLastKshaurDate,
+    getKshaurHistory,
     setLastKshaurDate,
+    addKshaurLogDate,
+    removeKshaurLogDate,
+    clearKshaurLogs,
     adjustJaapLog,
     resetDailyJaap,
     exportFullBackup,

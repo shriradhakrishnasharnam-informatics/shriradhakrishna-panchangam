@@ -1009,7 +1009,10 @@
         const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.stotras) ? parsed.stotras : []);
         const res = await DB().importStotrasDeduplicated(arr);
         sadhana.stotras = await DB().getAll(DB().STORES.stotras);
-        ctx().showToast(`${UT('stImportedToast')} ${locNum(res.added)} | ${UT('stSkippedDup')} ${locNum(res.skipped)}`);
+        const mpWarn = (res.flagged && res.flagged.length > 0)
+          ? ` | Matri-Pitra review: ${locNum(res.flagged.length)}`
+          : '';
+        ctx().showToast(`${UT('stImportedToast')} ${locNum(res.added)} | ${UT('stSkippedDup')} ${locNum(res.skipped)}${mpWarn}`);
         renderStotraPane();
       } catch (_) {
         ctx().showToast('Invalid JSON');

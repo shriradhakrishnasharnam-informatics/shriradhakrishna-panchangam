@@ -20,10 +20,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;600;700&display=swap">
-  <link rel="stylesheet" href="./css/styles.css?v=20261231d">
-  <link rel="stylesheet" href="./css/upgrades.css?v=20261231d">
-  <link rel="stylesheet" href="./css/suite.css?v=20261231d">
-  <link rel="stylesheet" href="./css/ananya-bhakti.css?v=20261231d">
+  <link rel="stylesheet" href="./css/styles.css?v=20261231e">
+  <link rel="stylesheet" href="./css/upgrades.css?v=20261231e">
+  <link rel="stylesheet" href="./css/suite.css?v=20261231e">
+  <link rel="stylesheet" href="./css/ananya-bhakti.css?v=20261231e">
   <script>
     (function () {
       try {
@@ -80,7 +80,7 @@
   <nav class="tabnav" aria-label="Primary navigation">
     <div class="container tabnav-inner" role="tablist">
       <button type="button" class="tab-btn" role="tab" id="tabBtn-hub" data-tab="hub" aria-selected="true" aria-controls="panel-hub">
-        <svg class="pi-glyph" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg> <span>मुख्यपृष्ठम् (16)</span>
+        <svg class="pi-glyph" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg> <span>मुख्यपृष्ठम् (17)</span>
       </button>
       <button type="button" class="tab-btn" role="tab" id="tabBtn-dashboard" data-tab="dashboard" aria-selected="false" aria-controls="panel-dashboard">
         <svg class="pi-glyph" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.8"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg> <span data-i18n="tabDashboard">पञ्चाङ्गम्</span>
@@ -150,11 +150,6 @@
         </div>
         <div class="panchang-grid" id="corePanchangGrid"></div>
 
-        <!-- KSHAUR KARMA DEDICATED SHASTRIC CARD -->
-        <div id="kshaurSection" style="margin-top:20px">
-          <div id="kshaurDashboardCard"></div>
-        </div>
-
         <div class="section-head">
           <h3 data-i18n="sectionSunMuhurta">सूर्योदय, सूर्यास्त एवं शुभ–अशुभ काल</h3>
         </div>
@@ -218,6 +213,12 @@
           <span class="status-tag" id="muhurtaDateChip">—</span>
         </div>
 
+        <div class="filter-chips muhurta-subnav-bar" role="group" aria-label="Muhurta sections" style="margin-bottom:14px">
+          <button type="button" class="chip-btn" data-muh-jump="muhurtaHorizonPanel" aria-pressed="true">सभी मुहूर्त</button>
+          <button type="button" class="chip-btn" data-muh-jump="kshaurMuhurtaSection" aria-pressed="false">क्षौर कर्म निर्णय</button>
+          <button type="button" class="chip-btn" data-muh-jump="namakaranMuhurtaSection" aria-pressed="false">नामकरण संस्कार</button>
+        </div>
+
         <div class="search-row">
           <label for="guideSearchInput" class="sr-only" data-i18n="searchPlaceholder">Search</label>
           <input type="search" id="guideSearchInput" class="text-input" placeholder="खोजें: क्षौर, विद्यारम्भ, विवाह, यात्रा, गृहप्रवेश…">
@@ -237,7 +238,17 @@
           <p class="muhurta-summary-hint" id="muhurtaSummaryHint" data-i18n="muhurtaSummaryHint"></p>
         </div>
 
-        <div class="guide-grid" id="muhurtaGuideGrid"></div>
+        <!-- EXCLUSIVE HOME: KSHAUR KARMA SHASTRIC VERDICT & PERSONAL LOG -->
+        <section id="kshaurMuhurtaSection" style="margin-top:20px">
+          <div id="kshaurMuhurtaCard"></div>
+        </section>
+
+        <!-- NAMAKARAN SANSKAR & 4-SAHASRANAMA SACRED NAME SUGGESTER -->
+        <section id="namakaranMuhurtaSection" style="margin-top:24px">
+          <div id="namakaranPanelHost"></div>
+        </section>
+
+        <div class="guide-grid" id="muhurtaGuideGrid" style="margin-top:22px"></div>
 
         <div class="section-head" style="margin-top:30px">
           <div>
@@ -606,32 +617,33 @@
   <div class="toast" id="toastEl" role="status" aria-live="polite" hidden></div>
 
   <!-- SCRIPTS (Classic defer for 100% offline / subpath reliability) -->
-  <script defer src="./js/org-logo-data.js?v=20261231d"></script>
-  <script defer src="./js/data.js?v=20261231d"></script>
-  <script defer src="./js/sadhana-data.js?v=20261231d"></script>
-  <script defer src="./js/grahan.js?v=20261231d"></script>
-  <script defer src="./js/astronomy.js?v=20261231d"></script>
-  <script defer src="./js/festivals.js?v=20261231d"></script>
-  <script defer src="./js/reminders.js?v=20261231d"></script>
-  <script defer src="./js/weather.js?v=20261231d"></script>
-  <script defer src="./js/sankalpa.js?v=20261231d"></script>
-  <script defer src="./js/db.js?v=20261231d"></script>
-  <script defer src="./js/sadhana-db.js?v=20261231d"></script>
-  <script defer src="./js/sharecard.js?v=20261231d"></script>
-  <script defer src="./js/panchang-upgrades-ui.js?v=20261231d"></script>
-  <script defer src="./js/sadhana-ui.js?v=20261231d"></script>
-  <script defer src="./js/app.js?v=20261231d"></script>
-  <script defer src="./js/panchang-icons.js?v=20261231d"></script>
-  <script defer src="./js/panchang-deep.js?v=20261231d"></script>
-  <script defer src="./js/daily-observances.js?v=20261231d"></script>
-  <script defer src="./js/muhurta-deep.js?v=20261231d"></script>
-  <script defer src="./js/calendars-13.js?v=20261231d"></script>
-  <script defer src="./js/jyotish-kundali.js?v=20261231d"></script>
-  <script defer src="./js/prashnavali.js?v=20261231d"></script>
-  <script defer src="./js/bhakti-library.js?v=20261231d"></script>
-  <script defer src="./js/utilities.js?v=20261231d"></script>
-  <script defer src="./js/hub-ui.js?v=20261231d"></script>
-  <script defer src="./js/ananya-bhakti.js?v=20261231d"></script>
+  <script defer src="./js/org-logo-data.js?v=20261231e"></script>
+  <script defer src="./js/data.js?v=20261231e"></script>
+  <script defer src="./js/sadhana-data.js?v=20261231e"></script>
+  <script defer src="./js/grahan.js?v=20261231e"></script>
+  <script defer src="./js/astronomy.js?v=20261231e"></script>
+  <script defer src="./js/festivals.js?v=20261231e"></script>
+  <script defer src="./js/reminders.js?v=20261231e"></script>
+  <script defer src="./js/weather.js?v=20261231e"></script>
+  <script defer src="./js/sankalpa.js?v=20261231e"></script>
+  <script defer src="./js/db.js?v=20261231e"></script>
+  <script defer src="./js/sadhana-db.js?v=20261231e"></script>
+  <script defer src="./js/sharecard.js?v=20261231e"></script>
+  <script defer src="./js/panchang-upgrades-ui.js?v=20261231e"></script>
+  <script defer src="./js/sadhana-ui.js?v=20261231e"></script>
+  <script defer src="./js/app.js?v=20261231e"></script>
+  <script defer src="./js/panchang-icons.js?v=20261231e"></script>
+  <script defer src="./js/panchang-deep.js?v=20261231e"></script>
+  <script defer src="./js/daily-observances.js?v=20261231e"></script>
+  <script defer src="./js/muhurta-deep.js?v=20261231e"></script>
+  <script defer src="./js/namakaran.js?v=20261231e"></script>
+  <script defer src="./js/calendars-13.js?v=20261231e"></script>
+  <script defer src="./js/jyotish-kundali.js?v=20261231e"></script>
+  <script defer src="./js/prashnavali.js?v=20261231e"></script>
+  <script defer src="./js/bhakti-library.js?v=20261231e"></script>
+  <script defer src="./js/utilities.js?v=20261231e"></script>
+  <script defer src="./js/hub-ui.js?v=20261231e"></script>
+  <script defer src="./js/ananya-bhakti.js?v=20261231e"></script>
 
 <script>
   (function () {

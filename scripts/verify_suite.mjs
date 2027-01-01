@@ -56,6 +56,7 @@ for (const f of [
   'js/panchang-deep.js',
   'js/daily-observances.js',
   'js/muhurta-deep.js',
+  'js/namakaran.js',
   'js/calendars-13.js',
   'js/jyotish-kundali.js',
   'js/prashnavali.js',
@@ -533,8 +534,95 @@ test('v7.7.0 — Share Card Text Payload, Square/Status Canvas Geometry & Clean-
     assert.ok(!src.includes('तिजोरी'), `Legacy तिजोरी found in ${f}`);
   }
   const swSrc = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-  assert.ok(swSrc.includes('v7.7.0-c20261231'), 'SW cache version not bumped to v7.7.0');
+  assert.ok(swSrc.includes('v7.8.0-c20261231'), 'SW cache version not bumped to v7.8.0');
   assert.ok(swSrc.includes('./js/daily-observances.js'), 'SW APP_SHELL missing daily-observances.js');
+  assert.ok(swSrc.includes('./js/namakaran.js'), 'SW APP_SHELL missing namakaran.js');
+  assert.ok(swSrc.includes('./data/namakaran-sahasranama-names.json'), 'SW APP_SHELL missing namakaran-sahasranama-names.json');
+});
+
+test('v7.8.0 — Namakaran Sanskar Lagna/Rashi/Nakshatra/Pada & 108/108 4-Sahasranama Coverage', () => {
+  const NK = SP.Namakaran;
+  assert.ok(NK && NK.NAKSHATRA_108_PADAS.length === 27);
+  const db = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/namakaran-sahasranama-names.json'), 'utf8'));
+  assert.ok(db.totalNames >= 2000, `Expected >=2000 purified Sahasranama names, got ${db.totalNames}`);
+  const allowedSources = new Set(['sahasranama', 'radhika_sahasranama', 'krishna_sahasranama', 'vasudeva_krishna_sahasranama']);
+  for (const n of db.names) {
+    assert.ok(allowedSources.has(n.src), `Unauthorized source ${n.src} for ${n.n}`);
+    assert.ok(n.v >= 1, `Invalid verse number for ${n.n}`);
+  }
+
+  // Test multiple birth dates / times / cities
+  const cases = [
+    { y: 2027, m: 0, d: 1, h: 6, min: 15, city: { lat: 27.4924, lon: 77.6737, tz: 5.5, name: { en: 'Vrindavan', hi: 'वृन्दावन', sa: 'वृन्दावनम्' } } },
+    { y: 1995, m: 7, d: 15, h: 6, min: 30, city: { lat: 25.3176, lon: 82.9739, tz: 5.5, name: { en: 'Varanasi', hi: 'वाराणसी', sa: 'वाराणसी' } } },
+    { y: 2020, m: 4, d: 10, h: 14, min: 45, city: { lat: 28.6139, lon: 77.2090, tz: 5.5, name: { en: 'New Delhi', hi: 'नई दिल्ली', sa: 'नवदेहली' } } },
+    { y: 2026, m: 11, d: 31, h: 18, min: 0, city: { lat: 51.5074, lon: -0.1278, tz: 0, name: { en: 'London', hi: 'लन्दन', sa: 'लन्दनम्' } } }
+  ];
+  for (const tc of cases) {
+    const res = NK.computeNamakaran(tc.y, tc.m, tc.d, tc.h, tc.min, tc.city);
+    assert.ok(res.lagnaRashiIdx >= 0 && res.lagnaRashiIdx <= 11);
+    assert.ok(res.moonRashiIdx >= 0 && res.moonRashiIdx <= 11);
+    assert.ok(res.nakshatraIdx >= 0 && res.nakshatraIdx <= 26);
+    assert.ok(res.pada >= 1 && res.pada <= 4);
+    assert.equal(res.primaryAkshara, NK.NAKSHATRA_108_PADAS[res.nakshatraIdx][res.pada - 1]);
+    assert.equal(res.otherPadas.length, 3);
+    assert.ok(res.rashiAksharas.length >= 1);
+    const txt = NK.buildNamakaranSummaryText(res, tc.city, [db.names[0]], res.primaryAkshara, 'hi');
+    assert.ok(txt.includes('Shriradhakrishnasharnam Informatics') && txt.includes(res.primaryAkshara));
+  }
+
+  // Verify ALL 108/108 Padas yield non-empty auspicious Sahasranama names for All, Boy, and Girl
+  let totalPadasChecked = 0;
+  for (let ni = 0; ni < 27; ni++) {
+    for (let pi = 0; pi < 4; pi++) {
+      const ax = NK.NAKSHATRA_108_PADAS[ni][pi];
+      totalPadasChecked++;
+      for (const gf of ['all', 'boy', 'girl']) {
+        const sug = NK.suggestNames(db, ax, gf, 12);
+        assert.ok(sug.total > 0, `Empty suggestions for Pada ${ax} (nak ${ni}, pada ${pi + 1}, gender=${gf})`);
+      }
+    }
+  }
+  assert.equal(totalPadasChecked, 108);
+  console.log(`   Namakaran index: ${db.totalNames} names across 4 Sahasranamas, 108/108 Padas covered (exact=${db.coverageStats.exactSyllablePadas}, sameBase=${db.coverageStats.sameBaseConsonantPadas}, phonetic=${db.coverageStats.phoneticGroupPadas})`);
+});
+
+test('v7.8.0 — Kshaur Karma Exclusive to Muhurta (ZERO Panchangam Remnants), Live Night/Sandhya Check & Log CRUD', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const dashStart = html.indexOf('id="panel-dashboard"');
+  const dashEnd = html.indexOf('</section>', dashStart);
+  const dashHtml = html.slice(dashStart, dashEnd);
+  assert.ok(dashStart > 0 && dashEnd > dashStart, 'panel-dashboard not found');
+  assert.ok(!/kshaur/i.test(dashHtml), 'panel-dashboard MUST contain ZERO Kshaur Karma elements or references!');
+
+  const muhStart = html.indexOf('id="panel-muhurta"');
+  const muhEnd = html.indexOf('id="panel-sankalpa"');
+  const muhHtml = html.slice(muhStart, muhEnd);
+  assert.ok(muhHtml.includes('id="kshaurMuhurtaSection"') && muhHtml.includes('id="kshaurMuhurtaCard"'), 'panel-muhurta missing kshaurMuhurtaSection/Card');
+  assert.ok(muhHtml.includes('id="namakaranMuhurtaSection"') && muhHtml.includes('id="namakaranPanelHost"'), 'panel-muhurta missing namakaranMuhurtaSection/Host');
+
+  const upgSrc = fs.readFileSync(path.join(ROOT, 'js/panchang-upgrades-ui.js'), 'utf8');
+  const dashFn = upgSrc.slice(upgSrc.indexOf('function renderAllDashboardUpgrades'), upgSrc.indexOf('function renderAllMuhurtaUpgrades'));
+  const muhFn = upgSrc.slice(upgSrc.indexOf('function renderAllMuhurtaUpgrades'), upgSrc.indexOf('global.SP = global.SP || {}'));
+  assert.ok(!dashFn.includes('renderKshaurCard'), 'renderAllDashboardUpgrades must NOT call renderKshaurCard');
+  assert.ok(muhFn.includes('renderKshaurCard'), 'renderAllMuhurtaUpgrades MUST call renderKshaurCard');
+  assert.ok(!upgSrc.includes('▲ ') && !upgSrc.includes('◐'), 'Legacy ASCII triangles/circles must not appear in renderKshaurCard');
+
+  // Verify live Nighttime, Sandhya, and pure Daytime warnings
+  const p = SP.Astronomy.computePanchang(2027, 0, 8, LAT, LON, TZ); // Friday
+  const nightEv = SP.Astronomy.evaluateKshaurKarma(p, { nowMs: p.sunsetMs + 3600000 });
+  assert.equal(nightEv.isNight, true);
+  assert.ok(nightEv.timeWarnings.some((w) => w.code === 'kshaurNightAvoid'));
+  const sandhyaEv = SP.Astronomy.evaluateKshaurKarma(p, { nowMs: p.sunriseMs + 5 * 60000 });
+  assert.equal(sandhyaEv.isSandhya, true);
+  assert.ok(sandhyaEv.timeWarnings.some((w) => w.code === 'kshaurSandhyaAvoid'));
+  const noonEv = SP.Astronomy.evaluateKshaurKarma(p, { nowMs: p.solarNoonMs });
+  assert.equal(noonEv.isNight, false);
+  assert.equal(noonEv.isSandhya, false);
+
+  // Verify Matri-Pitra client-side guard inside sadhana-db.js & Kshaur history localStorage persistence
+  const dbSrc = fs.readFileSync(path.join(ROOT, 'js/sadhana-db.js'), 'utf8');
+  assert.ok(dbSrc.includes('MATRI_PITRA_RESTRICTED_TERMS') && dbSrc.includes('addKshaurLogDate') && dbSrc.includes('clearKshaurLogs'));
 });
 
 // Async ShareCard Canvas 2D check (awaits loadOrgLogo promise before footer assertions)
